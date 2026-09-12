@@ -5,6 +5,11 @@ let
 in
 {
   kubernetes.resources.${namespace} = {
+    Secret.trek-secret.stringData = {
+      ENCRYPTION_KEY = "{{ secrets.trek_encryption_key }}";
+      OIDC_CLIENT_SECRET = "{{ secrets.trek_oidc_client_secret }}";
+    };
+
     PersistentVolumeClaim.trek-data = {
       spec = {
         accessModes = [ "ReadWriteOncePod" ];
@@ -42,10 +47,7 @@ in
     ];
 
     values = {
-      secretEnv = {
-        ENCRYPTION_KEY = "***removed***";
-        OIDC_CLIENT_SECRET = "***removed***";
-      };
+      existingSecret = "trek-secret";
 
       env = {
         ALLOW_INTERNAL_NETWORK = "true";

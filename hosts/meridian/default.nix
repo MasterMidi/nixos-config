@@ -20,12 +20,14 @@
         self.nixosModules.zed
         self.nixosModules.thunderbird
         self.nixosModules.gaze
+        self.nixosModules.storagebox-manual
 
         ./configuration.nix
         ./development.nix
         ./disko.nix
         self.nixosModules.facter
         ./hardware.nix
+        ./secrets
         ./system.nix
         ./user-interface.nix
 

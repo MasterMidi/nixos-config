@@ -8,12 +8,21 @@
 #   backup target in k8s/longhorn.nix, SSH disabled).
 # - restic: u560578-sub2 (home "restic/", SSH on port 23 for the restic backups
 #   in hosts/aether/backup.nix).
+# - manual-backup: u560578-sub3 (home "manual-backup/", SSH on port 23 for the
+#   lazy sshfs automounts on meridian/zenith, see dendritic-modules/services/
+#   storagebox-manual.nix, imported directly in hosts/<host>/default.nix).
+#   Unlike the other two it was created by Terranix itself, so it has no
+#   import block.
 #
 # A sub-account's authorized_keys cannot be managed through the Hetzner API.
 # The restic key was installed once with:
 #   cat key.pub | ssh -p 23 u560578-sub2@u560578-sub2.your-storagebox.de install-ssh-key
 # Public key (also referenced in hosts/aether/backup.nix):
 #   ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK6ckaamET/BKcu0Erzq8EqODm2aNW/gUclRZ25ZqHSX aether-restic-storagebox
+# The manual-backup mount keys (see hosts/<host>/secrets/default.nix) are
+# installed the same way on u560578-sub3 after the sub-account exists:
+#   cat meridian.pub | ssh -p 23 u560578-sub3@u560578-sub3.your-storagebox.de install-ssh-key
+#   cat zenith.pub   | ssh -p 23 u560578-sub3@u560578-sub3.your-storagebox.de install-ssh-key
 {
   terraform.required_providers.hcloud = {
     source = "hetznercloud/hcloud";
@@ -36,6 +45,12 @@
     type = "string";
     sensitive = true;
     description = "Password of the Longhorn Storage Box sub-account.";
+  };
+
+  variable.storage_box_manual_subaccount_password = {
+    type = "string";
+    sensitive = true;
+    description = "Password of the manual-backup Storage Box sub-account.";
   };
 
   data.hcloud_storage_box.backups = {
@@ -86,7 +101,34 @@
     };
   };
 
+  resource.hcloud_storage_box_subaccount.manual = {
+    storage_box_id = "\${data.hcloud_storage_box.backups.id}";
+    name = "manual-backup";
+    # Reuses the pre-existing "manual-backup" folder as the sub-account's
+    # chroot, so the data already there stays in place.
+    home_directory = "manual-backup/";
+    password = "\${var.storage_box_manual_subaccount_password}";
+    description = "Manual backups (Wii NAND, DVD rips, ...) mounted lazily via sshfs from meridian and zenith (see dendritic-modules/services/storagebox-manual.nix).";
+    access_settings = {
+      reachable_externally = true;
+      samba_enabled = false;
+      ssh_enabled = true;
+      webdav_enabled = false;
+      readonly = false;
+    };
+    labels = {
+      purpose = "manual-backup";
+    };
+
+    lifecycle = {
+      prevent_destroy = true;
+      ignore_changes = [ "password" ];
+    };
+  };
+
   # Both sub-accounts already exist; adopt them (created once via the API).
+  # The manual-backup sub-account (u560578-sub3) is created by Terranix, so it
+  # has no import block.
   import = [
     {
       to = "hcloud_storage_box_subaccount.longhorn";
@@ -102,4 +144,9 @@
   output.storage_box_longhorn_subaccount_server.value = "\${hcloud_storage_box_subaccount.longhorn.server}";
   output.storage_box_restic_subaccount_username.value = "\${hcloud_storage_box_subaccount.restic.username}";
   output.storage_box_restic_subaccount_server.value = "\${hcloud_storage_box_subaccount.restic.server}";
+  # Check these after applying; if the username is not u560578-sub3, update
+  # services.storagebox-manual.username in
+  # dendritic-modules/services/storagebox-manual.nix.
+  output.storage_box_manual_subaccount_username.value = "\${hcloud_storage_box_subaccount.manual.username}";
+  output.storage_box_manual_subaccount_server.value = "\${hcloud_storage_box_subaccount.manual.server}";
 }

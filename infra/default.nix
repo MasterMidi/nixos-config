@@ -86,6 +86,14 @@
               )"
               export TF_VAR_storage_box_longhorn_subaccount_password
             fi
+            if [[ -z "''${TF_VAR_storage_box_manual_subaccount_password:-}" ]]; then
+              TF_VAR_storage_box_manual_subaccount_password="$(
+                sops --decrypt \
+                  --extract '["hetzner_storage_box_manual_subaccount_password"]' \
+                  ${./secrets/secrets.sops.yaml}
+              )"
+              export TF_VAR_storage_box_manual_subaccount_password
+            fi
           '';
         };
       };

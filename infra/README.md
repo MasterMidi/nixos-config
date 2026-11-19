@@ -47,16 +47,34 @@ against accidental deletion:
 - `hcloud_storage_box_subaccount.restic` is `u560578-sub2` (home `restic/`,
   SSH on port 23 + external reachability, Samba/WebDAV off) used by restic on
   aether (`hosts/aether/backup.nix`).
+- `hcloud_storage_box_subaccount.manual` is `u560578-sub3` (home
+  `manual-backup/`, SSH on port 23 + external reachability, Samba/WebDAV off)
+  used for hand-saved backups (Wii NAND, DVD rips, ...). Meridian and zenith
+  import the `storagebox-manual` dendritic module
+  (`dendritic-modules/services/storagebox-manual.nix`), which mounts the
+  sub-account lazily via sshfs at `/mnt/manual-backup`.
 
-Both were created once via the API and adopted with `import` blocks
-(`543132/307774`, `543132/377533`), so applying is import-only plus syncing the
-descriptions. Each password comes from `infra/secrets/secrets.sops.yaml`
-(`hetzner_storage_box_{longhorn,restic}_subaccount_password`; the Longhorn one
-is the same value as `hetzner_storage_box_543132_sub1_password` in
-`k8s/secrets.yaml`), passed as `TF_VAR_*` by the wrapper — no plaintext in
-`config.tf.json`. The API never returns passwords, so the resources use
+The longhorn and restic sub-accounts were created once via the API and adopted
+with `import` blocks (`543132/307774`, `543132/377533`); manual-backup was
+created directly by Terranix, so it has no import block. Each password comes
+from `infra/secrets/secrets.sops.yaml`
+(`hetzner_storage_box_{longhorn,restic,manual}_subaccount_password`; the
+Longhorn one is the same value as
+`hetzner_storage_box_543132_sub1_password` in `k8s/secrets.yaml`), passed as
+`TF_VAR_*` by the wrapper — no plaintext in `config.tf.json`. The API never
+returns passwords, so the resources use
 `lifecycle.ignore_changes = [ "password" ]`; the values are only used if a
-sub-account ever has to be (re-)created.
+sub-account ever has to be (re-)created. After creating the manual-backup
+sub-account, verify the assigned username:
+
+```sh
+nix develop .#hcloud-storage-box
+tofu output storage_box_manual_subaccount_username
+```
+
+It is expected to be `u560578-sub3` (sub1 and sub2 exist); if it differs,
+update `services.storagebox-manual.username` in
+`dendritic-modules/services/storagebox-manual.nix`.
 
 ```sh
 nix run .#hcloud-storage-box.plan
@@ -69,6 +87,17 @@ restic key (public key noted in `hcloud-storage-box.nix` and
 
 ```sh
 cat key.pub | ssh -p 23 u560578-sub2@u560578-sub2.your-storagebox.de install-ssh-key
+```
+
+The same one-time step installs the sshfs mount keys on the manual-backup
+sub-account once it exists (public keys also noted in
+`hosts/<host>/secrets/default.nix`; when ssh prompts for the sub-account
+password, use `hetzner_storage_box_manual_subaccount_password` from
+`infra/secrets/secrets.sops.yaml`):
+
+```sh
+cat meridian.pub | ssh -p 23 u560578-sub3@u560578-sub3.your-storagebox.de install-ssh-key
+cat zenith.pub   | ssh -p 23 u560578-sub3@u560578-sub3.your-storagebox.de install-ssh-key
 ```
 
 State is stored under `infra/.terranix/hcloud-storage-box/`; keep the tracked

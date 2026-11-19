@@ -16,6 +16,7 @@
         self.nixosModules.zed
         self.nixosModules.thunderbird
         self.nixosModules.gaze-zenith
+        self.nixosModules.storagebox-manual
 
         ./services
         ./configuration.nix
@@ -24,6 +25,7 @@
         ./graphical.nix
         ./hardware.nix
         self.nixosModules.facter
+        ./secrets
         ./security.nix
         ./sound.nix
         ./system.nix

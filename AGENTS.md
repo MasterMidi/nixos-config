@@ -339,7 +339,12 @@ Hosts back up to the Hetzner Storage Box with `services.restic.backups.*` (see
 are isolated from each other: `u560578-sub1` (home `longhorn/`) is Longhorn's and has
 SSH disabled; `u560578-sub2` (home `restic/`) is dedicated to restic and was created via
 the Hetzner API (`POST /storage_boxes/543132/subaccounts` with `ssh_enabled` +
-`reachable_externally`). The pattern:
+`reachable_externally`). All sub-accounts are managed in `infra/hcloud-storage-box.nix`
+(terranix); `u560578-sub3` (home `manual-backup/`) holds hand-saved backups (Wii NAND,
+DVD rips) and is mounted lazily via sshfs automount on meridian and zenith through the
+`storagebox-manual` dendritic module (`dendritic-modules/services/storagebox-manual.nix`,
+imported in each host's `default.nix`) — nothing connects at boot, the first access to the
+mount point mounts it, and systemd unmounts it after the idle timeout. The pattern:
 
 - Repository: `sftp:<ssh-alias>:restic/<host>` — the sub-account is chrooted, so paths
   are relative to its home. SSH/SFTP runs on **port 23** (not 22).

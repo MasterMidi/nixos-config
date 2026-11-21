@@ -114,7 +114,8 @@ This is a **production NixOS configuration** managing multiple physical and virt
 ├── plans/                 # Infrastructure and operational plans (see plans/README.md)
 ├── profiles/              # Reusable profile modules
 ├── scripts/               # Utility scripts
-├── todo.txt               # Plain-text todo list (todo.txt format)
+├── todo.txt               # Plain-text todo list (todo.txt format) — LOCAL-ONLY: not
+│                          # tracked; ignored via .git/info/exclude (never the root .gitignore)
 └── users/                 # User-specific configurations
 ```
 

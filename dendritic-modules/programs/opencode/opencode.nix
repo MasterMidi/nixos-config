@@ -1,7 +1,36 @@
 { ... }:
 {
   flake.homeModules.opencode =
-    { pkgs, ... }:
+    { pkgs, config, ... }:
+    let
+      # The itsSivvis/opencode-mistral-vibe plugin runs a Python bridge that
+      # imports Vibe's runtime. Its auto-discovery (a `python` sibling next to
+      # the realpath of `vibe`, or a space-free shebang) does not match the
+      # nixpkgs wrapper, so point it at an interpreter that has Vibe's
+      # site-packages on PYTHONPATH. OPENCODE_VIBE_PYTHON must be in the
+      # server's environment, so bake it into the opencode binary wrapper
+      # instead of a session variable.
+      vibePython = pkgs.writeShellScriptBin "vibe-python" ''
+        export PYTHONPATH="${pkgs.mistral-vibe}/${pkgs.python3.sitePackages}:${
+          pkgs.lib.concatStringsSep ":" (
+            map (p: "${p}/${pkgs.python3.sitePackages}") pkgs.mistral-vibe.dependencies
+          )
+        }''${PYTHONPATH:+:$PYTHONPATH}"
+        exec ${pkgs.python3}/bin/python3 "$@"
+      '';
+      opencodePackage =
+        if (config.programs.mistral-vibe.enable or false) then
+          pkgs.symlinkJoin {
+            name = "opencode-with-vibe-env";
+            paths = [ pkgs.opencode ];
+            nativeBuildInputs = [ pkgs.makeWrapper ];
+            postBuild = ''
+              wrapProgram $out/bin/opencode --set OPENCODE_VIBE_PYTHON "${vibePython}/bin/vibe-python"
+            '';
+          }
+        else
+          pkgs.opencode;
+    in
     {
       home.packages = [
         # Waiting for #554904 (https://github.com/NixOS/nixpkgs/pull/554904)
@@ -26,43 +55,30 @@
         ))
       ];
 
-      programs.opencode =
-        let
-          # opencode 2.2.5 in nixpkgs records a stale node_modules hash that
-          # was computed before the bun 1.4.4 bump, so the fixed-output
-          # derivation fails with a hash mismatch
-          # (https://github.com/NixOS/nixpkgs/issues/582673, fix PR
-          # https://github.com/NixOS/nixpkgs/pull/582675 not merged yet).
-          # Substitute the hash bun 1.4.4 actually produces on x86_64-linux.
-          # The version guard makes this a no-op once nixpkgs moves on.
-          # TODO: remove when the fix reaches nixos-unstable.
-          opencode =
-            if pkgs.opencode.version == "2.2.5" && pkgs.stdenv.hostPlatform.system == "x86_64-linux" then
-              pkgs.opencode.overrideAttrs (old: {
-                node_modules = old.node_modules.overrideAttrs (_: {
-                  outputHash = "sha256-prx9dX7kUvs/E3zopkaPk5LXh3xJAy5sZeum/W8L7cA=";
-                });
-              })
-            else
-              pkgs.opencode;
-        in
-        {
-          package = opencode;
-          enable = true;
-          settings = {
-            plugins = [ "@slkiser/opencode-quota@6.0.0" ];
-            model = "mistral/zai-glm-5-3";
-            default_agent = "learn";
-            agents = {
-              title.model = "mistral/zai-glm-5-3-flash";
-              explore.model = "mistral/zai-glm-5-3-flash";
-              general.model = "mistral/zai-glm-5-3";
-            };
+      programs.opencode = {
+        package = opencodePackage;
+        enable = true;
+        settings = {
+          plugins = [
+            "@slkiser/opencode-quota@6.0.0"
+            # Mistral Vibe integration: routes Mistral model requests through
+            # Vibe's own runtime and credentials, so usage is metered like the
+            # vibe CLI. Requires mistral-vibe 3.1.x (checked at the version
+            # boundary upstream). Pin = v0.1.6.
+            "github:itsSivvis/opencode-mistral-vibe#75b9b2a15d5c92ddb4b0441a9a316ee035b4e763"
+          ];
+          model = "mistral/zai-glm-5-3";
+          default_agent = "learn";
+          agents = {
+            title.model = "mistral/zai-glm-5-3-flash";
+            explore.model = "mistral/zai-glm-5-3-flash";
+            general.model = "mistral/zai-glm-5-3";
           };
-          # OpenCode 2 ignores tui.json and manages terminal plugins in its own
-          # app-owned cli.json, so programs.opencode.tui is not used here.
-          agents = ./agents;
         };
+        # OpenCode 2 ignores tui.json and manages terminal plugins in its own
+        # app-owned cli.json, so programs.opencode.tui is not used here.
+        agents = ./agents;
+      };
       xdg.configFile."opencode/opencode-quota/settings.jsonc".text = builtins.toJSON {
         # opencode-quota 6.x settings (OpenCode 2 plugin API)
         sidebar.show = true;

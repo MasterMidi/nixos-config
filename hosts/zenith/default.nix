@@ -54,6 +54,7 @@
             self.homeModules.thunderbird
             self.homeModules.zed
             self.homeModules.devenv
+            self.homeModules.mistral-vibe
           ];
         }
       ];

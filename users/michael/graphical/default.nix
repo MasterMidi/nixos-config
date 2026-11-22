@@ -42,6 +42,7 @@
       pix
       mousepad
       obsidian
+      overskride
 
       # misc
       pipes-rs

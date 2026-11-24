@@ -129,6 +129,7 @@
         ./hosts/callisto # Raspi 5
         ./hosts/hyperion # wsl work laptop
         ./hosts/voyager
+        ./hosts/pyxis # live USB rescue stick
 
         # ./hosts/eris # Raspi 3
         # ./hosts/polaris # Old asus laptop

@@ -144,7 +144,7 @@ The development shell includes various tools for working with NixOS configuratio
 - **nix-tree** - Visualize nix store
 - **deploy-rs** - Deployment tool
 - **sops** - Secret management
-- **nixos-generators** - Generate various system images
+- **nixos-generators** - Generate various system images **(deprecated: see `hosts/pyxis` for the nixpkgs-native live-ISO pattern)**
 
 ### Available Commands
 

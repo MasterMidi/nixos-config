@@ -93,6 +93,7 @@ This is a **production NixOS configuration** managing multiple physical and virt
 │   ├── aether/            # Hetzner VPS (x86_64-linux)
 │   ├── hyperion/          # WSL work laptop (x86_64-linux)
 │   ├── voyager/           # Generic host
+│   ├── pyxis/             # Live USB rescue stick (never installed anywhere)
 │   └── callisto/          # Raspberry Pi 5 (aarch64-linux)
 │
 ├── modules/               # Custom NixOS modules
@@ -414,8 +415,9 @@ direnv allow
 - `nix-output-monitor` (nom) - Better build output
 - `nix-tree` - Visualize dependency trees
 - `nix-init` - Quick package scaffolding
-- `nixos-generators` - Generate images
 - `nixos-facter` - Hardware detection
+
+**Note:** `nixos-generators` is deprecated/archived (Jan 2026) — image building moved into nixpkgs (`config.system.build.isoImage` for ISOs, `nixos-rebuild build-image` for other variants). See `hosts/pyxis` for the live-ISO pattern.
 
 **Deployment & Secrets:**
 - `deploy-rs` - Remote deployment
@@ -675,6 +677,22 @@ Pattern for creating systemd services:
 5. Monitor deployment output
 6. Verify remote system via SSH
 7. If issues occur, rollback: `ssh <hostname> sudo nixos-rebuild switch --rollback`
+
+### Building the Live USB Rescue ISO
+
+The rescue stick host (`hosts/pyxis`) is never built with `nixos-rebuild` or deployed —
+it only produces a bootable ISO image (nixos-generators is deprecated; image building
+lives in nixpkgs now):
+
+```bash
+nix build .#pyxis-iso
+# result/iso/nixos-pyxis-*-x86_64-linux.iso — dd it to a USB stick
+```
+
+The ISO host has no deploy-rs node and no SOPS secrets by design: a lost USB stick
+must not leak anything, and being a live medium it enforces its own ephemeral
+filesystem layout via `mkImageMediaOverride` from the upstream
+`installation-cd-graphical-base` module.
 
 ### Updating Dependencies
 

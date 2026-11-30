@@ -2,9 +2,9 @@
 # Manual edits may be lost in future updates.
 
 provider "registry.opentofu.org/hetznercloud/hcloud" {
-  version     = "1.68.0"
-  constraints = "1.68.0"
+  version     = "1.70.2"
+  constraints = "1.70.2"
   hashes = [
-    "h1:lgvRRHgt0t459gTVRJXk4sq1p8lSiSEXSUozwUJF2LM=",
+    "h1:HqreRrd2BbDXCj9tLEWRRPmEaR3jIyJHpj3mGKigvz8=",
   ]
 }

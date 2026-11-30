@@ -1,10 +1,50 @@
-{ modulesPath, ... }:
+{
+  modulesPath,
+  pkgs,
+  ...
+}:
 {
   imports = [
     (modulesPath + "/installer/scan/not-detected.nix")
     (modulesPath + "/profiles/qemu-guest.nix")
     # (modulesPath + "/virtualisation/qemu-vm.nix")
   ];
+
+  # Workaround: the pinned nixpkgs-unstable stalwart (0.16.27) fails to
+  # build because aws-lc-sys 0.46 no longer accepts vanilla OpenSSL as the
+  # "system" crypto library, while nixpkgs' generic cargo setup hook forces
+  # AWS_LC_SYS_USE_SYSTEM=1 and the package pointed OPENSSL_DIR at OpenSSL.
+  # Replicates the upstream fix (nixpkgs master): link the real aws-lc
+  # package, drop the OPENSSL_* env so aws-lc-sys falls through to
+  # pkg-config discovery, and use the unprefixed jemalloc feature.
+  # Remove this overlay once the nixpkgs input moves past the fix.
+  nixpkgs.overlays = [
+    (_final: prev: {
+      stalwart_0_16 = prev.stalwart_0_16.overrideAttrs (old: {
+        nativeBuildInputs = old.nativeBuildInputs ++ [ prev.pkg-config ];
+        buildInputs = old.buildInputs ++ [
+          prev.aws-lc
+          prev.rust-jemalloc-sys-unprefixed
+        ];
+        env =
+          (builtins.removeAttrs (old.env or { }) [
+            "OPENSSL_DIR"
+            "OPENSSL_LIB_DIR"
+            "OPENSSL_NO_VENDOR"
+          ])
+          // {
+            # The final fat-LTO link of the whole workspace needs more RAM
+            # than the build hosts have (earlyoom SIGTERMs rustc); thin LTO
+            # is nearly as fast and streams the work instead.
+            CARGO_PROFILE_RELEASE_LTO = "thin";
+          };
+        buildFeatures = (old.buildFeatures or [ ]) ++ [
+          "tikv-jemallocator/unprefixed_malloc_on_supported_platforms"
+        ];
+      });
+    })
+  ];
+
   boot.loader.grub = {
     # no need to set devices, disko will add all devices that have a EF02 partition to the list already
     # devices = [ ];

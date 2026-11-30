@@ -1,4 +1,4 @@
-{ ... }:
+{ self, ... }:
 {
   flake.homeModules.opencode =
     { pkgs, config, ... }:
@@ -95,6 +95,23 @@
 
           Use `jj` exclusively for all version-control operations. Never run `git` directly; if a Git subcommand is necessary, invoke it only as `jj git ...`. Prefer native `jj` commands for status, diffs, history, commits, and other VCS work. Apply this rule in every repository and to any delegated agent, even when project instructions show direct `git` commands.
         '';
+      };
+    };
+
+  flake.homeModules.opencode-copilot =
+    { lib, ... }:
+    {
+      imports = [ self.homeModules.opencode ];
+
+      # Use the work GitHub Copilot subscription for every configured agent.
+      programs.opencode.settings = {
+        model = lib.mkForce "github-copilot/gpt-6.2-sol";
+        agents = {
+          title.model = lib.mkForce "github-copilot/claude-haiku-5.5";
+          explore.model = lib.mkForce "github-copilot/claude-haiku-5.5";
+          general.model = lib.mkForce "github-copilot/claude-sonnet-5.5";
+          complex.model = lib.mkForce "github-copilot/gpt-6.2-astra#high";
+        };
       };
     };
 }

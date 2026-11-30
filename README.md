@@ -225,6 +225,7 @@ already exists, archive that backup before activation.
 
 - **Home Manager** integration for user environment
 - **Git configuration** lives in `dendritic-modules/programs/git.nix` and is enabled through host `default.nix` imports: Meridian and Zenith import `homeModules.git`, while Hyperion (the work-laptop WSL host) imports `homeModules.git-hyperion` to enable GitHub CLI credentials and override the git/jj identity with the work GitHub account (`mgr-solita`).
+- **OpenCode on Hyperion** imports `homeModules.opencode-copilot` instead of the shared `homeModules.opencode`. It uses GitHub Copilot models for new sessions and the title, explore, general, and complex agents, while other hosts keep their existing models. On Hyperion, connect the work account in OpenCode with `/connect` → **GitHub Copilot**, then check `/models` for the models available to that account; no Copilot credentials are stored in the Nix configuration.
 - **Declarative disk configuration** with disko (nova)
 - **Hardware-specific optimizations** using nixos-hardware and nixos-facter
 - **Custom modules** for development environments (Rust, .NET, Android)

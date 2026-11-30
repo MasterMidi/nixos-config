@@ -1,4 +1,4 @@
-{ ... }:
+{pkgs, ... }:
 {
   imports = [
     ./bashmount.nix
@@ -26,4 +26,6 @@
     # Misc values
     EDITOR = "nano";
   };
+
+  home.packages = with pkgs; [gh];
 }

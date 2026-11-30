@@ -8,12 +8,8 @@
 		"servers": {
 			"nixos": {
 				"type": "local",
-				"command": [
-					"nix",
-					"run",
-					"github:utensils/mcp-nixos/v3.1.0",
-					"--"
-				]
+				"command": ["nix", "run", "github:utensils/mcp-nixos/v3.1.1", "--"],
+				"protocol": "legacy"
 			}
 		}
 	}

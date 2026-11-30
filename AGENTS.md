@@ -562,6 +562,13 @@ Its companion `nixosModules.thunderbird` provides the SOPS password secret used
 by the accounts' `passwordCommand` options via `osConfig`; the Thunderbird module
 currently ignores those commands, so they do not populate its password store.
 
+OpenCode's `homeModules.opencode-copilot` imports the shared `homeModules.opencode`
+and overrides its model selections for Hyperion. Keep reusable agent prompts in
+`dendritic-modules/programs/opencode/agents/` and their default models in
+`programs.opencode.settings.agents`, so host variants can select different
+providers without duplicating agent files. Copilot authentication is interactive
+through OpenCode's `/connect`, not stored in Nix.
+
 #### Hyprland (Lua config)
 
 Hyprland (>= 0.55) is configured in Lua via home-manager's

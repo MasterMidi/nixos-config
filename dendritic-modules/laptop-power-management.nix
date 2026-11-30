@@ -8,6 +8,7 @@
       zswap = {
         enable = true;
         compressor = "lzo";
+        maxPoolPercent = 50;
       };
 
       boot = {

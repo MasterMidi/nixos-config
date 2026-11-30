@@ -5,8 +5,55 @@
       lib,
       inputs,
       config,
+      pkgs,
       ...
     }:
+    let
+      # the fleet's public binary caches — single source of truth for ncro's
+      # upstream races and nix.settings.trusted-public-keys below
+      cacheUpstreams = [
+        {
+          url = "https://cache.nixos.org";
+          priority = 10;
+          public_key = "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=";
+        }
+        {
+          url = "https://nix-community.cachix.org";
+          priority = 20;
+          public_key = "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=";
+        }
+        {
+          url = "https://numtide.cachix.org";
+          priority = 30;
+          public_key = "numtide.cachix.org-1:2ps1kLBUWjxIneOy1Ik6cQjb41X0iXVXeHigGmycPPE=";
+        }
+        {
+          url = "https://nix-gaming.cachix.org";
+          priority = 40;
+          public_key = "nix-gaming.cachix.org-1:nbjlureqMbRAxR1gJ/f3hxemL9svXaZF/Ees8vCUUs4=";
+        }
+        {
+          url = "https://raspberry-pi-nix.cachix.org";
+          priority = 50;
+          public_key = "raspberry-pi-nix.cachix.org-1:WmV2rdSangxW0rZjY/tBvBDSaNFQ3DyEQsVw8EvHn9o=";
+        }
+        {
+          url = "https://cache.nixos-cuda.org";
+          priority = 60;
+          public_key = "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M=";
+        }
+      ];
+
+      # the fleet's own cache on andromeda (hosts/andromeda/ncps.nix): a push
+      # store with cache.nixos.org as its single pull-through upstream (ncps
+      # requires one). Pushed paths answer with instant SQLite hits and win
+      # the races that matter.
+      ncpsUpstream = {
+        url = "http://andromeda:8501";
+        priority = 1;
+        public_key = "ncps-andromeda:BPWmmUAiyVX9BHooBmBIwesb/OdKX7O99qBpSb5PfkA=";
+      };
+    in
     {
       imports = [
         inputs.determinate.nixosModules.default
@@ -73,17 +120,10 @@
 
           # ncro must be the *only* substituter to be fully effective; it
           # proxies the upstreams configured in services.ncro below.
-          # directSubstituters (see let above) is the fallback for when
-          # ncro is disabled.
           substituters = lib.mkForce [ "http://${config.services.ncro.settings.server.listen}" ];
-          trusted-public-keys = [
-            "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-            "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-            "numtide.cachix.org-1:2ps1kLBUWjxIneOy1Ik6cQjb41X0iXVXeHigGmycPPE="
-            "raspberry-pi-nix.cachix.org-1:WmV2rdSangxW0rZjY/tBvBDSaNFQ3DyEQsVw8EvHn9o="
-            "nix-gaming.cachix.org-1:nbjlureqMbRAxR1gJ/f3hxemL9svXaZF/Ees8vCUUs4="
-            "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
-          ];
+          # derived from cacheUpstreams above; adding a public cache is a
+          # one-line change in the let binding
+          trusted-public-keys = map (u: u.public_key) (cacheUpstreams ++ [ ncpsUpstream ]);
 
           keep-outputs = true;
           warn-dirty = false;
@@ -126,42 +166,25 @@
         settings = {
           server.listen = "127.0.0.1:8642";
 
-          upstreams = [
-            {
-              url = "https://cache.nixos.org";
-              priority = 10;
-              public_key = "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=";
-            }
-            {
-              url = "https://nix-community.cachix.org";
-              priority = 20;
-              public_key = "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=";
-            }
-            {
-              url = "https://numtide.cachix.org";
-              priority = 30;
-              public_key = "numtide.cachix.org-1:2ps1kLBUWjxIneOy1Ik6cQjb41X0iXVXeHigGmycPPE=";
-            }
-            {
-              url = "https://nix-gaming.cachix.org";
-              priority = 40;
-              public_key = "nix-gaming.cachix.org-1:nbjlureqMbRAxR1gJ/f3hxemL9svXaZF/Ees8vCUUs4=";
-            }
-            {
-              url = "https://raspberry-pi-nix.cachix.org";
-              priority = 50;
-              public_key = "raspberry-pi-nix.cachix.org-1:WmV2rdSangxW0rZjY/tBvBDSaNFQ3DyEQsVw8EvHn9o=";
-            }
-            {
-              url = "https://cache.nixos-cuda.org";
-              priority = 60;
-              public_key = "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M=";
-            }
-          ];
+          # ncps first (wins races that matter: our private paths), then the
+          # public caches — see the cacheUpstreams let above
+          upstreams = [ ncpsUpstream ] ++ cacheUpstreams;
 
           logging.timestamps = false;
         };
       };
+
+      # Auto-push every locally-built path to the fleet cache (ncps on
+      # andromeda). Nix exec's post-build-hook directly as a single program
+      # path — no shell — so the command must live in a wrapper script.
+      # Inside it, `|| true` is essential: a failing post-build-hook blocks
+      # further builds. Note the hook does not run for substituted paths,
+      # so only genuinely-built paths transfer.
+      nix.settings.post-build-hook = toString (
+        pkgs.writeShellScript "ncps-push" ''
+          ${config.nix.package}/bin/nix copy --to http://andromeda:8501/upload $OUT_PATHS || true
+        ''
+      );
 
       # Make builds to be more likely killed than important services.
       # 100 is the default for user slices and 500 is systemd-coredumpd@

@@ -118,6 +118,11 @@
         format = "dotenv";
         sopsFile = ./attic.env;
       };
+      NCPS_SECRET_KEY = {
+        owner = "ncps";
+        group = "ncps";
+        restartUnits = [ "ncps.service" ];
+      };
     };
   };
 }

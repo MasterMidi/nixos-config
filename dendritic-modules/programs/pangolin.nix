@@ -2,40 +2,13 @@
 {
   flake.nixosModules.pangolin-client =
     { pkgs, ... }:
-    let
-      # Pangolin client (https://github.com/fosrl/cli) for reaching private
-      # resources behind tunnel.mgrlab.dk. nixpkgs pins 0.18.1, which predates
-      # client identity support for private resource HTTP requests (added in
-      # 0.19.0), so override to the latest release until nixpkgs catches up.
-      pangolin-cli = pkgs.pangolin-cli.overrideAttrs (old: rec {
-        version = "0.21.0";
-        src = pkgs.fetchFromGitHub {
-          owner = "fosrl";
-          repo = "cli";
-          tag = version;
-          hash = "sha256-GbN8kKlixvo1BObE9fRYZ92jTnNdtOnHTpnOaeKB770=";
-        };
-        vendorHash = "sha256-6xLlZs62vKhtZU/t8rkc2rA2f3QqJXaF5yaytcbX6k0=";
-      });
-    in
     {
-      # Fail the build once nixpkgs ships pangolin-cli the same or newer version, so the
-      # version override above can be removed.
-      assertions = [
-        {
-          assertion = (builtins.compareVersions pkgs.pangolin-cli.version pangolin-cli.version) < 0;
-          message = ''
-            nixpkgs pangolin-cli is now version ${pkgs.pangolin-cli.version} (>= ${toString pangolin-cli.version}).
-            The version override in dendritic-modules/programs/pangolin.nix is
-            no longer needed: remove the overrideAttrs block and install
-            pkgs.pangolin-cli directly.
-          '';
-        }
-      ];
+      # Pangolin client (https://github.com/fosrl/cli) for reaching private
+      # resources behind tunnel.mgrlab.dk.
 
       # Installed system-wide so `sudo pangolin up` can create the tunnel
       # interface; login state lives in the invoking user's home directory.
-      environment.systemPackages = [ pangolin-cli ];
+      environment.systemPackages = [ pkgs.pangolin-cli ];
 
       # The Pangolin client also uses CGNAT-range subnets (100.64.0.0/10) for
       # its tunnel. Tailscale's netfilter rules include an anti-spoof DROP in

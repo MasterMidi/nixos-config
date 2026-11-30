@@ -60,9 +60,12 @@ This is a **production NixOS configuration** managing multiple physical and virt
 - **deploy-rs** - Remote deployment tooling
 - **Terranix + OpenTofu** - Cloud infrastructure and DNS management
 - **flake-parts** - Modular flake structure
+- **tack** - Flake input pinning (`.tack/pins.toml` replaces flake.lock inputs)
 - **Custom modules** - Reusable configuration abstractions
 
 ### Key Flake Inputs
+
+Inputs live in `.tack/pins.toml` (managed by [tack](https://github.com/manic-systems/tack)), not in `flake.nix`. `flake.nix` has no `inputs` attribute; the output function resolves pins via `import ./.tack` and merges them with the flake arguments for flake-parts (which requires `inputs.self`).
 
 - `nixpkgs` - NixOS unstable channel
 - `home-manager` - User environment management
@@ -696,16 +699,42 @@ filesystem layout via `mkImageMediaOverride` from the upstream
 
 ### Updating Dependencies
 
-```bash
-# Update all flake inputs
-nix flake update
+Inputs are pinned by tack in `.tack/pins.toml`; the resolved revisions live in
+`.tack/pins.lock.json`. There is no `flake.lock` — never run `nix flake update`.
 
-# Update specific input
-nix flake lock --update-input nixpkgs
+```bash
+# Update all pins (needs a GitHub token: `gh auth login` once, then export GH_TOKEN="$(gh auth token)")
+tack update   # or: nix run nixpkgs#tack -- update
+
+# Update specific pin
+tack update nixpkgs
 
 # Update and rebuild
-nix flake update && nixos-rebuild build --flake .#<hostname>
+tack update && nixos-rebuild build --flake .#<hostname>
 ```
+
+Conventions in `.tack/pins.toml`:
+
+- Use the `gh:` shorthand for GitHub URLs (`gh:owner/repo[/ref]`), not `github:`
+- Pin exact commits with `?rev=<full-sha>` in the url, not a sha in the path
+- `[all_follow] nixpkgs = "nixpkgs"` makes every pin's `nixpkgs` input follow the
+  top-level pin; opt out per pin with `exclude_follow = ["nixpkgs"]` (currently
+  `determinate`, which must keep its own nixpkgs to stay on nix 2.31, and
+  `nixos-raspberrypi`, which builds its rpi modules against its own nixpkgs rev)
+- `tack` is available in the dev shell (`nix develop`)
+
+### flake-parts + tack interplay
+
+flake-parts derives perSystem's default `pkgs` from `inputs'`, which is built
+from `self.inputs` — the **lock file** inputs — not the `inputs` attrset passed
+to `mkFlake`. Because tack keeps `flake.lock` empty, that lookup finds nothing
+and `nix develop` / `perSystem` evaluation fails with "The flake does not have
+a `nixpkgs` input". `flake.nix` therefore passes the real flake output args
+(incl. `self`) merged over the tack pins as `inputs` to `mkFlake`, and contains
+an inline imports module setting `perSystem._module.args.pkgs` from the
+tack-resolved `nixpkgs` pin. Do not remove either — both are required.
+Nothing may use the `inputs'` module argument (it stays empty under tack);
+use plain `inputs` instead.
 
 ## 🐛 Debugging and Troubleshooting
 

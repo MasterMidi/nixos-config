@@ -23,6 +23,7 @@
             nix-du # disk usage of nix store
             nixos-generators
             nix-inspect
+            tack # pin manager for flake inputs (see .tack/pins.toml)
 
             # secret management
             sops

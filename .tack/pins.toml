@@ -1,0 +1,103 @@
+# tack pins
+# edit by hand or with tack add / rm / alias
+# nix reads pins.lock.json
+# this file drives tack update
+
+# shorturl schemes
+# scheme rest expands rest into {path}
+[shorturls]
+gh = "github:{path}"
+
+# all_follow maps input names to the top-level pin they follow
+# opt out per-input with exclude_follow
+[all_follow]
+# every input named `nixpkgs` (on every pin and its children) follows our nixpkgs pin
+nixpkgs = "nixpkgs"
+
+# inputs.<name> fields
+#   url             required, shorturl ok, ?rev=<sha> pins an exact commit
+#   type            flake (default), fetch, or fixed
+#   flake           legacy false means type = "fetch"
+#   follows         { child = "pin" } override map
+#   exclude_follow  all_follow names to skip
+#   dir             subdir holding flake.nix
+#   submodules      fetch git submodules
+#   unpack          fixed-only tarball or file
+[inputs]
+
+[inputs.betterfox]
+url = "gh:yokoffing/Betterfox"
+type = "fetch"
+
+[inputs.deploy-rs]
+url = "gh:serokell/deploy-rs/master"
+
+[inputs.determinate]
+url = "gh:DeterminateSystems/determinate/v3.11.2"
+exclude_follow = ["nixpkgs"]
+
+[inputs.devshell]
+url = "gh:numtide/devshell"
+
+[inputs.disko]
+url = "gh:nix-community/disko"
+
+[inputs.easykubenix]
+url = "gh:lillecarl/easykubenix"
+frozen = "92d767564608bdbd43fe0ab3a8f8f88d8406cbe0"
+type = "fetch"
+
+[inputs.firefox-gnome-theme]
+url = "gh:rafaelmardojai/firefox-gnome-theme"
+type = "fetch"
+
+[inputs.flake-parts]
+url = "gh:hercules-ci/flake-parts"
+
+[inputs.gaze]
+url = "gh:GunduLabs/gaze"
+
+[inputs.home-manager]
+url = "gh:nix-community/home-manager"
+
+[inputs.import-tree]
+url = "gh:vic/import-tree"
+
+[inputs.ncro]
+url = "gh:manic-systems/ncro"
+
+[inputs.nix-colors]
+url = "gh:misterio77/nix-colors"
+
+[inputs.nix-gaming]
+url = "gh:fufexan/nix-gaming"
+
+[inputs.nix-vscode-extensions]
+url = "gh:nix-community/nix-vscode-extensions"
+
+[inputs.nixos-hardware]
+url = "gh:NixOS/nixos-hardware/master"
+
+[inputs.nixos-raspberrypi]
+url = "gh:nvmd/nixos-raspberrypi/main"
+# the rpi kernel/firmware modules build against the nixpkgs rev this fork
+# tracks; let it keep its own copy
+exclude_follow = ["nixpkgs"]
+
+[inputs.nixos-wsl]
+url = "gh:nix-community/NixOS-WSL/main"
+
+[inputs.nixpkgs]
+url = "gh:NixOS/nixpkgs/nixos-unstable"
+
+[inputs.rust-overlay]
+url = "gh:oxalica/rust-overlay"
+
+[inputs.sops-nix]
+url = "gh:Mic92/sops-nix"
+
+[inputs.srvos]
+url = "gh:nix-community/srvos"
+
+[inputs.terranix]
+url = "gh:terranix/terranix"

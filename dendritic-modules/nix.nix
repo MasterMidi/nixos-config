@@ -35,8 +35,9 @@
       nix = {
         # package = pkgs.nixVersions.nix_2_31;
 
-        # pin the registry to avoid downloading and evaling a new nixpkgs version every time using 'nix shell nixpkgs#...'
-        registry = lib.mapAttrs (_: f: { flake = f; }) inputs;
+        # pin the registry so `nix run nixpkgs#foo` uses the system's nixpkgs
+        # instead of the moving global registry rev
+        registry.nixpkgs.flake = inputs.nixpkgs;
 
         # Resource usage and management
         daemonCPUSchedPolicy = "idle";

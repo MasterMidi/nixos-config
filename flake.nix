@@ -13,101 +13,26 @@
     ];
   };
 
-  inputs = {
-    # packages
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/=3.11.2"; # Deploy-rs is still broken for me with version nix version 2.32. This is latest determinate nix with version 2.31
-
-    # All vscode extensions
-    nix-vscode-extensions = {
-      url = "github:nix-community/nix-vscode-extensions";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    nixos-wsl = {
-      url = "github:nix-community/NixOS-WSL/main";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/main";
-
-    # Core Flake Libraries
-    flake-parts.url = "github:hercules-ci/flake-parts";
-    import-tree.url = "github:vic/import-tree";
-
-    # nix/flake utilities
-    devshell = {
-      url = "github:numtide/devshell";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # Home Manager
-    home-manager = {
-      url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # Development tools
-    rust-overlay = {
-      url = "github:oxalica/rust-overlay";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # modules
-    nixos-hardware.url = "github:NixOS/nixos-hardware/master"; # Hardware specific setup modules
-    srvos = {
-      url = "github:nix-community/srvos";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    disko = {
-      # Declarative disk configuration
-      url = "github:nix-community/disko";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    nix-gaming.url = "github:fufexan/nix-gaming";
-    gaze = {
-      url = "github:GunduLabs/gaze";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # deployment & secret tools
-    sops-nix = {
-      url = "github:Mic92/sops-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    deploy-rs = {
-      url = "github:serokell/deploy-rs/master";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    kubenix = {
-      url = "github:hall/kubenix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    easykubenix = {
-      url = "github:lillecarl/easykubenix/92d767564608bdbd43fe0ab3a8f8f88d8406cbe0";
-      flake = false;
-    };
-    terranix = {
-      url = "github:terranix/terranix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # Theming and customization
-    nix-colors.url = "github:misterio77/nix-colors"; # Theming in nix configuration
-    betterfox = {
-      url = "github:yokoffing/Betterfox"; # Firefox settings
-      flake = false;
-    };
-    firefox-gnome-theme = {
-      url = "github:rafaelmardojai/firefox-gnome-theme";
-      flake = false;
-    };
-  };
-
   outputs =
-    inputs@{ flake-parts, ... }:
-    flake-parts.lib.mkFlake { inherit inputs; } {
+    { self, ... }@args:
+    let
+      # flake-parts needs the flake output arguments (incl. self) as `inputs`,
+      # so merge them over the tack-resolved pins
+      inputs = args // ((import ./.tack) { overrides = args.tackOverrides or { }; });
+    in
+    inputs.flake-parts.lib.mkFlake { inherit inputs; } {
       debug = true; # needed for nixd options evaluation
 
       imports = [
+        {
+          # tack keeps pins outside flake.lock, so flake-parts' `self.inputs` is
+          # empty and it cannot derive perSystem's default `pkgs` from
+          # inputs'.nixpkgs. Provide it from the tack-resolved nixpkgs pin.
+          perSystem = { system, ... }: {
+            _module.args.pkgs = inputs.nixpkgs.legacyPackages.${system};
+          };
+        }
+
         # Enable builtin and external modules
         inputs.flake-parts.flakeModules.flakeModules
         inputs.flake-parts.flakeModules.modules

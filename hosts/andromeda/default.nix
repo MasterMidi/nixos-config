@@ -24,6 +24,7 @@
         ./hardware.nix
         ./secrets
         ./home-assistant.nix
+        ./ncps.nix
 
         # profiles
         ../../profiles/common.nix

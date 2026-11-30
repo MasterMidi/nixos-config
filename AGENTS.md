@@ -356,6 +356,36 @@ the Hetzner API (`POST /storage_boxes/543132/subaccounts` with `ssh_enabled` +
   WAL database can lose recent commits. RocksDB (stalwart) is crash-safe, so a plain
   file-level backup is fine there.
 
+### Binary cache (ncps) and cache router (ncro)
+
+Every host that imports the shared nix module (`dendritic-modules/nix.nix`, so
+everything except pyxis) gets:
+
+- **ncro** (Nix Cache Route Optimizer) on `127.0.0.1:8642` as the *only*
+  substituter. It races all configured upstream caches per narinfo and caches
+  routing decisions in SQLite; it is socket-activated, so the nix daemon never
+  loses its substituter even mid-crash. `nix.settings.substituters` is
+  mkForce'd to ncro's listen address.
+- a **post-build-hook** pushing every locally-built path to ncps on andromeda
+  (`nix copy --to http://andromeda:8501/upload`). Nix exec's the hook directly
+  (no shell), so it must be a single script path — the shared nix module builds
+  it with `pkgs.writeShellScript`. Inside the script, `|| true` is required: a
+  failing post-build-hook blocks further builds.
+
+ncps runs only on andromeda (`hosts/andromeda/ncps.nix`): a **pure push
+store** — no pull-through (ncro owns the public caches; racing makes a
+pull-through upstream unable to win cold narinfo lookups anyway). It stores
+under `/mnt/longhorn/ncps` — same filesystem as Longhorn (588G free of 954G),
+capped at 20G with a daily 03:00 LRU run, CDC chunk-dedup enabled — and holds
+what machines push to it: locally-built paths via the post-build-hook and,
+eventually, full host closures from CI. It re-signs everything as
+`ncps-andromeda`; the secret lives in andromeda's SOPS file as
+`NCPS_SECRET_KEY`, the public key is pinned as ncro's priority-1 upstream so
+the whole fleet trusts it automatically. The public cache list is defined once
+as `cacheUpstreams` in the shared nix module and derives both ncro's upstream
+races and `nix.settings.trusted-public-keys`. Manual push from any machine:
+`nix copy --to http://andromeda:8501/upload <store-path>`.
+
 ### Using the Custom OCI Compose Module
 
 This repository has a custom module for docker-compose-like container definitions:

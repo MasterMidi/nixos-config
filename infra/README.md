@@ -225,9 +225,7 @@ use Stalwart's own JMAP and OAuth authentication. Stalwart's HTTP listener
 accepts traffic from the Podman bridge, not the public firewall. NixOS ACME
 obtains a separate certificate for `mail.mgrlab.dk` using the existing
 Cloudflare API key; Stalwart needs this certificate for SMTP STARTTLS and
-IMAPS. DNS currently publishes only the verified IPv4 address; do not publish
-an AAAA record until the address with working inbound IPv6 has been checked on
-Aether.
+IMAPS.
 
 The `mgrlab.dk` MX and SPF records switch from Proton to Aether; the old
 Proton DKIM, verification, and backup MX records are removed. DMARC uses the
@@ -298,3 +296,41 @@ nix run .#cloudflare-dns
 Verify that a sent message passes DKIM and SPF with the new v0.16 selectors.
 Check that Hetzner permits inbound/outbound port 25, and test a message in each
 direction before relying on the new MX record.
+
+## IPv6 exposure (dual-stack)
+
+Aether publishes every service over both address families. The pieces:
+
+- `hosts/aether/configuration.nix` statically assigns
+  `2a01:4f8:c17:3c6f::1` (the canonical `::1` host address of the Hetzner
+  `/64` primary IPv6, gateway `fe80::1`). The IPv4 stays on DHCP.
+- The Pangolin `tunnel-default` Podman network is dual-stack
+  (`networks.default.ipv6 = true` in
+  `hosts/aether/containers/pangolin/default.nix`), so netavark installs
+  IPv6 DNAT rules for the published Gerbil/Traefik ports (80/443 TCP and
+  QUIC, 51820/21820 WireGuard). Enabling this requires recreating the
+  network: restart `podman-compose-tunnel-root.target` after switching,
+  or the unit's `network inspect || create` script keeps the old
+  IPv4-only network.
+- `infra/cloudflare-dns.nix` publishes AAAA records for `mgrlab.dk`,
+  `www`, `*.mgrlab.dk`, and `mail.mgrlab.dk` (all to `::1`) and adds
+  `ip6:2a01:4f8:c17:3c6f::/64` to both `mgrlab.dk` SPF records.
+  `michael-graversen.dk` needs no AAAA changes: its mail services are
+  CNAMEs/SRV targets at `mail.mgrlab.dk` and its SPF is `v=spf1 mx -all`,
+  so both are inherited/covered automatically. The website on the
+  `michael-graversen.dk` apex stays on UnoEuro (IPv4 only, not Aether).
+- `infra/hcloud-aether.nix` sets a PTR for `2a01:4f8:c17:3c6f::1` via the
+  server-based rDNS action (the primary-IP PTR only covers the /64
+  network address, which nothing sends from).
+- `hosts/aether/mailserver.nix` adds `2a01:4f8:c17:3c6f::1` as a second
+  Stalwart outbound source. Stalwart only considers sources of the same
+  family as the remote MX, so IPv6-capable recipients receive over IPv6
+  while IPv4-only MXes keep using `138.199.154.23`.
+
+Rollout order matters for deliverability: the host must have the address
+and working inbound IPv6 **before** the AAAA records go live, and the
+AAAA/SPF records plus the `::1` PTR must exist **before** Stalwart starts
+sending from the IPv6 source (otherwise outbound mail fails SPF/FCrDNS
+checks). Apply Cloudflare before the Hetzner PTR: Hetzner validates that
+the PTR hostname resolves back to the address, and a cached negative
+AAAA answer can make the first attempt fail — retry after a few minutes.

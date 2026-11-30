@@ -79,6 +79,22 @@
     lifecycle.prevent_destroy = true;
   };
 
+  # PTR for the address the server actually uses inside the /64
+  # (2a01:4f8:c17:3c6f::1, set statically in hosts/aether/configuration.nix).
+  # The primary-IP PTR endpoint above only covers the /64 network address,
+  # which no connection ever originates from. The server-based action
+  # accepts any address within the server's /64; Stalwart sends outbound
+  # IPv6 from ::1, so it needs a forward-confirmed PTR (mail.mgrlab.dk
+  # AAAA -> ::1) or receiving servers penalise the mail. Apply the
+  # Cloudflare AAAA records before this resource.
+  resource.hcloud_rdns.aether_ipv6_host = {
+    server_id = "\${hcloud_server.aether.id}";
+    ip_address = "2a01:4f8:c17:3c6f::1";
+    dns_ptr = "mail.mgrlab.dk";
+
+    lifecycle.prevent_destroy = true;
+  };
+
   import = [
     {
       to = "hcloud_primary_ip.aether_ipv4";

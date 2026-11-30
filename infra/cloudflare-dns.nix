@@ -31,6 +31,35 @@ let
       type = "A";
       content = "138.199.154.23";
     };
+    # Dual-stack exposure of the Aether VPS. AAAA records point at the
+    # canonical host address inside the Hetzner /64 (see
+    # hosts/aether/configuration.nix). michael-graversen.dk services reach
+    # Aether via CNAMEs/SRV targets at mail.mgrlab.dk, so they inherit the
+    # AAAA automatically; its apex website stays on UnoEuro (IPv4 only).
+    mgrlab_apex_aaaa = {
+      zone = "mgrlab";
+      name = "mgrlab.dk";
+      type = "AAAA";
+      content = "2a01:4f8:c17:3c6f::1";
+    };
+    mgrlab_wildcard_aaaa = {
+      zone = "mgrlab";
+      name = "*.mgrlab.dk";
+      type = "AAAA";
+      content = "2a01:4f8:c17:3c6f::1";
+    };
+    mgrlab_www_aaaa = {
+      zone = "mgrlab";
+      name = "www.mgrlab.dk";
+      type = "AAAA";
+      content = "2a01:4f8:c17:3c6f::1";
+    };
+    mgrlab_mail_aaaa = {
+      zone = "mgrlab";
+      name = "mail.mgrlab.dk";
+      type = "AAAA";
+      content = "2a01:4f8:c17:3c6f::1";
+    };
     # Keep this name present between ACME DNS-01 challenges. Otherwise a
     # cached NODATA response can hide the short-lived challenge for 30 minutes.
     mgrlab_mail_acme_challenge = {
@@ -58,13 +87,13 @@ let
       zone = "mgrlab";
       name = "mgrlab.dk";
       type = "TXT";
-      content = "v=spf1 ip4:138.199.154.23 -all";
+      content = "v=spf1 ip4:138.199.154.23 ip6:2a01:4f8:c17:3c6f::/64 -all";
     };
     mgrlab_mail_spf = {
       zone = "mgrlab";
       name = "mail.mgrlab.dk";
       type = "TXT";
-      content = "v=spf1 ip4:138.199.154.23 -all";
+      content = "v=spf1 ip4:138.199.154.23 ip6:2a01:4f8:c17:3c6f::/64 -all";
     };
     # Retain v0.15 selectors so previously signed test messages still verify.
     mgrlab_dkim_ed25519 = {
@@ -359,7 +388,12 @@ let
 
   # These records are already in state; looking them up by their previous
   # contents would break every plan after switching their DNS values.
+  # New records (the AAAA set) are created rather than looked up for import.
   importRecords = lib.removeAttrs records [
+    "mgrlab_apex_aaaa"
+    "mgrlab_wildcard_aaaa"
+    "mgrlab_www_aaaa"
+    "mgrlab_mail_aaaa"
     "mgrlab_mail_a"
     "mgrlab_mail_acme_challenge"
     "mgrlab_mail_spf"

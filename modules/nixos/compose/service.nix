@@ -161,6 +161,7 @@ in
                     "--driver=${networkOptions.driver}"
                     (lib.optionalString networkOptions.internal "--internal")
                   ]
+                  ++ (lib.optional networkOptions.ipv6 "--ipv6")
                   ++ (map (subnet: "--subnet=${subnet}") networkOptions.subnets)
                   ++ (map (gateway: "--gateway=${gateway}") networkOptions.gateways)
                 );

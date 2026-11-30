@@ -269,7 +269,15 @@ in
 {
   virtualisation.oci-containers.compose.tunnel = {
     enable = true;
-    networks.default = { };
+    # Dual-stack the bridge so the published Gerbil/Traefik ports
+    # (80/443 TCP and QUIC, 51820/21820 WireGuard) also accept inbound
+    # IPv6: netavark only installs the IPv6 DNAT rules for published
+    # ports when the network itself has IPv6 enabled. The existing
+    # tunnel-default network must be recreated for this to take effect
+    # (restart podman-compose-tunnel-root.target after switching).
+    networks.default = {
+      ipv6 = true;
+    };
     containers = {
       pangolin = {
         image = "ghcr.io/fosrl/pangolin:1.26.0";

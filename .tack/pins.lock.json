@@ -99,6 +99,14 @@
     "narHash": "sha256-fCfCSLozTHCazXxnlzQW1mkqBStOnApCHreOnEFiveU=",
     "lastModified": 1794907781
   },
+  "ncro": {
+    "type": "github",
+    "owner": "manic-systems",
+    "repo": "ncro",
+    "rev": "d70955e7cfea5e7362b611d40fa534dcd7860a39",
+    "narHash": "sha256-J7juFDBeOrdS3HHScHLAW/mkqHdGNOyFNZ7hsCq9yJQ=",
+    "lastModified": 1796049726
+  },
   "nix-colors": {
     "type": "github",
     "owner": "misterio77",

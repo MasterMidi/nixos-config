@@ -8,7 +8,10 @@
       ...
     }:
     {
-      imports = [ inputs.determinate.nixosModules.default ];
+      imports = [
+        inputs.determinate.nixosModules.default
+        inputs.ncro.nixosModules.ncro
+      ];
 
       documentation = {
         enable = true;
@@ -68,23 +71,18 @@
               # allows to drop references from filesystem images
               "discard-references";
 
-          substituters = [
-            "https://cache.nixos.org"
-            "https://nix-community.cachix.org"
-            "https://cache.garnix.io"
-            "https://numtide.cachix.org"
-            "https://raspberry-pi-nix.cachix.org"
-            "https://nix-gaming.cachix.org"
-            "https://cuda-maintainers.cachix.org"
-          ];
+          # ncro must be the *only* substituter to be fully effective; it
+          # proxies the upstreams configured in services.ncro below.
+          # directSubstituters (see let above) is the fallback for when
+          # ncro is disabled.
+          substituters = lib.mkForce [ "http://${config.services.ncro.settings.server.listen}" ];
           trusted-public-keys = [
             "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
             "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-            "cache.garnix.io:CTFPyKSLcx5RMJKfLo5EEPUObbA78b0YQ2DTCJXqr9g="
             "numtide.cachix.org-1:2ps1kLBUWjxIneOy1Ik6cQjb41X0iXVXeHigGmycPPE="
             "raspberry-pi-nix.cachix.org-1:WmV2rdSangxW0rZjY/tBvBDSaNFQ3DyEQsVw8EvHn9o="
             "nix-gaming.cachix.org-1:nbjlureqMbRAxR1gJ/f3hxemL9svXaZF/Ees8vCUUs4="
-            "cuda-maintainers.cachix.org-1:0dq3bujKpuEPMCX6U4WylrUDZ9JyUG0VpVZa7CNfq5E="
+            "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
           ];
 
           keep-outputs = true;
@@ -119,6 +117,49 @@
             "root"
             "@wheel"
           ];
+        };
+      };
+
+      services.ncro = {
+        enable = true;
+        socketActivation = true;
+        settings = {
+          server.listen = "127.0.0.1:8642";
+
+          upstreams = [
+            {
+              url = "https://cache.nixos.org";
+              priority = 10;
+              public_key = "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=";
+            }
+            {
+              url = "https://nix-community.cachix.org";
+              priority = 20;
+              public_key = "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=";
+            }
+            {
+              url = "https://numtide.cachix.org";
+              priority = 30;
+              public_key = "numtide.cachix.org-1:2ps1kLBUWjxIneOy1Ik6cQjb41X0iXVXeHigGmycPPE=";
+            }
+            {
+              url = "https://nix-gaming.cachix.org";
+              priority = 40;
+              public_key = "nix-gaming.cachix.org-1:nbjlureqMbRAxR1gJ/f3hxemL9svXaZF/Ees8vCUUs4=";
+            }
+            {
+              url = "https://raspberry-pi-nix.cachix.org";
+              priority = 50;
+              public_key = "raspberry-pi-nix.cachix.org-1:WmV2rdSangxW0rZjY/tBvBDSaNFQ3DyEQsVw8EvHn9o=";
+            }
+            {
+              url = "https://cache.nixos-cuda.org";
+              priority = 60;
+              public_key = "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M=";
+            }
+          ];
+
+          logging.timestamps = false;
         };
       };
 

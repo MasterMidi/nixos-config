@@ -33,7 +33,7 @@ type = "fetch"
 url = "gh:serokell/deploy-rs/master"
 
 [inputs.determinate]
-url = "gh:DeterminateSystems/determinate/v3.11.2"
+url = "gh:DeterminateSystems/determinate"
 exclude_follow = ["nixpkgs"]
 
 [inputs.devshell]

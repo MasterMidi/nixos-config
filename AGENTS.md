@@ -569,6 +569,11 @@ and overrides its model selections for Hyperion. Keep reusable agent prompts in
 providers without duplicating agent files. Copilot authentication is interactive
 through OpenCode's `/connect`, not stored in Nix.
 
+The shared OpenCode module installs Google's `modern-web-guidance` skill from a
+commit-pinned upstream `SKILL.md` using `programs.opencode.skills`. Update the
+revision and hash together when refreshing the skill. Its searches use the latest
+npx package, and `programs.opencode.extraPackages` supplies Node.js to OpenCode.
+
 #### Hyprland (Lua config)
 
 Hyprland (>= 0.55) is configured in Lua via home-manager's

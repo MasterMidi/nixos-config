@@ -1,5 +1,6 @@
 {
   "$declared": {
+    "determinate": "github:DeterminateSystems/determinate",
     "home-manager": "github:nix-community/home-manager"
   },
   "betterfox": {
@@ -22,9 +23,10 @@
     "type": "github",
     "owner": "DeterminateSystems",
     "repo": "determinate",
-    "rev": "1e16c8f8a44573bb0648c76b6c98352436f5171e",
-    "narHash": "sha256-iOOoVdrkcyk95Xg68TuPeAwpz+v80mgZCqil0jpPZuY=",
-    "lastModified": 1757699119
+    "rev": "49968eb8f0f1a3c9c8790e9ead7ce7b5196f6c0f",
+    "narHash": "sha256-cIFgw0dKxzQULB8OSVLsXSrKfPfWzfzJA17rss9dqCg=",
+    "lastModified": 1795047249,
+    "public": true
   },
   "devshell": {
     "type": "github",

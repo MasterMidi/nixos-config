@@ -58,6 +58,12 @@
       programs.opencode = {
         package = opencodePackage;
         enable = true;
+        # Modern Web Guidance runs its searches through npx (Node.js >= 22).
+        extraPackages = [ pkgs.nodejs ];
+        skills.modern-web-guidance = "${pkgs.fetchurl {
+          url = "https://raw.githubusercontent.com/GoogleChrome/modern-web-guidance/9eb7c2884b645e85d6da1731fcaa96f5146f01a6/skills/modern-web-guidance/SKILL.md";
+          hash = "sha256-XCLySx14b0nzNWBvf8qo27H61zsVzI+RngUGAXCa0fk=";
+        }}";
         settings = {
           plugins = [
             "@slkiser/opencode-quota@6.0.0"

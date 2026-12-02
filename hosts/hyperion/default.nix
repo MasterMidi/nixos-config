@@ -10,7 +10,7 @@
         inputs.nixos-wsl.nixosModules.default
         self.nixosModules.tailscale
         self.nixosModules.netbird-client
-
+        self.nixosModules.zed
         ./configuration.nix
 
         ../../profiles/common.nix
@@ -28,6 +28,8 @@
             self.homeModules.opencode-copilot
             self.homeModules.agent-skills
             self.homeModules.jujutsu-hyperion
+            self.homeModules.devenv
+            self.homeModules.zed
           ];
         }
       ];

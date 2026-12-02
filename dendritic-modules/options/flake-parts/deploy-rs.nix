@@ -18,6 +18,31 @@ rec {
     let
       cfg = config.deploy;
 
+      # deploy-rs' lib, applied on top of our nixpkgs pin with the embedded
+      # `activate` binary forced to the nixpkgs package. The upstream flake's
+      # own package is built from its checkout (sourceByRegex), which never
+      # matches a cache.nixos.org path and would be compiled from source on
+      # every fresh profile build. With the override, both the CLI in the dev
+      # shell and the `activate` binary in each profile come from the same,
+      # cached nixpkgs derivation.
+      # https://github.com/serokell/deploy-rs#overall-usage
+      deployLib = lib.mapAttrs (
+        system: _:
+        let
+          pkgs = inputs.nixpkgs.legacyPackages.${system};
+        in
+        (pkgs.extend (
+          lib.composeManyExtensions [
+            inputs.deploy-rs.overlays.default
+            (_: prev: {
+              deploy-rs = prev.deploy-rs // {
+                deploy-rs = pkgs.deploy-rs;
+              };
+            })
+          ]
+        )).deploy-rs.lib
+      ) inputs.deploy-rs.lib;
+
       settings = {
         generic = {
           options = {
@@ -122,21 +147,12 @@ rec {
         modules = [
           settings.generic
           settings.nodes
-          (
-            { config, ... }:
-            {
-              options.input = lib.mkOption {
-                type = lib.types.package;
-              };
-              options.lib = lib.mkOption {
-                type = lib.types.raw;
-              };
-              config.input = lib.mkIf (inputs ? deploy-rs || inputs ? deploy) (
-                lib.mkDefault (inputs.deploy-rs or inputs.deploy)
-              );
-              config.lib = lib.mkDefault config.input.lib;
-            }
-          )
+          {
+            options.lib = lib.mkOption {
+              type = lib.types.raw;
+            };
+            config.lib = lib.mkDefault deployLib;
+          }
         ];
       };
 

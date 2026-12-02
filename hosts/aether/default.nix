@@ -1,4 +1,5 @@
 {
+  config,
   inputs,
   self,
   ...
@@ -40,7 +41,7 @@
     hostname = "aether";
     profiles.system = {
       sshUser = "root";
-      path = inputs.deploy-rs.lib.x86_64-linux.activate.nixos self.nixosConfigurations.aether;
+      path = config.deploy.lib.x86_64-linux.activate.nixos self.nixosConfigurations.aether;
       remoteBuild = false;
     };
   };

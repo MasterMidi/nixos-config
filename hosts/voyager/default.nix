@@ -1,4 +1,5 @@
 {
+  config,
   inputs,
   self,
   ...
@@ -90,7 +91,7 @@
         ../../profiles/common.nix
         self.nixosModules.nix
         self.nixosModules.sops
-        ../../profiles/vpn.nix
+        # ../../profiles/vpn.nix
         # ../../profiles/k3s.nix
 
         # Users
@@ -104,7 +105,7 @@
     hostname = "voyager";
     profiles.system = {
       sshUser = "root";
-      path = inputs.deploy-rs.lib.aarch64-linux.activate.nixos self.nixosConfigurations.voyager;
+      path = config.deploy.lib.aarch64-linux.activate.nixos self.nixosConfigurations.voyager;
       remoteBuild = false;
       magicRollback = true;
       autoRollback = true;

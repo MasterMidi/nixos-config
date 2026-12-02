@@ -22,6 +22,10 @@
         if (config.programs.mistral-vibe.enable or false) then
           pkgs.symlinkJoin {
             name = "opencode-with-vibe-env";
+            # Home Manager's opencode module wraps
+            # cfg.package.meta.mainProgram, which symlinkJoin does not
+            # inherit from pkgs.opencode — declare it explicitly.
+            meta.mainProgram = "opencode";
             paths = [ pkgs.opencode ];
             nativeBuildInputs = [ pkgs.makeWrapper ];
             postBuild = ''

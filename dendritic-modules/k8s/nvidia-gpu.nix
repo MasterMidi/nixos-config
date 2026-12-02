@@ -36,7 +36,7 @@
         nvidia-container-toolkit # Provides nvidia-ctk
       ];
 
-      services.k3s.containerdConfigTemplate = ''
+      services.k3s.containerdConfigTemplateV3 = ''
         {{ template "base" . }}
 
         [plugins."io.containerd.grpc.v1.cri".containerd.runtimes.nvidia]

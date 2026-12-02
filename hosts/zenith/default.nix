@@ -1,4 +1,9 @@
-{ inputs, self, ... }:
+{
+  config,
+  inputs,
+  self,
+  ...
+}:
 {
   flake = {
     nixosConfigurations.zenith = inputs.nixpkgs.lib.nixosSystem {
@@ -68,7 +73,7 @@
     hostname = "zenith";
     profiles.system = {
       sshUser = "root";
-      path = inputs.deploy-rs.lib.x86_64-linux.activate.nixos self.nixosConfigurations.zenith;
+      path = config.deploy.lib.x86_64-linux.activate.nixos self.nixosConfigurations.zenith;
       remoteBuild = true;
     };
   };

@@ -508,6 +508,21 @@ deploy .#<hostname>
 deploy .
 ```
 
+#### deploy-rs and the binary cache
+
+The `deploy-rs` tack pin contributes only its Nix lib and overlay
+(`activate.nixos`, `deployChecks`); neither the CLI nor the `activate` binary
+embedded in deploy profiles comes from the upstream flake build (it is
+compiled from the flake checkout via `sourceByRegex`, never cached). The
+flake-parts module (`dendritic-modules/options/flake-parts/deploy-rs.nix`)
+therefore applies `inputs.deploy-rs.overlays.default` onto the pinned nixpkgs
+and overrides the package to `pkgs.deploy-rs` (the overlay trick from the
+upstream README's "Overall usage" section). Profile builds then substitute
+`activate` from cache.nixos.org instead of compiling Rust locally, and the dev
+shell CLI and the embedded `activate` binary are always the same derivation.
+Hosts reference the lib via `config.deploy.lib.<system>.activate.nixos` —
+never via `inputs.deploy-rs.lib`.
+
 ## 📝 Code Patterns and Best Practices
 
 ### Module Structure

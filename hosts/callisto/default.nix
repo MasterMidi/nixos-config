@@ -1,4 +1,5 @@
 {
+  config,
   inputs,
   self,
   ...
@@ -31,7 +32,7 @@
         ../../profiles/common.nix
         self.nixosModules.nix
         self.nixosModules.sops
-        ../../profiles/vpn.nix
+        # ../../profiles/vpn.nix
 
         # Users
         ../../users/root/common.nix
@@ -44,7 +45,7 @@
     hostname = "callisto";
     profiles.system = {
       sshUser = "root";
-      path = inputs.deploy-rs.lib.aarch64-linux.activate.nixos self.nixosConfigurations.callisto;
+      path = config.deploy.lib.aarch64-linux.activate.nixos self.nixosConfigurations.callisto;
       remoteBuild = true;
     };
   };

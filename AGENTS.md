@@ -3,6 +3,12 @@
 Production NixOS flake config managing multiple machines. This is the primary
 agent reference; README.md has the human overview.
 
+For version-control work in a Jujutsu checkout, load the repository's OpenCode
+`jj-guide` skill. Create task workspaces next to the main checkout (for example,
+`/etc/nixos-my-feature`), never inside it. Verify the target with `jj workspace
+list` and pass its name explicitly when forgetting or removing it. If you can't
+verify the target, explain the issue and ask the user to handle cleanup manually.
+
 ## Critical Rules (Never Break These)
 
 1. **Formatting**: `pkgs.nixfmt` only (`nixfmt-rfc-style` is an alias for it).

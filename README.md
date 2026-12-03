@@ -62,6 +62,15 @@ All configurations use:
    direnv allow
    ```
 
+### OpenCode and Jujutsu
+
+OpenCode discovers the [vendored `jj-guide`](.opencode/skills/jj-guide/SKILL.md)
+from this checkout. Its workspace workflow uses sibling directories, such as
+`nixos-my-feature` next to `nixos`. The [OpenCode workspace guard](.opencode/plugins/jj-workspace-guard/)
+blocks `jj workspace forget` and `jj workspace remove` without an explicit name.
+Named calls are not blocked by this guard. It checks OpenCode shell command
+text, not commands hidden in scripts or commands run in your own terminal.
+
 ### Building a Configuration
 
 To build a specific machine configuration:

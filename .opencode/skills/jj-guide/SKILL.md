@@ -16,6 +16,7 @@ If `.jj/` exists in the repo root, this is a jj repo. **Use `jj` commands, not `
 - **VERIFY** mutations with `jj st` and `jj log` after `squash`, `abandon`, `rebase`, `restore`, `commit`. jj will silently do exactly what you asked, even if it wasn't what you meant.
 - **PREFER change IDs** (letters, e.g. `nmwwolux`) over commit IDs (hex). Change IDs are stable across rewrites.
 - **NEVER** rebase or describe an immutable commit (e.g. `main` if it's tracking a remote). Target the commit *above* it, or use `main@origin` as `--destination`.
+- **Always name the workspace when forgetting or removing it.** Verify the name and path with `jj workspace list`, then pass the literal name, e.g. `jj workspace forget -- my-feature`. With no name, `forget` unregisters the current workspace. If you cannot verify the target, stop, explain why, and ask the user to handle cleanup manually.
 - If you get stuck, `jj undo` reverses the last operation. `jj op log` shows everything; `jj op restore <op-id>` rewinds the whole repo.
 
 ## Mental Model
@@ -244,5 +245,5 @@ Load these references on demand (don't preload):
 
 **Action playbooks** — read when starting one of these tasks
 - `references/workflow-commit-push-pr.md` — exact step-by-step for: commit → push → open PR (with `gh`)
-- `references/workflow-new-workspace.md` — create an isolated workspace + bookmark for parallel work
+- `references/workflow-new-workspace.md` — create an isolated sibling workspace and bookmark; clean up by explicit name
 - `references/troubleshooting.md` — diagnostic protocol, problem→fix table, rebase matrix, op-log forensics. Use this whenever something has gone sideways.

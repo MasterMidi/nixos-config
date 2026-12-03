@@ -98,7 +98,7 @@
 |---|---|---|---|
 | Add worktree | `git worktree add <path>` | `jj workspace add <path> --name <n>` | Shared commit graph |
 | List worktrees | `git worktree list` | `jj workspace list` | |
-| Remove worktree | `git worktree remove <path>` | `jj workspace forget <name>` | Then delete the directory |
+| Remove worktree | `git worktree remove <path>` | `jj workspace remove -- <name>` | Deletes the named workspace and its files; verify the target first |
 | Update stale | N/A | `jj workspace update-stale` | Re-sync after another workspace rewrote `@` |
 | Workspace root | `git rev-parse --show-toplevel` | `jj workspace root` | |
 

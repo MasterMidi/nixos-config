@@ -23,42 +23,23 @@ A **workspace** is a working copy + an associated `.jj/` directory. A single rep
 
 Useful for: running long tests in one workspace while continuing to develop in another; one workspace per AI agent; isolating experimental rebases.
 
+Put new workspaces beside the main checkout, not inside it. See `references/workflow-new-workspace.md` for naming, path checks, and setup.
+
 ```bash
 jj workspace add <path> --name <name>
 jj workspace list
 jj workspace root
-jj workspace forget <name>
 ```
 
 The new workspace's `.jj/` is linked to the main repo's commit and operation storage. Each workspace has its own `@` referenced as `<name>@` in revsets.
 
-### Forgetting and re-adding
+### Cleanup by explicit name
 
-`jj workspace forget` removes the workspace from the repo's records but does **not** delete the files on disk. Delete the directory separately.
-
-**Don't run `jj workspace forget` with no arguments** — that forgets the *default* workspace.
+Verify the workspace's name and path with `jj workspace list`. `jj workspace forget` with no argument forgets the **current** workspace, even if that's the main one. See the [named cleanup steps](workflow-new-workspace.md#5-when-done--clean-up-by-explicit-name).
 
 ### Workspaces in colocated repos
 
-`jj workspace add` creates a new workspace with its own `.jj/` but **no `.git/`**. Tools that expect `.git/` (like `gh`) will not work in the new workspace unless you wire them up.
-
-The simplest fix is a `.envrc` (with [direnv](https://direnv.net/)) that points `$GIT_DIR` and `$GIT_WORK_TREE` at the main repo:
-
-```bash
-MAIN_REPO=$(jj root)
-WORKSPACE_PATH="$MAIN_REPO/.worktrees/my-feature"
-mkdir -p "$MAIN_REPO/.worktrees"
-jj workspace add "$WORKSPACE_PATH" --name my-feature
-
-if [[ -d "$MAIN_REPO/.git" ]]; then
-  printf 'export GIT_DIR="%s/.git"\nexport GIT_WORK_TREE="%s"\n' \
-    "$MAIN_REPO" "$WORKSPACE_PATH" > "$WORKSPACE_PATH/.envrc"
-  direnv allow "$WORKSPACE_PATH" 2>/dev/null \
-    || echo "Run 'source .envrc' in $WORKSPACE_PATH for gh CLI support."
-fi
-```
-
-See `references/workflow-new-workspace.md` for the full step-by-step.
+If the sibling checkout needs Git tooling, use native colocation where supported. Don't borrow the main checkout's Git index. See `references/workflow-new-workspace.md` for the setup and the `gh --repo` alternative.
 
 ## Stale Working Copy
 

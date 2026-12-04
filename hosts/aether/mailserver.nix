@@ -110,6 +110,15 @@ in
   environment.systemPackages = [
     package
     pkgs.stalwart-cli
+    # Migration tool for the v0.16 -> v1 switch; also needed for
+    # verify/report/rollback afterwards (see plans/stalwart-v1-migration.md).
+    # Enterprise build, matching the enterprise-compiled v1 server: the tool
+    # writes a store only a server of the same edition can open, so the v1
+    # migration must run with this variant. Replaces the OSS tool this
+    # deployment started with; `prepare` must be re-run with this build
+    # before the final run. Unfree (SELv2) and compiled from source — build
+    # on the host with the most RAM (zenith) and let ncps serve the fleet.
+    pkgs.stalwart-migrate-enterprise
   ];
 
   # Mail protocols terminate at Stalwart, not the Pangolin containers.

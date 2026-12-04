@@ -223,6 +223,18 @@ Estimated downtime: minutes (one copy of ~313 MB plus finalisation).
 4. **Create the empty target store directory and config** (uid/gid 209 is
    the fixed `stalwart` user the v1 service will run as):
 
+   The target store **must be empty** when the final run starts. If
+   `/var/lib/stalwart` still holds the old v0.15 test database (never
+   migrated or reused, see README), move it aside first — the migration
+   must not run against it, and any leftovers make the tool refuse:
+
+   ```bash
+   # If it exists at all:
+   sudo mv /var/lib/stalwart /var/lib/stalwart-v015-test-backup
+   ```
+
+   Then create the target:
+
    ```bash
    sudo install -d -o 209 -g 209 -m 0700 /var/lib/stalwart
    cat <<'EOF' | sudo tee /var/lib/stalwart/config.json >/dev/null

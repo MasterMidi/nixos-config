@@ -5,13 +5,35 @@
   ...
 }:
 let
-  package = pkgs.stalwart_0_16;
-  dataDir = "/var/lib/stalwart-16";
-  user = "stalwart-16";
-  group = "stalwart-16";
+  # Enterprise-compiled build, without a license key: identical to Community
+  # while unlicensed (upstream ships the same binary for both editions), but
+  # the store format matches the enterprise stalwart-migrate build that
+  # filled this store, and a later Enterprise subscription is only a license
+  # key in the Enterprise settings object — no rebuild, no data migration.
+  # nixpkgs has no v1 enterprise attribute (stalwart-enterprise is 0.15), so
+  # build it via the package parameter. The enterprise feature list deviates
+  # from stock, so nothing substitutes it: the workspace profile
+  # (codegen-units=1 + LTO) OOMs modest hosts, hence the profile overrides.
+  # Build once per pin on the largest host; ncps serves the fleet.
+  package = (pkgs.stalwart_1.override { stalwartEnterprise = true; }).overrideAttrs (old: {
+    env = (old.env or { }) // {
+      CARGO_PROFILE_RELEASE_LTO = "thin";
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS = 16;
+    };
+  });
+  dataDir = "/var/lib/stalwart";
+  user = "stalwart";
+  group = "stalwart";
+  # Fixed ids outside nixpkgs' static map and below its dynamic allocation
+  # range, so stalwart-migrate can --owner the migrated store before this
+  # user exists on the host (see plans/stalwart-v1-migration.md).
+  uid = 209;
+  gid = 209;
   configPath = "${dataDir}/config.json";
   planPath = "${dataDir}/settings.ndjson";
-  configFile = (pkgs.formats.json { }).generate "stalwart-16-config.json" {
+  # v1, like 0.16, keeps only the store definition in a local config.json;
+  # every other setting lives in the registry inside the store.
+  configFile = (pkgs.formats.json { }).generate "stalwart-config.json" {
     "@type" = "RocksDb";
     path = "${dataDir}/db";
   };
@@ -23,15 +45,18 @@ let
     "@type" = "update";
     inherit object value;
   };
-  listener = name: address: protocol: tlsImplicit: {
-    inherit name protocol tlsImplicit;
+  listener = name: address: protocol: implicitTls: {
+    inherit name protocol implicitTls;
     bind.${address} = true;
     useTls = protocol != "http";
   };
-  # v0.16 stores settings as JMAP objects, not TOML. Keep this plan idempotent:
-  # https://github.com/stalwartlabs/stalwart/blob/v0.16.23/UPGRADING/v0_16.md
-  # Field names follow the pinned v0.16.23 schema (e.g. tlsImplicit/sourceIps).
-  planFile = pkgs.writeText "stalwart-16-settings.ndjson" (
+  # v1 schema. Converted from the v0.16 plan with stalwart-migrate v1.0.8's
+  # cli-plan/convert_plan.py (recommended answers) and validated against the
+  # v1.2.x schema snapshot; renames: tlsImplicit->implicitTls,
+  # useXForwarded->clientIpSource+forwardedHops, enabled->enable,
+  # sourceIps/sourceIp->localIps/localIp.
+  # https://github.com/stalwartlabs/stalwart-migrate/blob/main/SCHEMA_CHANGES.md
+  planFile = pkgs.writeText "stalwart-settings.ndjson" (
     lib.concatMapStrings (operation: builtins.toJSON operation + "\n") [
       (upsert "Domain" [ "name" ] {
         mail-domain = {
@@ -65,7 +90,13 @@ let
         # Local Pangolin resources reach the host over the Podman bridge.
         http = listener "http" "0.0.0.0:4848" "http" false;
       })
-      (update "Http" { useXForwarded = true; })
+      # Traefik in the Pangolin stack is a single trusted proxy hop. With a
+      # non-peer clientIpSource, only the podman1 firewall rule may expose
+      # the http listener, or clients could spoof their address.
+      (update "Http" {
+        clientIpSource = "xForwardedFor";
+        forwardedHops = 1;
+      })
       (upsert "Tracer" [ "@type" ] {
         journal = {
           "@type" = "Journal";
@@ -76,7 +107,8 @@ let
       (upsert "Application" [ "description" ] {
         webui = {
           description = "Stalwart Web Interface";
-          enabled = true;
+          enable = true;
+          # v1 serves only WebUI v2; webui 2.1.1 ships with stalwart_1.
           resourceUrl = "file://${package.webui}/webui.zip";
           urlPrefix = {
             "/admin" = true;
@@ -85,6 +117,8 @@ let
           unpackDirectory = "${dataDir}/webui";
         };
       })
+      # The migrated store already holds the converted spam rules; this URL
+      # matters for fresh reinstalls, which import the v1 rules release.
       (update "SpamSettings" {
         spamFilterRulesUrl = "file://${package.spam-filter}/spam-filter-rules.json.gz";
       })
@@ -92,19 +126,23 @@ let
         default = {
           name = "default";
           # Publish IPv6 forward DNS and SPF before using the Hetzner IPv6 source.
-          sourceIps."0".sourceIp = "138.199.154.23";
+          localIps."0".localIp = "138.199.154.23";
         };
       })
     ]
   );
 in
 {
-  # Manually reproduce the nixpkgs service: services.stalwart only supports v0.15.
-  # Never open/migrate the v0.15 test database or reuse its webadmin cache.
-  users.groups.${group} = { };
+  # Manually reproduce the nixpkgs service: services.stalwart still targets
+  # v0.15 (TOML settings); v1, like 0.16, keeps settings in the registry.
+  # See plans/stalwart-v1-migration.md for how this store was migrated from
+  # /var/lib/stalwart-16, which stays untouched as the rollback fallback.
+  users.groups.${group} = {
+    gid = gid;
+  };
   users.users.${user} = {
     isSystemUser = true;
-    inherit group;
+    inherit group uid;
   };
 
   environment.systemPackages = [
@@ -149,7 +187,7 @@ in
   };
 
   systemd.services.stalwart = {
-    description = "Stalwart Server v0.16";
+    description = "Stalwart Server v1";
     wantedBy = [ "multi-user.target" ];
     requires = [ "acme-mail.mgrlab.dk.service" ];
     after = [
@@ -205,8 +243,9 @@ in
       stalwart-cli apply --file ${planPath}
     '';
 
-    # v0.16's replacement for authentication.fallback-admin. Read the password
-    # at runtime rather than putting it in a Nix store file or process arguments.
+    # The recovery admin doubles as the fallback admin; the migrated admin
+    # account keeps its password. Read the password at runtime rather than
+    # putting it in a Nix store file or process arguments.
     script = ''
       export STALWART_RECOVERY_ADMIN="admin:$(<"$CREDENTIALS_DIRECTORY/user_admin_password")"
       exec ${lib.getExe package} --config=${configPath}
@@ -216,7 +255,7 @@ in
       Type = "simple";
       User = user;
       Group = group;
-      StateDirectory = "stalwart-16";
+      StateDirectory = "stalwart";
       StateDirectoryMode = "0700";
       WorkingDirectory = dataDir;
       LoadCredential = [
@@ -228,12 +267,12 @@ in
       Restart = "on-failure";
       RestartSec = 5;
       TimeoutStartSec = 180;
-      SyslogIdentifier = "stalwart-16";
+      SyslogIdentifier = "stalwart";
 
       AmbientCapabilities = [ "CAP_NET_BIND_SERVICE" ];
       CapabilityBoundingSet = [ "CAP_NET_BIND_SERVICE" ];
 
-      # Same sandbox as the nixpkgs module, with only the v0.16 state writable.
+      # Same sandbox as the nixpkgs module, with only the v1 state writable.
       DeviceAllow = [ "" ];
       LockPersonality = true;
       MemoryDenyWriteExecute = true;

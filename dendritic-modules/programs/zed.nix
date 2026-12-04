@@ -35,6 +35,7 @@
         installRemoteServer = true;
 
         userSettings = {
+          code_lens = true;
           lsp.nixd = {
             nixpkgs.expr = "import (builtins.getFlake (builtins.toString ./.)).inputs.nixpkgs { }";
             formatting.command = lib.getExe pkgs.nixfmt;

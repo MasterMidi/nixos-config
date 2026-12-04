@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 {
   networking.hostName = "hyperion";
 
@@ -13,12 +13,16 @@
 
   wsl = {
     enable = true;
+    docker-desktop.enable = true;
     wslConf.automount.root = "/mnt";
     wslConf.interop.appendWindowsPath = false;
     wslConf.network.generateHosts = false;
     wslConf.network.generateResolvConf = false;
     defaultUser = "michael";
     startMenuLaunchers = true;
+    extraBin = [
+      { src = "${pkgs.coreutils}/bin/test"; }
+    ];
   };
 
   services.resolved.enable = true;

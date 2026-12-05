@@ -55,7 +55,10 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # No need for rust-overlay equivalent here, dotnet SDKs are in nixpkgs
+    # Rider 2026.2.4 is marked insecure upstream; permit it explicitly
+    nixpkgs.config.permittedInsecurePackages = lib.mkIf cfg.rider.enable [
+      "rider-2026.2.4"
+    ];
 
     environment.systemPackages = with pkgs; [
       # Install the selected .NET SDK globally

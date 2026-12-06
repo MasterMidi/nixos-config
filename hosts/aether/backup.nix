@@ -113,21 +113,17 @@ in
     stalwart = common // {
       # RocksDB under db/ is crash-safe (WAL), so a file-level snapshot of the
       # running service recovers to a consistent state, like after a crash.
-      # stalwart-16 is the untouched v0.16 store kept as the migration
-      # fallback until the v1 deployment has proved itself
-      # (plans/stalwart-v1-migration.md, Phase 4). stalwart-migrate holds the
-      # migration state directory that any later rollback needs.
+      # stalwart-migrate holds the migration state directory that any later
+      # rollback needs; it stays backed up while the v0.16 fallback is only
+      # in restic history (plans/stalwart-v1-migration.md, Phase 4).
       paths = [
         "/var/lib/stalwart"
-        "/var/lib/stalwart-16"
         "/var/lib/stalwart-migrate"
       ];
       # Rebuilt from the nix store on every start / by the migration tool.
       exclude = [
         "/var/lib/stalwart/webui"
         "/var/lib/stalwart/cache"
-        "/var/lib/stalwart-16/webui"
-        "/var/lib/stalwart-16/cache"
       ];
       extraBackupArgs = common.extraBackupArgs ++ [
         "--tag"

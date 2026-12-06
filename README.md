@@ -170,16 +170,20 @@ Secrets are managed using [sops-nix](https://github.com/Mic92/sops-nix). The sec
 
 ### Aether mail server
 
-`hosts/aether/mailserver.nix` runs `pkgs.stalwart_1` using a manual
-`stalwart.service`, because the nixpkgs `services.stalwart` module targets
-v0.15. The v1 datastore configuration, declarative settings plan, RocksDB
-database, CLI schema cache and unpacked WebUI live under `/var/lib/stalwart`,
-owned by the `stalwart` system user with fixed uid/gid 209 (the fixed ids let
-`stalwart-migrate --owner` pre-own the store before the user exists).
-`XDG_CACHE_HOME` points to its `cache` subdirectory so the CLI can run under
-the system account without a writable home directory. The v0.16 store under
-`/var/lib/stalwart-16` is untouched and remains the rollback fallback; the
-migration is documented in `plans/stalwart-v1-migration.md`.
+`hosts/aether/mailserver.nix` runs the enterprise-compiled
+`pkgs.stalwart_1.override { stalwartEnterprise = true; }` (Community
+features while unlicensed; the `Enterprise` settings object only needs a
+license key later) using a manual `stalwart.service`, because the nixpkgs
+`services.stalwart` module targets v0.15. The v1 datastore configuration,
+declarative settings plan, RocksDB database, CLI schema cache and unpacked
+WebUI live under `/var/lib/stalwart`, owned by the `stalwart` system user
+with fixed uid/gid 209. `XDG_CACHE_HOME` points to its `cache` subdirectory
+so the CLI can run under the system account without a writable home
+directory. The v0.16-to-v1 migration (copy-based, via nixpkgs'
+`stalwart-migrate-enterprise`) is documented in
+`plans/stalwart-v1-migration.md`; the v0.16 store has been removed after a
+verified migration, so a rollback to v0.16 goes through restic history plus
+the `stalwart-migrate` state directory, which stays on the host.
 
 Before each start, the service briefly runs the v1 recovery API on port 18080
 (not opened in the firewall) and idempotently applies the settings plan with

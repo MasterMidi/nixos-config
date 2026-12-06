@@ -2,12 +2,12 @@
 
 ## Status
 
-Planning re-verified against the pinned nixpkgs (rev `e713fda`, 2026-11-29) on
-2026-12-04; the v1 Nix implementation is in `hosts/aether/mailserver.nix`
-(second commit of this change set, deployed only in the migration window).
-This plan migrates the production mail server on `aether` from Stalwart
-v0.16 to Stalwart v1 using upstream's `stalwart-migrate` copy-based
-migration.
+**Migration completed on 2026-12-06** — aether now runs the
+enterprise-compiled Stalwart v1 on `/var/lib/stalwart`; mail clients
+reconnected without re-downloading and the functional checks passed. This
+document remains as the record of the migration and the runbook for the
+kept rollback artifacts (see Phase 4). It was written against the pinned
+nixpkgs (rev `e713fda`, 2026-11-29) and re-verified 2026-12-06.
 
 ## Goal
 
@@ -328,7 +328,7 @@ Estimated downtime: minutes (one copy of ~313 MB plus finalisation).
       previous generation and adjust its `dataDir`). Mail received while
       v1 ran comes along; mail clients see no UID resets here either.
 
-## Phase 4 — Cleanup (after a confidence period)
+## Phase 4 — Cleanup (executed 2026-12-06)
 
 11. Remove the 0.16 artifacts: `stalwart-16` user/group,
     `/var/lib/stalwart-16`, `/var/lib/stalwart-16-backup`, the
@@ -336,15 +336,41 @@ Estimated downtime: minutes (one copy of ~313 MB plus finalisation).
     `pkgs.stalwart-migrate` from `environment.systemPackages` if it is no
     longer wanted on the host (keep it available somewhere while the state
     directory exists, for rollback).
+
+    Status: the backup paths are removed from `hosts/aether/backup.nix` in
+    the cleanup change; deleting the on-disk stores and the stale
+    `stalwart-16` user/group is manual (aether is deployed via deploy-rs,
+    and NixOS does not remove users or delete state directories):
+
+    ```bash
+    # Preconditions: tonight's restic run backed up the v1 store, the FTS
+    # rebuild finished, and the stalwart-16 snapshots exist in restic
+    # history (they were in the backup set until now).
+    sudo rm -rf /var/lib/stalwart-16 /var/lib/stalwart-16-backup
+    sudo rm -rf /var/lib/stalwart-v015-test-backup   # if it was moved aside
+    sudo rm -rf /var/cache/stalwart                   # v0.15 webadmin cache
+    sudo userdel stalwart-16 && sudo groupdel stalwart-16
+    ```
+
 12. Update documentation:
     - The "Aether mail server" section in `README.md` (paths, versions,
-      plan schema, WebUI v2).
+      plan schema, WebUI v2). — done in the cleanup change.
     - Self-review `AGENTS.md` for new conventions worth recording — notably
       the tool/server version-pairing rule (OSS build of the tool for the
       OSS build of the server; tool release must match the server's store
-      format).
+      format). Reviewed 2026-12-06: the rule is host-specific and stays in
+      this plan and the `mailserver.nix` comments; nothing general enough
+      for `AGENTS.md`.
 13. Optionally drop `/var/lib/stalwart-migrate` and
     `/var/lib/stalwart-rollback` once 0.16 is fully retired.
+
+    Kept for now, together with `pkgs.stalwart-migrate-enterprise` in
+    `environment.systemPackages`: the state directory is what `rollback`
+    and `report`/`verify` need, and it is part of the restic backup set.
+    After deleting it, a rollback to v0.16 is only possible by restoring
+    the v0.16 store from restic history first. Also keep the pre-migration
+    NixOS generation on aether until then (`nix-env --list-generations`
+    before any `nix-collect-garbage`).
 
 ## Risks And Watch Items
 

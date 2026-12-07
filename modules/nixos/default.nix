@@ -7,6 +7,7 @@
     compose = ./compose;
     development = ./development;
     jdupes = ./jdupes;
+    llama-cpp-router = ./llama-cpp-router;
     openthread-border-router = ./openthread-border-router;
     podman-auto-update = ./podman-auto-update;
     sops-output = ./sops;

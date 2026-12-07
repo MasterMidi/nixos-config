@@ -22,6 +22,7 @@
         self.nixosModules.thunderbird
         self.nixosModules.gaze-zenith
         self.nixosModules.storagebox-manual
+        self.modules.nixos.llama-cpp-router
 
         ./services
         ./configuration.nix

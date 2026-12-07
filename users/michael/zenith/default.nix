@@ -9,6 +9,17 @@
   home-manager.users.michael = {
     home.stateVersion = "23.05";
 
+    # btop 1.4.8's amdgpu sysfs fallback segfaults when an AMD GPU is
+    # runtime-suspended (aristocratos/btop#1973): suspended cards' hwmon nodes
+    # read EBUSY, so the power-sample deque stays empty while power monitoring
+    # stays marked supported, and Gpu::draw calls back() on the empty deque.
+    # Zenith is the only host with AMD GPUs, and its idle dGPU is
+    # runtime-suspended (supergfxd), so btop crashed on most starts here.
+    # rocmSupport patchelfs librocm_smi64.so into btop's RPATH so it uses the
+    # ROCm SMI backend, which disables failed monitors instead of leaving
+    # empty deques behind.
+    programs.btop.package = pkgs.btop.override { rocmSupport = true; };
+
     home.packages = with pkgs; [
       # Gaming
       r2modman

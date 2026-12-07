@@ -148,7 +148,6 @@
           # The default at 10 is rarely enough.
           log-lines = 25;
 
-          auto-optimise-store = true;
           auto-allocate-uids = true;
           builders-use-substitutes = true;
           max-jobs = "auto";
@@ -172,6 +171,11 @@
 
           logging.timestamps = false;
         };
+      };
+
+      nix.optimise = {
+        automatic = true;
+        dates = "weekly";
       };
 
       # Auto-push every locally-built path to the fleet cache (ncps on

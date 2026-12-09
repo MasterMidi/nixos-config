@@ -90,6 +90,7 @@ url = "gh:nix-community/NixOS-WSL/main"
 
 [inputs.nixpkgs]
 url = "gh:NixOS/nixpkgs/nixos-unstable"
+patches = ["patches/nixpkgs/tuxedo-master.patch"]
 
 [inputs.rust-overlay]
 url = "gh:oxalica/rust-overlay"

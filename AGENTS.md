@@ -95,6 +95,12 @@ Inputs are pinned in `.tack/pins.toml` — there is no `flake.lock`. **Never run
 `nix flake update`.** Use `tack update` (needs `GH_TOKEN` from `gh auth login`).
 Use `gh:owner/repo` shorthand and pin exact commits with `?rev=<sha>`.
 
+Tuxedo builds a pinned upstream revision via `.tack/patches/nixpkgs/tuxedo-master.patch`.
+Update its revision, source hash, and Cargo hash together, then run
+`tack patch update nixpkgs` to regenerate the patched pin. Once the nixpkgs
+release has the required features, run
+`tack patch rm nixpkgs patches/nixpkgs/tuxedo-master.patch`.
+
 ## Common Workflows
 
 - Test changes: `git add -A && nixos-rebuild dry-build --flake .#<hostname>`
@@ -111,3 +117,8 @@ Use `gh:owner/repo` shorthand and pin exact commits with `?rev=<sha>`.
 Standard custom-module shape: `options.<path>` with `lib.mkOption` /
 `lib.mkEnableOption`, then `config = lib.mkIf cfg.enable { ... }`. Register
 new modules in the module directory's `default.nix`.
+
+Hosts opt into Tuxedo by importing `self.homeModules.tuxedo`. Configure it
+through `programs.tuxedo.settings`: Home Manager links the generated TOML into
+`$XDG_CONFIG_HOME/tuxedo/config.toml`, so in-app settings cannot be saved.
+Back up or move an existing config before the first activation.

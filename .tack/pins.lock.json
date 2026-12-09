@@ -206,7 +206,20 @@
     "rev": "f13cc2263db2091fb4650f8029eb334455cbde33",
     "narHash": "sha256-MUOpxIfAgUwK21CCfOOVW5fUuVQZp0NF0aIqd5iCPYA=",
     "lastModified": 1796541329,
-    "public": true
+    "public": true,
+    "patched": {
+      "path": "/nix/store/nyx38s60mj7y6rqx5q3x6wdw91pdpbiy-source",
+      "narHash": "sha256-mQipoZ9TQo7DPO6nfPEsbnO4N+jW2Upefg0rtrrUnyg=",
+      "lastModified": 1796541329,
+      "patches": [
+        {
+          "source": "patches/nixpkgs/tuxedo-master.patch",
+          "file": "patches/nixpkgs/tuxedo-master.patch",
+          "sha256": "8723a8a71548c1b0bbcdd2ba57bb4c8785f53c1fde8983eac1902508813ef270"
+        }
+      ],
+      "diff": "2c6a7beb35a79f816656024a91c2700ca6293d5d8c797b648f4612b4df25e151"
+    }
   },
   "rust-overlay": {
     "type": "github",

@@ -79,10 +79,46 @@
           ];
           model = "mistral/zai-glm-5-3";
           default_agent = "learn";
+          providers = {
+            # zenith's local llama.cpp router (see services.llama-cpp-router):
+            # Qwen4-35B-A3B, OpenAI-compatible API on the tailnet, no auth.
+            # headerTimeout is generous because a cold 512k fill can take
+            # minutes before the first streamed token arrives.
+            zenith = {
+              name = "Zenith llama.cpp";
+              package = "@opencode/ai/providers/openai-compatible";
+              settings = {
+                baseURL = "http://zenith:8080/v1";
+                headerTimeout = 900000;
+              };
+              models.qwen4 = {
+                name = "Qwen4 35B A3B (thinking)";
+                # Fallback catalog values are 200k/32k and assume tool support;
+                # declare the real limits and shapes. Output cap covers
+                # Qwen's recommended 262k reasoning tokens.
+                capabilities = {
+                  tools = true;
+                  input = [ "text" ];
+                  output = [ "text" ];
+                };
+                limit = {
+                  context = 524288;
+                  output = 262144;
+                };
+                # llama.cpp streams thinking in reasoning_content and takes
+                # max_tokens (not max_completion_tokens).
+                compatibility = {
+                  reasoningField = "reasoning_content";
+                  maxTokensField = "max_tokens";
+                };
+              };
+            };
+          };
           agents = {
             title.model = "mistral/zai-glm-5-3-flash";
             explore.model = "mistral/zai-glm-5-3-flash";
             general.model = "mistral/zai-glm-5-3";
+            qwen4.model = "zenith/qwen4";
           };
         };
         # OpenCode 2 ignores tui.json and manages terminal plugins in its own

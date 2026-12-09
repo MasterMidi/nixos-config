@@ -52,6 +52,7 @@
             self.homeModules.jujutsu
             self.homeModules.opencode
             self.homeModules.thunderbird
+            self.homeModules.tuxedo
             self.homeModules.zed
             self.homeModules.devenv
             self.homeModules.wluma

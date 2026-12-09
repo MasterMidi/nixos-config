@@ -29,6 +29,7 @@
             self.homeModules.agent-skills
             self.homeModules.jujutsu-hyperion
             self.homeModules.devenv
+            self.homeModules.tuxedo
             self.homeModules.zed
           ];
         }

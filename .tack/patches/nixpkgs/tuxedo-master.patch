@@ -1,0 +1,34 @@
+--- a/pkgs/by-name/tu/tuxedo/package.nix
++++ b/pkgs/by-name/tu/tuxedo/package.nix
+@@ -9,17 +9,19 @@
+ 
+ rustPlatform.buildRustPackage (finalAttrs: {
+   pname = "tuxedo";
++  # master still carries the v2026.8.1 release version in Cargo.toml, which
++  # the versionCheckHook below compares against.
+   version = "2026.8.1";
+   __structuredAttrs = true;
+ 
+   src = fetchFromGitHub {
+     owner = "webstonehq";
+     repo = "tuxedo";
+-    tag = "v${finalAttrs.version}";
+-    hash = "sha256-E7zjvg5EMBq9hDjILKsNHb7ig90DcS28x/db8v0b5x0=";
++    rev = "b6e3b8dc088cd8b63dc55918d12aaa7429617374";
++    hash = "sha256-iwoGv3Mrzv+IqhZ1GL//oCU6UFSBbXA/QEi9797CcNk=";
+   };
+ 
+-  cargoHash = "sha256-UpSIqUA+mJe31m2Oo6P1ZXvV9+fi90fUYg7OWWts2Js=";
++  cargoHash = "sha256-HCbJVsrU4dCZkFyBqBLScdxns6MiaEAGMuSaOsAkges=";
+ 
+   nativeCheckInputs = [ writableTmpDirAsHomeHook ];
+ 
+@@ -38,7 +40,7 @@
+   meta = {
+     description = "fast, keyboard-driven terminal UI for todo.txt";
+     homepage = "https://github.com/webstonehq/tuxedo";
+-    changelog = "https://github.com/webstonehq/tuxedo/releases/tag/${finalAttrs.src.tag}";
++    changelog = "https://github.com/webstonehq/tuxedo/commits/master";
+     license = lib.licenses.mit;
+     maintainers = with lib.maintainers; [ iogamaster ];
+     mainProgram = "tuxedo";

@@ -1,6 +1,9 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 {
   networking.hostName = "hyperion";
+
+  # NixOS-WSL has no xdg-open integration; xdg-open falls back to $BROWSER
+  environment.sessionVariables.BROWSER = lib.getExe pkgs.wsl-open;
 
   programs = {
     git = {

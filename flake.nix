@@ -1,18 +1,4 @@
 {
-  description = "A dendritic NixOS configuration for all my machines.";
-
-  nixConfig = {
-    allowUnfree = true;
-    extra-substituters = [
-      "https://nixos-raspberrypi.cachix.org"
-      "https://install.determinate.systems" # determinate nix
-    ];
-    extra-trusted-public-keys = [
-      "nixos-raspberrypi.cachix.org-1:4iMO9LXa8BqhU+Rpg6LQKiGa2lsNh/j2oiYLNOQ5sPI="
-      "cache.flakehub.com-3:hJuILl5sVK4iKm86JzgdXW12Y2Hwd5G07qKtHTOcDCM=" # determinate nix
-    ];
-  };
-
   outputs =
     { self, ... }@args:
     let

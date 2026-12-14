@@ -28,6 +28,7 @@
 
         ./shell.nix
         ./infra
+        ./inventory/default.nix
 
         ./modules/nixos
 
@@ -60,6 +61,7 @@
 
           eknBuild = import inputs.easykubenix {
             inherit pkgs;
+            specialArgs.inventory = self.inventory;
             modules = [
               ./k8s
 

@@ -2,9 +2,11 @@
   pkgs,
   config,
   lib,
+  self,
   ...
 }:
 let
+  inherit (self) inventory;
 
   stalwartDiscoveryRule = lib.concatMapStringsSep " || " (hostname: "Host(`${hostname}`)") [
     "autoconfig.michael-graversen.dk"
@@ -55,7 +57,7 @@ let
           dnsChallenge = {
             provider = "cloudflare";
           };
-          email = "home@michael-graversen.dk";
+          email = "${inventory.meta.email.personal}";
           storage = "/letsencrypt/acme.json";
           caServer = "https://acme-v02.api.letsencrypt.org/directory";
         };
@@ -117,39 +119,37 @@ let
             certResolver = "letsencrypt";
             domains = [
               {
-                main = "michael-graversen.dk";
-                sans = [ "*.michael-graversen.dk" ];
+                main = "${inventory.domains.zones.personal}";
+                sans = [ "*.${inventory.domains.zones.personal}" ];
               }
             ];
           };
         };
 
         main-app-router-redirect = {
-          rule = "Host(`tunnel.mgrlab.dk`)";
+          rule = "Host(`${inventory.domains.services.tunnel.fqdn}`)";
           service = "next-service";
           entryPoints = [ "web" ];
           middlewares = [ "redirect-to-https" ];
         };
 
-        # Next.js router (handles everything except API and WebSocket paths)
         next-router = {
-          rule = "Host(`tunnel.mgrlab.dk`) && !PathPrefix(`/api/v1`)";
+          rule = "Host(`${inventory.domains.services.tunnel.fqdn}`) && !PathPrefix(`/api/v1`)";
           service = "next-service";
           entryPoints = [ "websecure" ];
           tls = {
             certResolver = "letsencrypt";
             domains = [
               {
-                main = "mgrlab.dk";
-                sans = [ "*.mgrlab.dk" ];
+                main = "${inventory.domains.zones.primary}";
+                sans = [ "*.${inventory.domains.zones.primary}" ];
               }
             ];
           };
         };
 
-        # API router (handles /api/v1 paths)
         api-router = {
-          rule = "Host(`tunnel.mgrlab.dk`) && PathPrefix(`/api/v1`)";
+          rule = "Host(`${inventory.domains.services.tunnel.fqdn}`) && PathPrefix(`/api/v1`)";
           service = "api-service";
           entryPoints = [ "websecure" ];
           tls = {
@@ -157,9 +157,8 @@ let
           };
         };
 
-        # WebSocket router
         ws-router = {
-          rule = "Host(`tunnel.mgrlab.dk`)";
+          rule = "Host(`${inventory.domains.services.tunnel.fqdn}`)";
           service = "api-service";
           entryPoints = [ "websecure" ];
           tls = {
@@ -196,7 +195,7 @@ let
 
   pangolingConfig = (pkgs.formats.yaml { }).generate "pangolin_config.yml" {
     app = {
-      dashboard_url = "https://tunnel.mgrlab.dk";
+      dashboard_url = "https://${inventory.domains.services.tunnel.fqdn}";
       log_failed_attempts = true;
       log_level = "debug";
       save_logs = false;
@@ -215,12 +214,12 @@ let
 
     domains = {
       mgrlab = {
-        base_domain = "mgrlab.dk";
+        base_domain = "${inventory.domains.zones.primary}";
         cert_resolver = "letsencrypt";
         prefer_wildcard_cert = true;
       };
       michael-graversen = {
-        base_domain = "michael-graversen.dk";
+        base_domain = "${inventory.domains.zones.personal}";
         cert_resolver = "letsencrypt";
         prefer_wildcard_cert = true;
       };
@@ -232,12 +231,12 @@ let
     };
 
     gerbil = {
-      start_port = 51820;
-      base_endpoint = "tunnel.mgrlab.dk";
+      start_port = inventory.networks.pangolin.gerbilStartPort;
+      base_endpoint = "${inventory.domains.services.tunnel.fqdn}";
 
       block_size = 24;
       site_block_size = 30;
-      subnet_group = "100.89.137.0/20";
+      subnet_group = "${inventory.networks.pangolin.cidr}";
     };
 
     rate_limits = {
@@ -351,7 +350,7 @@ in
           "/var/run/podman/podman.sock:/var/run/docker.sock:ro"
         ];
         environment = {
-          CF_API_EMAIL = "home@michael-graversen.dk";
+          CF_API_EMAIL = "${inventory.meta.email.personal}";
         };
         secrets.env.CF_API_KEY.path = config.sops.secrets.CLOUDFLARE_GLOBAL_API_KEY.path;
       };

@@ -27,8 +27,8 @@ generated Terranix workdir.
 
 Stable values declared by the repository, such as host names, architectures,
 deployment DNS names, and provider selections, belong in the top-level
-`flake.inventory` described by
-[the infrastructure deployment bridge](./03-infrastructure-deployment-bridge.md).
+`flake.inventory` (see the "Fleet inventory" section in AGENTS.md and
+`inventory/`).
 Provider-generated values, such as resource IDs and allocated public IP
 addresses, remain in OpenTofu state and may be exposed through a deliberately
 small set of OpenTofu outputs for other OpenTofu configurations or runtime

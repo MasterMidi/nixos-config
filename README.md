@@ -112,27 +112,43 @@ dply <machine-name>
 
 ```sh
 .
-├── flake.nix              # Main flake configuration
-├── flake.lock             # Flake lock file
-├── shell.nix              # Development shell
-├── machines/              # Machine-specific configurations
-│   ├── desktops/          # Desktop configurations
-│   │   ├── jason/         # Jason desktop config
-│   │   ├── daniel/        # Daniel desktop config
-│   │   └── shared/        # Shared desktop modules
-│   ├── servers/           # Server configurations
-│   │   ├── andromeda/     # Andromeda server config
-│   │   ├── nova/          # Nova server config
-│   │   └── pisces/        # Pisces Raspberry Pi config
-│   └── shared/            # Shared modules for all machines
-│       ├── core/          # Core system configuration
-│       └── avahi.nix      # Network discovery
-├── modules/               # Custom NixOS modules
-├── overlays/              # Package overlays
+├── flake.nix              # Flake entry, defines all hosts
+├── inventory/             # Fleet inventory: shared global state
+│   ├── data/              #   Pure data files: hosts, networks, domains, storage, maintenance, meta
+│   ├── modules/           #   Strict schema: option types for every key in data/
+│   ├── assertions/        #   One { assertion, message } module per data file
+│   ├── lib.nix            #   Pure helpers: parse/compare + systemd/cron formats
+│   └── default.nix        #   lib.evalModules merge; throws once; exposes flake.inventory
+├── hosts/<hostname>/      # Per-host configs (astronomy names)
+├── dendritic-modules/     # Shared nixos + home-manager modules
+├── modules/nixos/         # Custom NixOS modules
+├── profiles/              # Reusable profile modules
+├── users/                 # Home-manager configs
 ├── pkgs/                  # Custom packages
-├── secrets/               # Secret management (sops)
+├── secrets/               # Shared SOPS secrets (per-host under hosts/<h>/secrets)
+├── infra/                 # Terranix/OpenTofu
+├── k8s/                   # Kubernetes manifests (easykubenix)
 └── scripts/               # Utility scripts
 ```
+
+### 🌐 Fleet Inventory
+
+`inventory/` holds stable, non-secret facts shared by NixOS configs, k8s
+manifests and Terranix: hostnames, IPs, domains, network CIDRs and the
+nightly maintenance window (22:00–06:00) with staggered job slots. Data
+files in `inventory/data/` are pure data; `inventory/modules/` is a fully
+strict schema (undeclared keys are eval errors), and each data file has a
+matching module in `inventory/assertions/` (`assertions/hosts.nix` guards
+`data/hosts.nix`) that asserts its invariants — address uniqueness, CIDR
+overlap, zone consistency, slot staggering — with the pure helpers from
+`inventory/lib.nix`. `inventory/default.nix` merges everything with
+`lib.evalModules` and fails evaluation with all violations listed at once.
+It is exposed as the `flake.inventory` output; NixOS modules reach it via
+the `self` specialArg (`self.inventory`), Terranix via `extraArgs.inventory`
+and easykubenix via `specialArgs.inventory`. `inventory.lib` turns the
+maintenance window/slots into systemd `OnCalendar`/`RandomizedDelaySec`
+and cron expressions so heavy jobs never start in a herd. No secrets, no
+provider-generated IDs — those stay in sops and OpenTofu state.
 
 ## 🛠️ Development Tools
 

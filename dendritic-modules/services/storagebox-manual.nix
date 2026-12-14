@@ -15,19 +15,19 @@
     {
       lib,
       config,
+      self,
       ...
     }:
     let
+      inherit (self) inventory;
       cfg = config.services.storagebox-manual;
-      # ssh(1) Host alias; resolved through the programs.ssh.hosts block
-      # below, like the restic storage box alias in hosts/aether/backup.nix.
       alias = "hetzner-storagebox-manual";
     in
     {
       options.services.storagebox-manual = {
         username = lib.mkOption {
           type = lib.types.str;
-          default = "u560578-sub3";
+          default = "${inventory.storage.storageBox.subaccounts.manual.username}";
           description = ''
             Username of the manual-backup Storage Box sub-account. Hetzner
             assigns the username at creation time.
@@ -75,7 +75,7 @@
           order = 100;
           hostname = cfg.server;
           user = cfg.username;
-          port = 23;
+          port = toString inventory.storage.storageBox.sshPort;
           identityFile = cfg.sshKeyFile;
           identitiesOnly = true;
 
@@ -91,7 +91,7 @@
         programs.ssh.knownHosts.storagebox-manual = {
           hostNames = [
             cfg.server
-            "[${cfg.server}]:23"
+            "[${cfg.server}]:${toString inventory.storage.storageBox.sshPort}"
           ];
           publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIICf9svRenC/PLKIL9nk6K/pxQgoiFC41wTNvoIncOxs";
         };

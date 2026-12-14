@@ -1,4 +1,8 @@
-{ pkgs, ... }:
+{
+  pkgs,
+  inventory,
+  ...
+}:
 
 {
   terraform.required_providers.hcloud = {
@@ -66,7 +70,7 @@
   resource.hcloud_rdns.aether_ipv4 = {
     primary_ip_id = "\${hcloud_primary_ip.aether_ipv4.id}";
     ip_address = "\${hcloud_primary_ip.aether_ipv4.ip_address}";
-    dns_ptr = "mail.mgrlab.dk";
+    dns_ptr = "${inventory.domains.services.mail.fqdn}";
 
     lifecycle.prevent_destroy = true;
   };
@@ -74,16 +78,15 @@
   resource.hcloud_rdns.aether_ipv6 = {
     primary_ip_id = "\${hcloud_primary_ip.aether_ipv6.id}";
     ip_address = "\${hcloud_primary_ip.aether_ipv6.ip_address}";
-    dns_ptr = "mail.mgrlab.dk";
+    dns_ptr = "${inventory.domains.services.mail.fqdn}";
 
     lifecycle.prevent_destroy = true;
   };
 
-  # Cloudflare AAAA records before this resource.
   resource.hcloud_rdns.aether_ipv6_host = {
     server_id = "\${hcloud_server.aether.id}";
-    ip_address = "2a01:4f8:c17:3c6f::1";
-    dns_ptr = "mail.mgrlab.dk";
+    ip_address = "${inventory.hosts.aether.public.ipv6}";
+    dns_ptr = "${inventory.domains.services.mail.fqdn}";
 
     lifecycle.prevent_destroy = true;
   };

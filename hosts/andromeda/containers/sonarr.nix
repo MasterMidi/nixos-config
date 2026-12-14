@@ -1,9 +1,11 @@
-{ config, ... }:
+{ config, self, ... }:
+let
+  inherit (self) inventory;
+in
 {
   services.cloudflared.tunnels.andromeda.ingress = {
-    "sonarr.mgrlab.dk" =
+    "${inventory.domains.services.sonarr.fqdn}" =
       "http://localhost:${toString config.virtualisation.oci-containers.compose.mediaserver.containers.traefik.networking.ports.local.host}";
-    # "sonarr.mgrlab.dk" = "http://localhost:${toString config.virtualisation.oci-containers.compose.mediaserver.containers.authentik-server.networking.ports.http.host}";
   };
 
   virtualisation.oci-containers.compose.mediaserver = {
@@ -40,12 +42,11 @@
 
           "traefik.enable=true"
           "traefik.port=8989"
-          "traefik.http.routers.sonarr.rule=Host(`sonarr.mgrlab.dk`)"
+          "traefik.http.routers.sonarr.rule=Host(`${inventory.domains.services.sonarr.fqdn}`)"
           "traefik.http.routers.sonarr.entrypoints=local"
-          # "traefik.http.routers.sonarr.middlewares=authentik@docker"
 
           "kuma.sonarr.http.name=Sonarr"
-          "kuma.sonarr.http.url=https://sonarr.mgrlab.dk/ping"
+          "kuma.sonarr.http.url=https://${inventory.domains.services.sonarr.fqdn}/ping"
           "***removed***"
         ];
       };

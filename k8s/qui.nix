@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, inventory, ... }:
 let
   app = "qui";
 in
@@ -45,14 +45,14 @@ in
                 };
                 env = lib.mkNamedList {
                   QUI__OIDC_ENABLED.value = "true";
-                  QUI__OIDC_ISSUER.value = "https://oidc.mgrlab.dk";
+                  QUI__OIDC_ISSUER.value = "https://${inventory.domains.services.oidc.fqdn}";
                   QUI__OIDC_CLIENT_ID.value = "680fb325-335c-45fc-844e-a6acfc7b18b5";
                   QUI__OIDC_CLIENT_SECRET.valueFrom.secretKeyRef = {
                     name = "${app}-secret";
                     key = "QUI_OIDC_CLIENT_SECRET";
                   };
-                  QUI__OIDC_REDIRECT_URL.value = "https://qbit.mgrlab.dk/api/auth/oidc/callback";
-                  QUI__CORS_ALLOWED_ORIGINS.value = "https://qbit.mgrlab.dk";
+                  QUI__OIDC_REDIRECT_URL.value = "https://${inventory.domains.services.qbit.fqdn}/api/auth/oidc/callback";
+                  QUI__CORS_ALLOWED_ORIGINS.value = "https://${inventory.domains.services.qbit.fqdn}";
                 };
                 volumeMounts = lib.mkNamedList {
                   config.mountPath = "/config";

@@ -1,7 +1,10 @@
-{ config, ... }:
+{ config, self, ... }:
+let
+  inherit (self) inventory;
+in
 {
   services.cloudflared.tunnels.andromeda.ingress = {
-    "autobrr.mgrlab.dk" =
+    "${inventory.domains.services.autobrr.fqdn}" =
       "http://localhost:${toString config.virtualisation.oci-containers.compose.mediaserver.containers.traefik.networking.ports.local.host}";
   };
 
@@ -29,16 +32,14 @@
         ];
         labels = [
           "traefik.enable=true"
-          "traefik.http.routers.autobrr.rule=Host(`autobrr.mgrlab.dk`)"
+          "traefik.http.routers.autobrr.rule=Host(`${inventory.domains.services.autobrr.fqdn}`)"
           "traefik.http.routers.autobrr.entrypoints=local"
 
           "traefik.http.routers.autobrr.service=autobrr"
           "traefik.http.services.autobrr.loadbalancer.server.port=${toString networking.ports.webui.internal}"
 
-          # "traefik.http.routers.autobrr-https.tls.certresolver=letsencrypt"
-
           "kuma.autobrr.http.name=Autobrr"
-          "kuma.autobrr.http.url=https://autobrr.mgrlab.dk/health"
+          "kuma.autobrr.http.url=https://${inventory.domains.services.autobrr.fqdn}/health"
         ];
       };
     };

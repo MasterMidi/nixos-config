@@ -1,13 +1,13 @@
 {
   config,
   pkgs,
+  self,
   ...
 }:
 let
-  # Off-site backups go to a dedicated Hetzner Storage Box sub-account
-  # (u560578-sub2, home directory "restic/", created via the Hetzner API with
-  # ssh_enabled + reachable_externally; sub1 belongs to Longhorn and has SSH
-  # disabled). The sub-account is chrooted into its own home directory, so
+  inherit (self) inventory;
+
+  # The sub-account is chrooted into its own home directory, so
   # repository paths are relative to it. SSH/SFTP runs on port 23 and
 
   # sub-account via `install-ssh-key`. Public key:
@@ -31,10 +31,6 @@ let
     ];
 
     checkOpts = [ "--read-data-subset=2%" ];
-    timerConfig = {
-      Persistent = true;
-      RandomizedDelaySec = "30m";
-    };
   };
 in
 {
@@ -42,9 +38,9 @@ in
 
   programs.ssh.hosts.${storageboxAlias} = {
     order = 100;
-    hostname = "u560578-sub2.your-storagebox.de";
-    user = "u560578-sub2";
-    port = 23;
+    hostname = "${inventory.storage.storageBox.subaccounts.restic.fqdn}";
+    user = "${inventory.storage.storageBox.subaccounts.restic.username}";
+    port = toString inventory.storage.storageBox.sshPort;
     identityFile = sshKeyFile;
     identitiesOnly = true;
     # The Storage Box drops idle SFTP connections; keep them alive through
@@ -57,8 +53,8 @@ in
   # Box ED25519 fingerprint SHA256:XqONwb1S0zuj5A1CDxpOSuD2hnAArV1A3wKY7Z3sdgM.
   programs.ssh.knownHosts.storagebox = {
     hostNames = [
-      "u560578-sub2.your-storagebox.de"
-      "[u560578-sub2.your-storagebox.de]:23"
+      "${inventory.storage.storageBox.subaccounts.restic.fqdn}"
+      "[${inventory.storage.storageBox.subaccounts.restic.fqdn}]:${toString inventory.storage.storageBox.sshPort}"
     ];
     publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIICf9svRenC/PLKIL9nk6K/pxQgoiFC41wTNvoIncOxs";
   };
@@ -80,9 +76,7 @@ in
         "--tag"
         "vaultwarden"
       ];
-      timerConfig = common.timerConfig // {
-        OnCalendar = "*-*-* 02:30:00";
-      };
+      timerConfig = inventory.lib.systemd.slotTimer "restic-vaultwarden";
     };
 
     pangolin = common // {
@@ -105,9 +99,7 @@ in
         "--tag"
         "pangolin"
       ];
-      timerConfig = common.timerConfig // {
-        OnCalendar = "*-*-* 03:30:00";
-      };
+      timerConfig = inventory.lib.systemd.slotTimer "restic-pangolin";
     };
 
     stalwart = common // {
@@ -127,9 +119,7 @@ in
         "--tag"
         "stalwart"
       ];
-      timerConfig = common.timerConfig // {
-        OnCalendar = "*-*-* 04:30:00";
-      };
+      timerConfig = inventory.lib.systemd.slotTimer "restic-stalwart";
     };
 
     netbird = common // {
@@ -153,9 +143,7 @@ in
         "--tag"
         "netbird"
       ];
-      timerConfig = common.timerConfig // {
-        OnCalendar = "*-*-* 05:30:00";
-      };
+      timerConfig = inventory.lib.systemd.slotTimer "restic-netbird";
     };
   };
 }

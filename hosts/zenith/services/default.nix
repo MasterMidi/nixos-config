@@ -1,8 +1,12 @@
 {
   lib,
   pkgs,
+  self,
   ...
 }:
+let
+  inherit (self) inventory;
+in
 {
   services.llama-cpp-router = {
     enable = true;
@@ -15,8 +19,7 @@
 
     package = pkgs.llama-cpp-rocm;
 
-    # Zenith's tailscale address; consumed on the tailnet as http://zenith:8080/v1
-    host = "100.109.203.141";
+    host = "${inventory.hosts.zenith.tailscaleIPv4}";
     port = 8080;
     openFirewall = true;
     openFirewallInterface = "tailscale0";

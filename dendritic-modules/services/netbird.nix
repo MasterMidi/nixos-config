@@ -1,15 +1,18 @@
 { ... }:
 {
   flake.nixosModules.netbird-client =
-    { lib, ... }:
+    { lib, self, ... }:
+    let
+      inherit (self) inventory;
+    in
     {
       services.netbird = {
         useRoutingFeatures = lib.mkDefault "client";
         clients.mgrlab = {
-          port = 51821;
-          interface = "nb-mgrlab";
+          port = inventory.networks.netbird.clientPort;
+          interface = "${inventory.networks.netbird.clientInterface}";
           hardened = true;
-          environment.NB_MANAGEMENT_URL = "https://netbird.mgrlab.dk:443";
+          environment.NB_MANAGEMENT_URL = "https://${inventory.domains.services.netbird.fqdn}:443";
         };
       };
     };
@@ -19,10 +22,12 @@
       config,
       lib,
       pkgs,
+      self,
       ...
     }:
     let
-      domain = "netbird.mgrlab.dk";
+      inherit (self) inventory;
+      domain = "${inventory.domains.services.netbird.fqdn}";
       backendAddress = "127.0.0.1:8081";
 
       serverConfig = (pkgs.formats.yaml { }).generate "netbird-server.yaml" {

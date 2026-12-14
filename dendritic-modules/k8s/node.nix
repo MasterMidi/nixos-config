@@ -1,10 +1,11 @@
 { ... }:
 {
   flake.nixosModules.k3s-node =
-    { pkgs, ... }:
+    { pkgs, self, ... }:
     let
+      inherit (self) inventory;
       flannelSubnetEnv = pkgs.writeText "flannel-subnet.env" ''
-        FLANNEL_NETWORK=10.42.0.0/16
+        FLANNEL_NETWORK=${inventory.networks.k3s.podCIDR}
         FLANNEL_SUBNET=10.42.0.1/24
         FLANNEL_MTU=1450
         FLANNEL_IPMASQ=true
@@ -41,7 +42,7 @@
 
       services.k3s = {
         enable = true;
-        nodeIP = "192.168.1.139";
+        nodeIP = "${inventory.hosts.andromeda.lanIPv4}";
         gracefulNodeShutdown = {
           enable = true;
           shutdownGracePeriod = "1m30s";
@@ -58,14 +59,7 @@
         ];
       };
 
-      # This replaces your DHCP-provided or other nameservers
-
-      networking.nameservers = [
-        "1.1.1.1"
-        "8.8.8.8"
-      ];
-
-      # Also, ensure IPv6 is not preferred for DNS if it's enabled
+      networking.nameservers = inventory.meta.dnsResolvers;
 
       networking.dhcpcd.wait = "ipv4";
 

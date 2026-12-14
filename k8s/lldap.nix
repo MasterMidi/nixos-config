@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, inventory, ... }:
 let
   app = "lldap";
   image = "lldap/lldap:v0.6.3";
@@ -54,7 +54,9 @@ in
                 env = lib.mkNamedList {
                   LLDAP_DATABASE_URL.value = "sqlite:///data/users.db?mode=rwc";
                   LLDAP_FORCE_LDAP_USER_PASS_RESET.value = "always";
-                  LLDAP_LDAP_BASE_DN.value = "dc=mgrlab,dc=dk";
+                  LLDAP_LDAP_BASE_DN.value = "dc=${
+                    builtins.replaceStrings [ "." ] [ ",dc=" ] inventory.domains.zones.primary
+                  }";
                   LLDAP_JWT_SECRET.valueFrom.secretKeyRef = {
                     name = "${app}-secret";
                     key = "LLDAP_JWT_SECRET";

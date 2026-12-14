@@ -1,8 +1,8 @@
-{ lib, ... }:
+{ lib, inventory, ... }:
 let
   app = "paperless";
   namespace = app;
-  hostname = "paperless.mgrlab.dk";
+  hostname = "${inventory.domains.services.paperless.fqdn}";
   webPort = 8000;
 
   versions = {
@@ -51,7 +51,7 @@ let
           client_id = "4e5847bf-8fb6-4d83-8ed0-bad787994513";
           secret = "{{ secrets.paperless_pocketid_client_secret }}";
           settings = {
-            server_url = "https://oidc.mgrlab.dk";
+            server_url = "https://${inventory.domains.services.oidc.fqdn}";
             token_auth_method = "client_secret_post";
           };
         }

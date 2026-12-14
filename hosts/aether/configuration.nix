@@ -1,6 +1,7 @@
 {
   modulesPath,
   pkgs,
+  self,
   ...
 }:
 {
@@ -32,7 +33,7 @@
       useDHCP = true;
       ipv6.addresses = [
         {
-          address = "2a01:4f8:c17:3c6f::1";
+          address = "${self.inventory.hosts.aether.public.ipv6}";
           prefixLength = 64;
         }
       ];

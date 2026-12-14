@@ -2,6 +2,7 @@
   inputs,
   pkgs,
   lib,
+  self,
   ...
 }:
 {
@@ -17,7 +18,7 @@
 
   home-manager = {
     useGlobalPkgs = true;
-    extraSpecialArgs = { inherit inputs; };
+    extraSpecialArgs = { inherit inputs self; };
     backupFileExtension = "backup";
     sharedModules = [
       inputs.nix-colors.homeManagerModules.default

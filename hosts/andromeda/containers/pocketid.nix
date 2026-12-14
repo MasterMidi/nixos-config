@@ -1,4 +1,7 @@
-{ ... }:
+{ self, ... }:
+let
+  inherit (self) inventory;
+in
 {
   virtualisation.oci-containers.compose.mediaserver.containers.pocket-id = rec {
     image = "ghcr.io/pocket-id/pocket-id:v2.0";
@@ -14,7 +17,7 @@
       "/mnt/ssd/services/pocket-id/data:/app/data"
     ];
     environment = {
-      APP_URL = "https://oidc.mgrlab.dk";
+      APP_URL = "https://${inventory.domains.services.oidc.fqdn}";
       TRUST_PROXY = "true";
       MAXMIND_LICENSE_KEY = "";
       PUID = "1000";
@@ -25,7 +28,7 @@
     };
     labels = [
       "traefik.enable=true"
-      "traefik.http.routers.pocket-id.rule=Host(`oidc.mgrlab.dk`)"
+      "traefik.http.routers.pocket-id.rule=Host(`${inventory.domains.services.oidc.fqdn}`)"
       "traefik.http.routers.pocket-id.entrypoints=local"
       "traefik.http.routers.pocket-id.service=pocket-id"
       "traefik.http.services.pocket-id.loadbalancer.server.port=${toString networking.ports.default.internal}"

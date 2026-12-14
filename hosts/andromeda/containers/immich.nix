@@ -1,12 +1,15 @@
-# Based on https://github.com/immich-app/immich/blob/main/docker/docker-compose.yml
-{ config, ... }:
+{
+  config,
+  self,
+  ...
+}:
 let
   immichVersion = "v2.4.1";
+  inherit (self) inventory;
 in
 {
   services.cloudflared.tunnels.andromeda.ingress = {
-    # "immich.mgrlab.dk" = "http://localhost:${toString config.virtualisation.oci-containers.compose.mediaserver.containers.traefik.networking.ports.local.host}";
-    "immich.mgrlab.dk" = "http://localhost:2283";
+    "${inventory.domains.services.immich.fqdn}" = "http://localhost:2283";
   };
 
   virtualisation.oci-containers.compose.mediaserver = {
@@ -52,7 +55,7 @@ in
           "traefik.enable=true"
 
           "traefik.http.routers.immich.entrypoints=local"
-          "traefik.http.routers.immich.rule=Host(`immich.mgrlab.dk`)"
+          "traefik.http.routers.immich.rule=Host(`${inventory.domains.services.immich.fqdn}`)"
           "traefik.http.services.immich.loadbalancer.server.port=${toString networking.ports.webui.internal}"
         ];
         dependsOn = [

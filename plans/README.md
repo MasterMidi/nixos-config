@@ -6,9 +6,12 @@ ones.
 
 1. [Remote OpenTofu state](./01-remote-opentofu-state.md)
 2. [Hetzner infrastructure for aether](./02-hetzner-aether-infrastructure.md)
-3. [Infrastructure and deployment bridge](./03-infrastructure-deployment-bridge.md)
 
 Alternative to plan 4: [NetBird VPN mesh only](./04a-netbird-vpn-mesh.md)
+
+(Plan 3, the infrastructure deployment bridge, is done: the fleet inventory
+it proposed now lives in `inventory/` exposed as `flake.inventory`, documented
+in AGENTS.md.)
 
 Operational plans (unnumbered, independent):
 

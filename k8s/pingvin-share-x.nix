@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, inventory, ... }:
 let
   app = "pingvin-share-x";
   image = "docker.io/smp46/pingvin-share-x:v2.1.0";
@@ -11,7 +11,7 @@ in
       stringData."config.yaml" = ''
         general:
           appName: Pingvin Share X
-          appUrl: https://share.mgrlab.dk
+          appUrl: https://${inventory.domains.services.share.fqdn}
           secureCookies: "true"
         share:
           enableUserRecipients: "false"
@@ -19,7 +19,7 @@ in
           allowRegistration: "true"
           disablePassword: "false"
           oidc-enabled: "true"
-          oidc-discoveryUri: https://oidc.mgrlab.dk/.well-known/openid-configuration
+          oidc-discoveryUri: https://${inventory.domains.services.oidc.fqdn}/.well-known/openid-configuration
           oidc-signOut: "true"
           oidc-scope: openid email profile
           oidc-clientId: 35f539ab-a1e2-4f7a-8daf-fdf8ca60f8dd

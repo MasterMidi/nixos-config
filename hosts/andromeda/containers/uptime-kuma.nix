@@ -1,9 +1,12 @@
-{ config, ... }:
+{ config, self, ... }:
+let
+  inherit (self) inventory;
+in
 {
   services.cloudflared.tunnels.andromeda.ingress = {
-    "kuma.mgrlab.dk" =
+    "${inventory.domains.services.kuma.fqdn}" =
       "http://localhost:${toString config.virtualisation.oci-containers.compose.mediaserver.containers.traefik.networking.ports.local.host}";
-    "status.mgrlab.dk" =
+    "${inventory.domains.services.status.fqdn}" =
       "http://localhost:${toString config.virtualisation.oci-containers.compose.mediaserver.containers.traefik.networking.ports.local.host}";
   };
 
@@ -29,7 +32,7 @@
         labels = [
           "traefik.enable=true"
           "traefik.port: 3001"
-          "traefik.http.routers.uptime-kuma.rule=Host(`kuma.mgrlab.dk`) || Host(`status.mgrlab.dk`)"
+          "traefik.http.routers.uptime-kuma.rule=Host(`${inventory.domains.services.kuma.fqdn}`) || Host(`${inventory.domains.services.status.fqdn}`)"
           "traefik.http.routers.uptime-kuma.entrypoints=local"
         ];
       };

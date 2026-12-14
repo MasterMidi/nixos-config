@@ -1,4 +1,7 @@
-{ config, ... }:
+{ config, self, ... }:
+let
+  inherit (self) inventory;
+in
 {
   virtualisation.oci-containers.compose.mediaserver = {
     networks.karakeep = { };
@@ -16,12 +19,12 @@
 
           DATA_DIR = "/data";
           MEILI_ADDR = "http://meilisearch:7700";
-          NEXTAUTH_URL = "https://karakeep.mgrlab.dk";
+          NEXTAUTH_URL = "https://${inventory.domains.services.karakeep.fqdn}";
           BROWSER_WEB_URL = "http://chrome:9222";
 
           DISABLE_SIGNUPS = "true";
           DISABLE_PASSWORD_AUTH = "true";
-          OAUTH_WELLKNOWN_URL = "https://oidc.mgrlab.dk/.well-known/openid-configuration";
+          OAUTH_WELLKNOWN_URL = "https://${inventory.domains.services.oidc.fqdn}/.well-known/openid-configuration";
           OAUTH_CLIENT_ID = "7eb6f71f-a59e-4f4f-8a09-6d7e45bf3dfd";
 
           OAUTH_PROVIDER_NAME = "Pocket ID";

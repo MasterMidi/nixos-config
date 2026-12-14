@@ -1,7 +1,10 @@
-{ config, ... }:
+{ config, self, ... }:
+let
+  inherit (self) inventory;
+in
 {
   services.cloudflared.tunnels.andromeda.ingress = {
-    "homarr.mgrlab.dk" =
+    "${inventory.domains.services.homarr.fqdn}" =
       "http://localhost:${toString config.virtualisation.oci-containers.compose.mediaserver.containers.traefik.networking.ports.local.host}";
   };
 
@@ -28,7 +31,7 @@
         labels = [
           "traefik.enable=true"
           "traefik.port=7575"
-          "traefik.http.routers.homarr.rule=Host(`homarr.mgrlab.dk`)"
+          "traefik.http.routers.homarr.rule=Host(`${inventory.domains.services.homarr.fqdn}`)"
           "traefik.http.routers.homarr.entrypoints=local"
         ];
       };

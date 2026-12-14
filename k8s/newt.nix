@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, inventory, ... }:
 {
   kubernetes.resources.default = {
     Secret.newt-secret = {
@@ -18,7 +18,7 @@
                 name = "newt";
                 image = "fosrl/newt:1.19.0";
                 env = lib.mkNamedList {
-                  PANGOLIN_ENDPOINT.value = "https://tunnel.mgrlab.dk";
+                  PANGOLIN_ENDPOINT.value = "https://${inventory.domains.services.tunnel.fqdn}";
                   NEWT_ID.value = "npjvjb7lh3mgr3n";
                   NEWT_SECRET.valueFrom.secretKeyRef = {
                     name = "newt-secret";

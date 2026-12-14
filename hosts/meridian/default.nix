@@ -58,6 +58,7 @@
             self.homeModules.devenv
             self.homeModules.wluma
             self.homeModules.mistral-vibe
+            self.homeModules.agent-skills
           ];
         }
       ];

@@ -25,6 +25,7 @@
     ./scrutiny.nix
     ./seerr.nix
     ./sonarr.nix
+    ./spoolman.nix
 
     ./trek.nix
   ];

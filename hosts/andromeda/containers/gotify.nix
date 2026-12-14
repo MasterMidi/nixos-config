@@ -1,7 +1,10 @@
-{ config, ... }:
+{ config, self, ... }:
+let
+  inherit (self) inventory;
+in
 {
   services.cloudflared.tunnels.andromeda.ingress = {
-    "gotify.mgrlab.dk" =
+    "${inventory.domains.services.gotify.fqdn}" =
       "http://localhost:${toString config.virtualisation.oci-containers.compose.mediaserver.containers.traefik.networking.ports.local.host}";
   };
 
@@ -48,7 +51,7 @@
         ];
         labels = [
           "traefik.enable=true"
-          "traefik.http.routers.gotify.rule=Host(`gotify.mgrlab.dk`)"
+          "traefik.http.routers.gotify.rule=Host(`${inventory.domains.services.gotify.fqdn}`)"
           "traefik.http.routers.gotify.entrypoints=local"
           "traefik.http.routers.gotify.service=gotify"
           "traefik.http.services.gotify.loadbalancer.server.port=${toString networking.ports.webui.internal}"

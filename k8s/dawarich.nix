@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, inventory, ... }:
 let
   app = "dawarich";
   namespace = app;
@@ -34,8 +34,8 @@ let
     DATABASE_PORT.value = "5432";
     DATABASE_USERNAME.value = "postgres";
     DATABASE_NAME.value = "dawarich_development";
-    APPLICATION_HOSTS.value = "localhost,::1,127.0.0.1,${app},${app}.${namespace}.svc.cluster.local,dawarich.mgrlab.dk";
-    DOMAIN.value = "dawarich.mgrlab.dk";
+    APPLICATION_HOSTS.value = "localhost,::1,127.0.0.1,${app},${app}.${namespace}.svc.cluster.local,${inventory.domains.services.dawarich.fqdn}";
+    DOMAIN.value = "${inventory.domains.services.dawarich.fqdn}";
     APPLICATION_PROTOCOL.value = "http";
     PROMETHEUS_EXPORTER_ENABLED.value = "false";
     RAILS_LOG_TO_STDOUT.value = "true";
@@ -306,8 +306,8 @@ in
                     name = "${app}-secrets";
                     key = "OIDC_CLIENT_SECRET";
                   };
-                  OIDC_ISSUER.value = "https://oidc.mgrlab.dk";
-                  OIDC_REDIRECT_URI.value = "https://dawarich.mgrlab.dk/users/auth/openid_connect/callback";
+                  OIDC_ISSUER.value = "https://${inventory.domains.services.oidc.fqdn}";
+                  OIDC_REDIRECT_URI.value = "https://${inventory.domains.services.dawarich.fqdn}/users/auth/openid_connect/callback";
                   OIDC_PROVIDER_NAME.value = "Pocket ID";
                   OIDC_AUTO_REGISTER.value = "true";
                   OIDC_PKCE_ENABLED.value = "true";

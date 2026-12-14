@@ -1,17 +1,21 @@
 {
   config,
   lib,
+  self,
   ...
 }:
+let
+  inherit (self) inventory;
+in
 {
   services.cloudflared.tunnels.andromeda.ingress = {
-    "bitmagnet.mgrlab.dk" =
+    "${inventory.domains.services.bitmagnet.fqdn}" =
       "http://localhost:${toString config.virtualisation.oci-containers.compose.mediaserver.containers.traefik.networking.ports.local.host}";
   };
 
   virtualisation.oci-containers.compose.mediaserver = {
     networks.bitmagnet = {
-      subnets = [ "10.89.100.0/24" ];
+      subnets = [ (inventory.networks.compose.bitmagnet) ];
       gateways = [ "10.89.100.1" ];
     };
     containers = rec {
@@ -63,7 +67,7 @@
         ];
         labels = [
           "traefik.enable=true"
-          "traefik.http.routers.bitmagnet.rule=Host(`bitmagnet.mgrlab.dk`)"
+          "traefik.http.routers.bitmagnet.rule=Host(`${inventory.domains.services.bitmagnet.fqdn}`)"
           "traefik.http.routers.bitmagnet.entrypoints=local"
           "traefik.http.services.bitmagnet.loadbalancer.server.port=${toString networking.ports.webui.internal}"
           "traefik.http.services.bitmagnet.loadbalancer.passHostHeader=true"
@@ -83,7 +87,7 @@
           POSTGRES_NAME = bitmagnet-postgres.environment.POSTGRES_DB;
           POSTGRES_USER = bitmagnet-postgres.environment.PGUSER;
 
-          HTTP_SERVER_CORS_ALLOWED_ORIGINS = "bitmagnet.mgrlab.dk,andromeda";
+          HTTP_SERVER_CORS_ALLOWED_ORIGINS = "${inventory.domains.services.bitmagnet.fqdn},andromeda";
           PROCESSOR_CONCURRENCY = "3";
           DHT_SERVER_PORT = "54964";
         };

@@ -2,8 +2,12 @@
   config,
   lib,
   pkgs,
+  self,
   ...
 }:
+let
+  inherit (self) inventory;
+in
 {
 
   systemd.tmpfiles.rules = [
@@ -94,8 +98,7 @@
 
           PENPOT_HTTP_SERVER_MAX_MULTIPART_BODY_SIZE = "367001600";
 
-          # This must be the URL users will use to access Penpot.
-          PENPOT_PUBLIC_URI = "https://penpot.mgrlab.dk";
+          PENPOT_PUBLIC_URI = "https://${inventory.domains.services.penpot.fqdn}";
 
           PENPOT_SECRET_KEY = "gtxe95tqqd7bsvwdze98z2t70l5xufc2f88hcomf9qfaiyf2ffqujwoj7g01qk3";
 
@@ -111,16 +114,16 @@
 
           PENPOT_OIDC_CLIENT_ID = "346a3181-c9a4-4874-88e5-c9a51753e471";
           PENPOT_OIDC_CLIENT_SECRET = "4nhitE9E8tS47CnI3z1aZFuZN36S4nhi";
-          PENPOT_OIDC_BASE_URI = "https://oidc.mgrlab.dk"; # e.g., https://id.mgrlab.dk
+          PENPOT_OIDC_BASE_URI = "https://${inventory.domains.services.oidc.fqdn}";
 
           PENPOT_SMTP_HOST = "smtp.simply.com";
           PENPOT_SMTP_PORT = "587";
-          PENPOT_SMTP_USERNAME = "home@michael-graversen.dk";
+          PENPOT_SMTP_USERNAME = "${inventory.meta.email.personal}";
           PENPOT_SMTP_PASSWORD = "niQ8Ug*Z8LtR";
           PENPOT_SMTP_TLS = "true";
           PENPOT_SMTP_SSL = "false";
-          PENPOT_SMTP_DEFAULT_FROM = "home@michael-graversen.dk";
-          PENPOT_SMTP_DEFAULT_REPLY_TO = "home@michael-graversen.dk";
+          PENPOT_SMTP_DEFAULT_FROM = "${inventory.meta.email.personal}";
+          PENPOT_SMTP_DEFAULT_REPLY_TO = "${inventory.meta.email.personal}";
 
           PENPOT_TELEMETRY_ENABLED = "true";
         };

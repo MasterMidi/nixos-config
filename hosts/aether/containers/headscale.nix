@@ -1,4 +1,12 @@
-{ pkgs, config, ... }:
+{
+  pkgs,
+  config,
+  self,
+  ...
+}:
+let
+  inherit (self) inventory;
+in
 {
   virtualisation.oci-containers.compose.tunnel.containers = {
     headscale = {
@@ -24,7 +32,7 @@
     ];
     file = (pkgs.formats.yaml { }).generate "config.yml" {
 
-      server_url = "https://vpn.mgrlab.dk";
+      server_url = "https://${inventory.domains.services.headscale.fqdn}";
 
       listen_addr = "127.0.0.1:8080";
       metrics_listen_addr = "127.0.0.1:9090";
@@ -34,7 +42,7 @@
       noise.private_key_path = "/var/lib/headscale/noise_private.key";
 
       ip_prefixes = {
-        v4 = "100.64.0.0/10";
+        v4 = "${inventory.networks.tailscale.cidr}";
         v6 = "fd7a:115c:a1e0::/48";
         allocation = "random";
       };
@@ -57,7 +65,7 @@
 
         # IMPORTANT: This MUST be a different domain than your server_url.
 
-        base_domain = "ts.mgrlab.dk";
+        base_domain = "${inventory.domains.services.headscaleBaseDomain.fqdn}";
 
         override_local_dns = false;
         nameservers.global = [
@@ -98,10 +106,9 @@
 
         only_start_if_oidc_is_available = true;
 
-        issuer = "https://oidc.mgrlab.dk";
+        issuer = "https://${inventory.domains.services.oidc.fqdn}";
         client_id = "b27dae02-d4d6-4e08-b4e6-2da567806df9";
 
-        # agenix, sops-nix, or another secrets management tool.
         client_secret = "zAmHFUjpxeddhC9mfdPTs5b0XNPhQjpM";
 
         scope = [

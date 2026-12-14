@@ -1,4 +1,9 @@
-{ pkgs, lib, ... }:
+{
+  pkgs,
+  lib,
+  inventory,
+  ...
+}:
 
 let
   namespace = "trek";
@@ -53,8 +58,8 @@ in
         ALLOW_INTERNAL_NETWORK = "true";
         TREK_PLACES_ENABLED = "false";
 
-        APP_URL = "https://trek.mgrlab.dk";
-        OIDC_ISSUER = "https://oidc.mgrlab.dk";
+        APP_URL = "https://${inventory.domains.services.trek.fqdn}";
+        OIDC_ISSUER = "https://${inventory.domains.services.oidc.fqdn}";
         OIDC_CLIENT_ID = "7457823e-612b-4a51-9d71-f32ccdede539";
         OIDC_DISPLAY_NAME = "Pocket ID";
         OIDC_SCOPE = "openid email profile groups";

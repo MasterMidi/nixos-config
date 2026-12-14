@@ -1,4 +1,9 @@
-{ pkgs, config, ... }:
+{
+  pkgs,
+  config,
+  inventory,
+  ...
+}:
 let
   hetznerRecurringJobSelector = [
     {
@@ -34,14 +39,14 @@ in
 
     Secret.hetzner-storagebox-cifs = {
       stringData = {
-        CIFS_USERNAME = "u560578-sub1";
+        CIFS_USERNAME = "${inventory.storage.storageBox.subaccounts.longhorn.username}";
         CIFS_PASSWORD = "{{ secrets.hetzner_storage_box_543132_sub1_password }}";
       };
     };
 
     BackupTarget.hetzner = {
       spec = {
-        backupTargetURL = "cifs://u560578-sub1.your-storagebox.de/u560578-sub1";
+        backupTargetURL = "cifs://${inventory.storage.storageBox.subaccounts.longhorn.fqdn}/${inventory.storage.storageBox.subaccounts.longhorn.username}";
         credentialSecret =
           config.kubernetes.resources.longhorn-system.Secret.hetzner-storagebox-cifs.metadata.name;
         pollInterval = "5m0s";
@@ -50,7 +55,7 @@ in
 
     RecurringJob.daily-backup = {
       spec = {
-        cron = "0 23 * * *";
+        cron = inventory.lib.cron.slotCron "longhorn-backup";
         task = "backup";
         groups = [ "hetzner-backup" ];
         retain = 7;
@@ -61,7 +66,7 @@ in
 
     RecurringJob.nightly-filesystem-trim = {
       spec = {
-        cron = "0 7 * * *";
+        cron = inventory.lib.cron.slotCron "longhorn-filesystem-trim";
         task = "filesystem-trim";
         groups = [ "hetzner-backup" ];
         concurrency = 1;
@@ -70,7 +75,7 @@ in
 
     RecurringJob.prune-local-snapshots = {
       spec = {
-        cron = "0 8 * * *";
+        cron = inventory.lib.cron.slotCron "longhorn-snapshot-prune";
         task = "snapshot-cleanup";
         groups = [ "hetzner-backup" ];
         concurrency = 1;

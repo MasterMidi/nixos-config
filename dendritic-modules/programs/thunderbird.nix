@@ -12,10 +12,15 @@
     };
 
   flake.homeModules.thunderbird =
-    { osConfig, pkgs, ... }:
+    {
+      osConfig,
+      pkgs,
+      self,
+      ...
+    }:
     let
       address = "michael@michael-graversen.dk";
-      host = "mail.mgrlab.dk";
+      host = "${self.inventory.domains.services.mail.fqdn}";
       encodedAddress = "michael%40michael-graversen.dk";
       imapUri = "imap://${encodedAddress}@${host}";
       profile = "michael";

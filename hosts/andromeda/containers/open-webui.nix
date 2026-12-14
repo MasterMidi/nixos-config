@@ -1,4 +1,7 @@
-{ config, ... }:
+{ config, self, ... }:
+let
+  inherit (self) inventory;
+in
 {
   virtualisation.oci-containers.compose.mediaserver.containers.open-webui = {
     image = "ghcr.io/open-webui/open-webui:main";
@@ -13,7 +16,7 @@
       ENABLE_OAUTH_SIGNUP = "true";
       OAUTH_CLIENT_ID = "84293fc2-931e-46c5-bfa2-12bcb5bd7c35";
       OAUTH_PROVIDER_NAME = "Pocket ID";
-      OPENID_PROVIDER_URL = "https://oidc.mgrlab.dk/.well-known/openid-configuration";
+      OPENID_PROVIDER_URL = "https://${inventory.domains.services.oidc.fqdn}/.well-known/openid-configuration";
       OAUTH_MERGE_ACCOUNTS_BY_EMAIL = "true";
 
       ENABLE_OAUTH_ROLE_MANAGEMENT = "true";

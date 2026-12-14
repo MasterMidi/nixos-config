@@ -1,7 +1,10 @@
-{ config, ... }:
+{ config, self, ... }:
+let
+  inherit (self) inventory;
+in
 {
   services.cloudflared.tunnels.andromeda.ingress = {
-    "prowlarr.mgrlab.dk" =
+    "${inventory.domains.services.prowlarr.fqdn}" =
       "http://localhost:${toString config.virtualisation.oci-containers.compose.mediaserver.containers.traefik.networking.ports.local.host}";
   };
 

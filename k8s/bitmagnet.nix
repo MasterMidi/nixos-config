@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, inventory, ... }:
 let
   app = "bitmagnet";
   webuiPort = 3333;
@@ -121,7 +121,7 @@ in
                   WIREGUARD_ADDRESSES.value = "10.159.34.147/32,fd7d:76ee:e68f:a993:5c6b:e440:73d6:daef/128";
                   SERVER_REGIONS.value = "Europe";
                   DNS_KEEP_NAMESERVER.value = "on";
-                  FIREWALL_OUTBOUND_SUBNETS.value = "10.42.0.0/16,10.43.0.0/16,192.168.1.0/24";
+                  FIREWALL_OUTBOUND_SUBNETS.value = "${inventory.networks.k3s.podCIDR},${inventory.networks.k3s.serviceCIDR},${inventory.networks.lan.cidr}";
                   WIREGUARD_PRIVATE_KEY.valueFrom.secretKeyRef = {
                     name = "bitmagnet-secret";
                     key = "AIRVPN_WIREGUARD_PRIVATE_KEY";
@@ -165,7 +165,7 @@ in
                     name = "bitmagnet-secret";
                     key = "TMDB_API_KEY";
                   };
-                  HTTP_SERVER_CORS_ALLOWED_ORIGINS.value = "bitmagnet.mgrlab.dk";
+                  HTTP_SERVER_CORS_ALLOWED_ORIGINS.value = "${inventory.domains.services.bitmagnet.fqdn}";
                   PROCESSOR_CONCURRENCY.value = "3";
                   DHT_SERVER_PORT.value = toString dhtPort;
                 };

@@ -1,7 +1,10 @@
-{ config, ... }:
+{ config, self, ... }:
+let
+  inherit (self) inventory;
+in
 {
   services.cloudflared.tunnels.andromeda.ingress = {
-    "homarr.mgrlab.dk" =
+    "${inventory.domains.services.homarr.fqdn}" =
       "http://localhost:${toString config.virtualisation.oci-containers.compose.mediaserver.containers.traefik.networking.ports.local.host}";
   };
 
@@ -33,7 +36,7 @@
         labels = [
           "traefik.enable=true"
           "traefik.http.services.jellysearch.loadbalancer.server.port=5000"
-          "traefik.http.routers.jellysearch.rule=Host(`jellyfin.mgrlab.dk`) && (QueryRegexp(`searchTerm`, `(.*?)`) || QueryRegexp(`SearchTerm`, `(.*?)`))"
+          "traefik.http.routers.jellysearch.rule=Host(`${inventory.domains.services.jellyfin.fqdn}`) && (QueryRegexp(`searchTerm`, `(.*?)`) || QueryRegexp(`SearchTerm`, `(.*?)`))"
         ];
         dependsOn = [ "jellysearch-meilisearch" ];
       };

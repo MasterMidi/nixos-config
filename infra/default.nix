@@ -1,4 +1,8 @@
-{ inputs, ... }:
+{
+  inputs,
+  self,
+  ...
+}:
 {
   imports = [ inputs.terranix.flakeModule ];
 
@@ -7,6 +11,7 @@
     {
       terranix.terranixConfigurations.cloudflare-dns = {
         modules = [ ./cloudflare-dns.nix ];
+        extraArgs.inventory = self.inventory;
         workdir = "infra/.terranix/cloudflare-dns";
         terraformWrapper = {
           package = pkgs.opentofu.withPlugins (plugins: [
@@ -30,6 +35,7 @@
 
       terranix.terranixConfigurations.hcloud-aether = {
         modules = [ ./hcloud-aether.nix ];
+        extraArgs.inventory = self.inventory;
         workdir = "infra/.terranix/hcloud-aether";
         terraformWrapper = {
           package = pkgs.opentofu.withPlugins (plugins: [
@@ -53,6 +59,7 @@
 
       terranix.terranixConfigurations.hcloud-storage-box = {
         modules = [ ./hcloud-storage-box.nix ];
+        extraArgs.inventory = self.inventory;
         workdir = "infra/.terranix/hcloud-storage-box";
         terraformWrapper = {
           package = pkgs.opentofu.withPlugins (plugins: [

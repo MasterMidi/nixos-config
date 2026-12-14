@@ -1,7 +1,10 @@
-{ config, ... }:
+{ config, self, ... }:
+let
+  inherit (self) inventory;
+in
 {
   services.cloudflared.tunnels.andromeda.ingress = {
-    "radarr.mgrlab.dk" =
+    "${inventory.domains.services.radarr.fqdn}" =
       "http://localhost:${toString config.virtualisation.oci-containers.compose.mediaserver.containers.traefik.networking.ports.local.host}";
   };
 
@@ -34,11 +37,11 @@
         labels = [
           "traefik.enable=true"
           "traefik.port: 7878"
-          "traefik.http.routers.radarr.rule=Host(`radarr.mgrlab.dk`)"
+          "traefik.http.routers.radarr.rule=Host(`${inventory.domains.services.radarr.fqdn}`)"
           "traefik.http.routers.radarr.entrypoints=local"
 
           "kuma.radarr.http.name=Radarr"
-          "kuma.radarr.http.url=https://radarr.mgrlab.dk/ping"
+          "kuma.radarr.http.url=https://${inventory.domains.services.radarr.fqdn}/ping"
         ];
       };
     };

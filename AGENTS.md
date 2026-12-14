@@ -23,6 +23,7 @@ agent reference; README.md has the human overview.
 ```
 /etc/nixos/
 ├── flake.nix          # flake entry, defines all hosts
+├── inventory/         # fleet inventory: shared global state (see below)
 ├── hosts/<hostname>/  # per-host configs (meridian, zenith, andromeda, aether, hyperion, voyager, pyxis, callisto)
 ├── dendritic-modules/ # shared nixos + home-manager modules
 ├── modules/nixos/      # custom NixOS modules
@@ -38,6 +39,49 @@ agent reference; README.md has the human overview.
 Naming: files `lowercase-with-hyphens.nix`, nix vars/options `camelCase`, env
 vars/secrets `SCREAMING_SNAKE_CASE`, entry points `default.nix`. Hosts use
 astronomy names.
+
+## Fleet inventory (`inventory/`, exposed as `flake.inventory`)
+
+Stable, non-secret facts shared across NixOS hosts, k8s manifests and
+Terranix: host metadata (systems, LAN/tailscale IPs, roles, tags), DNS
+zones and per-service FQDNs, network CIDRs, Storage Box sub-accounts, and
+the maintenance schedule. **No secrets, no provider-generated IDs, no
+OpenTofu outputs** — those stay in sops and tofu state.
+
+- NixOS modules: `self.inventory` (via the `self` specialArg).
+- Terranix modules: `inventory` (via `extraArgs.inventory` in infra/default.nix).
+- easykubenix modules: `inventory` (via `specialArgs.inventory` in flake.nix).
+
+Heavy/deferrable jobs (backups, dedup, mass IO) run inside
+`inventory.maintenance.windows.nightly` (22:00–06:00) — either as a named
+slot in `inventory.maintenance.slots` (planned, long-running, staggered)
+or via `inventory.lib.systemd.windowTimer` for ad-hoc jobs. Never hardcode
+schedules for such services; derive them with `inventory.lib`
+(`slotTimer`, `slotCron`, `windowTimer`).
+
+Validation lives in `inventory/` itself so every consumer (NixOS, Terranix,
+Kubenix) sees it, merged by `inventory/default.nix` via `lib.evalModules`:
+
+- `inventory/data/` — the pure data files, one per namespace (no lib, no
+  logic).
+- `inventory/modules/` — the schema: strict option types for every key in
+  data/ (`modules/hosts.nix` declares `options.hosts`, ...). Undeclared
+  keys are eval errors, so typos fail instead of being silently ignored;
+  adding a new fact is always a schema + data change. Type errors fail
+  fast, one at a time.
+- `inventory/assertions/` — invariants as NixOS-style
+  `{ assertion, message }` records, one module per data file
+  (`assertions/hosts.nix` guards `data/hosts.nix`, ...; register new files
+  in `assertions/default.nix`): IPv4/CIDR syntax, address uniqueness,
+  host-IPs-inside-declared-networks, network/mask overlap with documented
+  exceptions, fqdn/zone consistency, host↔service cross-references,
+  maintenance-window and slot-staggering rules, storage account consistency
+  — written with the pure helpers from `inventory/lib.nix` (`check`,
+  `parseIPv4`, `parseCIDR`, `ipInCidr`, `cidrsOverlap`, `inWindow`,
+  `dupEntries`, ...).
+
+`inventory/default.nix` forces all assertion records and throws once,
+listing every violation. Fix the data, never bypass an assertion.
 
 ## Flake inputs (tack)
 

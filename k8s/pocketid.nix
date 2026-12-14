@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, inventory, ... }:
 let
   app = "pocket-id";
   image = "ghcr.io/pocket-id/pocket-id:v2.19.1";
@@ -46,7 +46,7 @@ in
                 inherit image;
 
                 env = lib.mkNamedList {
-                  APP_URL.value = "https://oidc.mgrlab.dk";
+                  APP_URL.value = "https://${inventory.domains.services.oidc.fqdn}";
                   TRUST_PROXY.value = "true";
                   PUID.value = "1000";
                   PGID.value = "100";

@@ -1,12 +1,15 @@
 {
   config,
+  self,
   ...
 }:
+let
+  inherit (self) inventory;
+in
 {
-  # Enable your custom compose module for oci-containers
   virtualisation.oci-containers.compose.mediaserver = {
     networks.mealie = {
-      subnets = [ "10.89.50.0/24" ];
+      subnets = [ (inventory.networks.compose.mealie) ];
       gateways = [ "10.89.50.1" ];
     };
     containers = {
@@ -15,10 +18,9 @@
 
         user = "1000";
         group = "1000";
-        # https://docs.mealie.io/documentation/getting-started/installation/backend-config/
         environment = {
           TZ = config.time.timeZone;
-          BASE_URL = "https://mealie.mgrlab.dk";
+          BASE_URL = "https://${inventory.domains.services.mealie.fqdn}";
           MAX_WORKERS = "1";
           WEB_CONCURRENCY = "1";
           ALLOW_SIGNUP = "true";
@@ -33,7 +35,7 @@
 
           OIDC_AUTH_ENABLED = "True";
           OIDC_SIGNUP_ENABLED = "True";
-          OIDC_CONFIGURATION_URL = "https://oidc.mgrlab.dk/.well-known/openid-configuration";
+          OIDC_CONFIGURATION_URL = "https://${inventory.domains.services.oidc.fqdn}/.well-known/openid-configuration";
           OIDC_CLIENT_ID = "a4603e9d-fb60-439e-b545-8e6db4cac96e";
           OIDC_ADMIN_GROUP = "admin";
           OIDC_PROVIDER_NAME = "Pocket ID";

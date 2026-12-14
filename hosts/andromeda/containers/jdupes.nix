@@ -1,4 +1,8 @@
 { self, ... }:
+let
+  inherit (self) inventory;
+  timer = inventory.lib.systemd.slotTimer "jdupes-media";
+in
 {
   imports = [ self.modules.nixos.jdupes ];
   services.jdupes = {
@@ -9,7 +13,7 @@
       action = "dedupe";
 
       hashDatabase = true;
-      interval = "*-*-01 00:00:00";
+      interval = timer.OnCalendar;
 
       extraServiceConfig = {
         IOSchedulingClass = "best-effort";
@@ -19,8 +23,10 @@
       };
 
       extraTimerConfig = {
-        RandomizedDelaySec = "30m";
-        Persistent = true;
+        inherit (timer)
+          Persistent
+          RandomizedDelaySec
+          ;
       };
     };
     jobs.media-deduplication = {
@@ -35,7 +41,7 @@
       recursive = true;
       action = "hardlink";
       hashDatabase = true;
-      interval = "*-*-01 00:00:00";
+      interval = timer.OnCalendar;
 
       extraServiceConfig = {
         IOSchedulingClass = "best-effort";
@@ -45,8 +51,10 @@
       };
 
       extraTimerConfig = {
-        RandomizedDelaySec = "30m";
-        Persistent = true;
+        inherit (timer)
+          Persistent
+          RandomizedDelaySec
+          ;
       };
     };
   };

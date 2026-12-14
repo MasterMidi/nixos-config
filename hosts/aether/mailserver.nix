@@ -2,16 +2,21 @@
   config,
   lib,
   pkgs,
+  self,
   ...
 }:
 let
+  inherit (self) inventory;
+
   # Enterprise-compiled build, without a license key: identical to Community
   # while unlicensed (upstream ships the same binary for both editions), but
-
+  # the store format matches the enterprise stalwart-migrate build that
   # filled this store, and a later Enterprise subscription is only a license
-
+  # key in the Enterprise settings object - no rebuild, no data migration.
   # nixpkgs has no v1 enterprise attribute (stalwart-enterprise is 0.15), so
-
+  # build it via the package parameter. The enterprise feature list deviates
+  # from stock, so nothing substitutes it: the workspace profile
+  # (codegen-units=1 + LTO) OOMs modest hosts, hence the profile overrides.
   # Build once per pin on the largest host; ncps serves the fleet.
   package = (pkgs.stalwart_1.override { stalwartEnterprise = true; }).overrideAttrs (old: {
     env = (old.env or { }) // {
@@ -52,7 +57,7 @@ let
     lib.concatMapStrings (operation: builtins.toJSON operation + "\n") [
       (upsert "Domain" [ "name" ] {
         mail-domain = {
-          name = "mgrlab.dk";
+          name = "${inventory.domains.zones.primary}";
           certificateManagement."@type" = "Manual";
           dnsManagement."@type" = "Manual";
         };
@@ -61,16 +66,16 @@ let
         mail-certificate = {
           certificate = {
             "@type" = "File";
-            filePath = "/var/lib/acme/mail.mgrlab.dk/fullchain.pem";
+            filePath = "/var/lib/acme/${inventory.domains.services.mail.fqdn}/fullchain.pem";
           };
           privateKey = {
             "@type" = "File";
-            filePath = "/var/lib/acme/mail.mgrlab.dk/key.pem";
+            filePath = "/var/lib/acme/${inventory.domains.services.mail.fqdn}/key.pem";
           };
         };
       })
       (update "SystemSettings" {
-        defaultHostname = "mail.mgrlab.dk";
+        defaultHostname = "${inventory.domains.services.mail.fqdn}";
         defaultDomainId = "#mail-domain";
         defaultCertificateId = "#mail-certificate";
       })
@@ -114,8 +119,7 @@ let
       (upsert "MtaConnectionStrategy" [ "name" ] {
         default = {
           name = "default";
-          # Publish IPv6 forward DNS and SPF before using the Hetzner IPv6 source.
-          localIps."0".localIp = "138.199.154.23";
+          localIps."0".localIp = "${inventory.hosts.aether.public.ipv4}";
         };
       })
     ]
@@ -154,13 +158,13 @@ in
 
   security.acme = {
     acceptTerms = true;
-    certs."mail.mgrlab.dk" = {
-      email = "home@michael-graversen.dk";
+    certs."${inventory.domains.services.mail.fqdn}" = {
+      email = "${inventory.meta.email.personal}";
       dnsProvider = "cloudflare";
       # Avoid the host's caching stub when checking DNS-01 propagation.
-      dnsResolver = "1.1.1.1:53";
+      dnsResolver = "${builtins.head inventory.meta.dnsResolvers}:53";
       environmentFile = pkgs.writeText "stalwart-acme-cloudflare.env" ''
-        CF_API_EMAIL=home@michael-graversen.dk
+        CF_API_EMAIL=${inventory.meta.email.personal}
       '';
       credentialFiles.CF_API_KEY_FILE = config.sops.secrets.CLOUDFLARE_GLOBAL_API_KEY.path;
       inherit group;
@@ -179,10 +183,10 @@ in
     ];
     path = [ pkgs.stalwart-cli ];
     environment = {
-      STALWART_HOSTNAME = "mail.mgrlab.dk";
-      STALWART_PUBLIC_URL = "https://mail.mgrlab.dk";
+      STALWART_HOSTNAME = "${inventory.domains.services.mail.fqdn}";
+      STALWART_PUBLIC_URL = "https://${inventory.domains.services.mail.fqdn}";
       # The CLI writes its schema cache before making API requests. The system
-
+      # user's default HOME (/var/empty) is not writable, including in preStart.
       XDG_CACHE_HOME = "${dataDir}/cache";
     };
 

@@ -1,9 +1,11 @@
-{ config, ... }:
+{ config, self, ... }:
+let
+  inherit (self) inventory;
+in
 {
   services.cloudflared.tunnels.andromeda.ingress = {
-    "sonarr.mgrlab.dk" =
+    "${inventory.domains.services.sonarr.fqdn}" =
       "http://localhost:${toString config.virtualisation.oci-containers.compose.mediaserver.containers.traefik.networking.ports.local.host}";
-    # "sonarr.mgrlab.dk" = "http://localhost:${toString config.virtualisation.oci-containers.compose.mediaserver.containers.authentik-server.networking.ports.http.host}";
   };
 
   virtualisation.oci-containers.compose.mediaserver = {
@@ -40,12 +42,11 @@
 
           "traefik.enable=true"
           "traefik.port=8989"
-          "traefik.http.routers.sonarr.rule=Host(`sonarr.mgrlab.dk`)"
+          "traefik.http.routers.sonarr.rule=Host(`${inventory.domains.services.sonarr.fqdn}`)"
           "traefik.http.routers.sonarr.entrypoints=local"
-          # "traefik.http.routers.sonarr.middlewares=authentik@docker"
 
           "kuma.sonarr.http.name=Sonarr"
-          "kuma.sonarr.http.url=https://sonarr.mgrlab.dk/ping"
+          "kuma.sonarr.http.url=https://${inventory.domains.services.sonarr.fqdn}/ping"
           "kuma.bazarr.http.headers={CF-Access-Client-Id: 46fde907343e7518c533a6b1a240478e.access, CF-Access-Client-Secret: 072f810bc4ab035db956a9f71c2096268e33dc940b90d2c924ecabc381f01ed5}{CF-Access-Client-Id: 46fde907343e7518c533a6b1a240478e.access, CF-Access-Client-Secret: 072f810bc4ab035db956a9f71c2096268e33dc940b90d2c924ecabc381f01ed5}"
         ];
       };

@@ -1,4 +1,7 @@
-{ config, ... }:
+{ config, self, ... }:
+let
+  inherit (self) inventory;
+in
 {
   virtualisation.oci-containers.compose.mediaserver = {
     containers = {
@@ -18,7 +21,7 @@
         };
         environment = {
           INSTANCE_NAME = "searxng";
-          BASE_URL = "https://search.mgrlab.dk";
+          BASE_URL = "https://${inventory.domains.services.search.fqdn}";
         };
         volumes = [
           "/mnt/ssd/services/searxng:/etc/searxng:rw"
@@ -26,7 +29,7 @@
         labels = [
           "traefik.enable=true"
           "traefik.port: 80"
-          "traefik.http.routers.searxng.rule=Host(`search.mgrlab.dk`)"
+          "traefik.http.routers.searxng.rule=Host(`${inventory.domains.services.search.fqdn}`)"
           "traefik.http.routers.searxng.entrypoints=local"
         ];
       };

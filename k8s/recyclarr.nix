@@ -158,11 +158,7 @@ in
             containers = lib.mkNamedList {
               ${app} = {
                 inherit image;
-                # securityContext = {
-                #   runAsUser = 3000;
-                #   runAsGroup = 3000;
-                #   fsGroup = 3000;
-                # };
+
                 env = lib.mkNamedList {
                   TZ.value = "Europe/Copenhagen";
                   CRON_SCHEDULE.value = "@daily";

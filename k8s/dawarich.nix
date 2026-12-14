@@ -275,7 +275,7 @@ in
           metadata.labels = versionedLabelsFor "web" dawarichVersion;
           spec = {
             terminationGracePeriodSeconds = 60;
-            # The web container mounts the RWO database claim for Dawarich's backup tooling.
+
             affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution = [
               {
                 labelSelector.matchLabels = selectorFor "database";

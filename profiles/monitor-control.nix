@@ -14,7 +14,6 @@
     "ddcci_backlight"
   ];
 
-  # Optional but recommended: Add brightnessctl to manage it via CLI
   environment.systemPackages = with pkgs; [
     ddcutil
     brightnessctl

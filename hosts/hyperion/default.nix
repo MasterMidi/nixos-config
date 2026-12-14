@@ -13,14 +13,12 @@
 
         ./configuration.nix
 
-        # profiles
         ../../profiles/common.nix
-        #        ../../profiles/k3s.nix
+
         ../../profiles/k3s/kubectl.nix
         self.nixosModules.nix-interactive-machine
         self.nixosModules.sops
 
-        # Users
         ../../users/root/common.nix
         ../../users/michael/common
         {

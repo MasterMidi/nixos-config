@@ -3,7 +3,7 @@
   home.packages = with pkgs; [
     nautilus-open-any-terminal
     sushi
-    file-roller # GNOME archive manager
+    file-roller
     nautilus-python
     (nautilus.overrideAttrs (super: {
       buildInputs =
@@ -17,10 +17,9 @@
 
   home.file.".local/share/nautilus/scripts/set-as-wallpaper" = {
     executable = true;
-    text = # bash
-      ''
-        #!/bin/sh
-        ${pkgs.awww}/bin/awww img "$1" --transition-step 50 --transition-fps 200 --transition-type any --outputs "$OUTPUT_DISPLAY"
-      '';
+    text = ''
+      #!/bin/sh
+      ${pkgs.awww}/bin/awww img "$1" --transition-step 50 --transition-fps 200 --transition-type any --outputs "$OUTPUT_DISPLAY"
+    '';
   };
 }

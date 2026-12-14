@@ -47,7 +47,7 @@
       # the fleet's own cache on andromeda (hosts/andromeda/ncps.nix): a push
       # store with cache.nixos.org as its single pull-through upstream (ncps
       # requires one). Pushed paths answer with instant SQLite hits and win
-      # the races that matter.
+
       ncpsUpstream = {
         url = "http://andromeda:8501";
         priority = 1;
@@ -67,10 +67,9 @@
         dev.enable = false;
       };
 
-      # Cleanup and nix build cli
       programs.nh = {
         enable = true;
-        flake = "/etc/nixos"; # TODO: Derive from somewhere else, and define system wide
+        flake = "/etc/nixos";
         clean = {
           enable = true;
           dates = "weekly";
@@ -83,13 +82,11 @@
       };
 
       nix = {
-        # package = pkgs.nixVersions.nix_2_31;
 
         # pin the registry so `nix run nixpkgs#foo` uses the system's nixpkgs
-        # instead of the moving global registry rev
+
         registry.nixpkgs.flake = inputs.nixpkgs;
 
-        # Resource usage and management
         daemonCPUSchedPolicy = "idle";
         daemonIOSchedClass = "idle";
         daemonIOSchedPriority = 7;
@@ -101,28 +98,28 @@
           ];
 
           experimental-features = [
-            "nix-command" # The new `nix ...` commands
-            "flakes" # flake support
+            "nix-command"
+            "flakes"
             "auto-allocate-uids"
             "cgroups"
             "fetch-closure"
             "recursive-nix"
-            "pipe-operators" # new pipe operator `|>`
+            "pipe-operators"
           ]
           ++
             lib.optional (lib.versionAtLeast (lib.versions.majorMinor config.nix.package.version) "2.19")
-              # Allow the use of the impure-env setting.
+
               "configurable-impure-env"
           ++
             lib.optional (lib.versionOlder (lib.versions.majorMinor config.nix.package.version) "2.18")
-              # allows to drop references from filesystem images
+
               "discard-references";
 
           # ncro must be the *only* substituter to be fully effective; it
           # proxies the upstreams configured in services.ncro below.
           substituters = lib.mkForce [ "http://${config.services.ncro.settings.server.listen}" ];
           # derived from cacheUpstreams above; adding a public cache is a
-          # one-line change in the let binding
+
           trusted-public-keys = map (u: u.public_key) (cacheUpstreams ++ [ ncpsUpstream ]);
 
           keep-outputs = true;
@@ -138,14 +135,11 @@
             "kvm"
           ];
 
-          # Free up to 1GiB whenever there is less than 100MiB left.
           min-free = 512 * 1024 * 1024;
           max-free = 3000 * 1024 * 1024;
 
-          # Fallback quickly if substituters are not available.
           connect-timeout = 5;
 
-          # The default at 10 is rarely enough.
           log-lines = 25;
 
           auto-allocate-uids = true;
@@ -179,20 +173,15 @@
       };
 
       # Auto-push every locally-built path to the fleet cache (ncps on
-      # andromeda). Nix exec's post-build-hook directly as a single program
-      # path — no shell — so the command must live in a wrapper script.
-      # Inside it, `|| true` is essential: a failing post-build-hook blocks
-      # further builds. Note the hook does not run for substituted paths,
-      # so only genuinely-built paths transfer.
+
       nix.settings.post-build-hook = toString (
         pkgs.writeShellScript "ncps-push" ''
           ${config.nix.package}/bin/nix copy --to http://andromeda:8501/upload $OUT_PATHS || true
         ''
       );
 
-      # Make builds to be more likely killed than important services.
       # 100 is the default for user slices and 500 is systemd-coredumpd@
-      # We rather want a build to be killed than our precious user sessions as builds can be easily restarted.
+
       systemd.services.nix-daemon.serviceConfig.OOMScoreAdjust = 250;
     };
 
@@ -201,7 +190,7 @@
     {
       imports = [ self.nixosModules.nix ];
       nix = {
-        # Resource usage and management
+
         daemonCPUSchedPolicy = "idle";
         daemonIOSchedClass = "idle";
         daemonIOSchedPriority = 7;

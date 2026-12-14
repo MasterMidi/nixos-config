@@ -13,18 +13,17 @@
           aliases = [ "karakeep" ];
         };
         environment = {
-          # OPENAI_API_KEY: ...
+
           DATA_DIR = "/data";
           MEILI_ADDR = "http://meilisearch:7700";
           NEXTAUTH_URL = "https://karakeep.mgrlab.dk";
           BROWSER_WEB_URL = "http://chrome:9222";
 
-          # OIDC setup
           DISABLE_SIGNUPS = "true";
           DISABLE_PASSWORD_AUTH = "true";
           OAUTH_WELLKNOWN_URL = "https://oidc.mgrlab.dk/.well-known/openid-configuration";
           OAUTH_CLIENT_ID = "7eb6f71f-a59e-4f4f-8a09-6d7e45bf3dfd";
-          # OAUTH_SCOPE = "";
+
           OAUTH_PROVIDER_NAME = "Pocket ID";
           OAUTH_ALLOW_DANGEROUS_EMAIL_ACCOUNT_LINKING = "true";
         };

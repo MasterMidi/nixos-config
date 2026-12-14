@@ -4,17 +4,12 @@
     defaultSopsFile = ./secrets.yaml;
     secrets = {
       SONARR_API_KEY = {
-        # owner = config.services.prometheus.exporters.exportarr-sonarr.user;
-        # group = config.services.prometheus.exporters.exportarr-sonarr.group;
+
       };
       RADARR_API_KEY = {
-        # owner = config.services.prometheus.exporters.exportarr-radarr.user;
-        # group = config.services.prometheus.exporters.exportarr-radarr.group;
+
       };
-      # BAZARR_API_KEY = {
-      #   owner = config.services.prometheus.exporters.exportarr-bazarr.user;
-      #   group = config.services.prometheus.exporters.exportarr-bazarr.group;
-      # };
+
       PROWLARR_API_KEY = {
         owner = config.users.users.michael.name;
         group = config.users.groups.users.name;
@@ -113,8 +108,7 @@
         group = config.users.groups.users.name;
       };
       ATTIC_SECRET_BASE64 = {
-        # owner = config.services.atticd.user;
-        # group = config.services.atticd.group;
+
         format = "dotenv";
         sopsFile = ./attic.env;
       };

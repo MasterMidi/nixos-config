@@ -2,7 +2,6 @@
 let
   backend = config.virtualisation.oci-containers.backend;
 
-  # Secrets configuration options
   secretsOptions = lib.types.submodule {
     options = {
       path = lib.mkOption {
@@ -153,10 +152,9 @@ in
                                       description = "The protocol to use.";
                                     };
                                     # protocols = lib.mkOption {
-                                    # 	type = lib.types.listOf (lib.types.enum ["tcp" "udp"]);
-                                    # 	default = null;
+
                                     # 	description = "The protocol to use.";
-                                    # };
+
                                   };
                                 }
                               );
@@ -315,7 +313,7 @@ in
                   };
                 }
               );
-              # default = [ "default" ];
+
               description = "Networks to create for this compose service.";
             };
           };

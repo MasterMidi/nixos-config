@@ -2,8 +2,8 @@
 {
   "custom/launcher" = {
     format = "";
-    # on-click = "$TERM_PROGRAM -e '$FILE_BROWSER'";
-    on-click = "kitty --hold bash -c 'yazi'"; # TODO: use env variables if possible
+
+    on-click = "kitty --hold bash -c 'yazi'";
     tooltip = false;
   };
 
@@ -62,7 +62,7 @@
   "wlr/taskbar" = {
     format = "{icon}";
     icon-size = 24;
-    icon-theme = config.gtk.iconTheme.name; # "Colloid";
+    icon-theme = config.gtk.iconTheme.name;
     tooltip-format = "{title}";
     active-first = "false";
     on-click = "activate";
@@ -86,7 +86,7 @@
     interval = 1;
     format = "󰃰 {:%B %d  %H:%M:%S}";
     format-alt = " {:%H:%M}";
-    on-click-middle = "thunderbird -calendar"; # TODO: find new calendar app (cli based?)
+    on-click-middle = "thunderbird -calendar";
     tooltip-format = "\n<span size='14pt' font='${builtins.head config.fonts.fontconfig.defaultFonts.monospace}'>{calendar}</span>";
     calendar = {
       mode = "month";

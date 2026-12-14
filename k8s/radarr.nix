@@ -44,25 +44,11 @@ in
                   PGID.value = PGID;
                   TZ.value = TZ;
                 };
-                # livenessProbe = {
-                #   httpGet = {
+
                 #     path = "/ping";
-                #     inherit port;
-                #   };
-                #   initialDelaySeconds = 30;
-                #   periodSeconds = 20;
-                #   timeoutSeconds = 5;
-                #   failureThreshold = 3;
-                # };
-                # readinessProbe = {
-                #   httpGet = {
+
                 #     path = "/ping";
-                #     inherit port;
-                #   };
-                #   initialDelaySeconds = 20;
-                #   periodSeconds = 10;
-                #   failureThreshold = 3;
-                # };
+
                 ports = lib.mkNamedList {
                   http.containerPort = port;
                 };

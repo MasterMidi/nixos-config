@@ -20,10 +20,9 @@ rec {
 
       # deploy-rs' lib, applied on top of our nixpkgs pin with the embedded
       # `activate` binary forced to the nixpkgs package. The upstream flake's
-      # own package is built from its checkout (sourceByRegex), which never
+
       # matches a cache.nixos.org path and would be compiled from source on
-      # every fresh profile build. With the override, both the CLI in the dev
-      # shell and the `activate` binary in each profile come from the same,
+
       # cached nixpkgs derivation.
       # https://github.com/serokell/deploy-rs#overall-usage
       deployLib = lib.mapAttrs (

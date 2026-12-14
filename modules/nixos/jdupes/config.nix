@@ -7,10 +7,8 @@
 let
   cfg = config.services.jdupes;
 
-  # Helper to escape shell arguments safely
   escape = lib.strings.escapeShellArg;
 
-  # Version check constants
   testedMajor = 1;
   testedMinor = 31;
 in
@@ -42,7 +40,7 @@ in
           else if job.action == "delete" then
             "--delete --no-prompt"
           else
-            ""; # print is default
+            "";
 
         # State directory path (auto-managed by systemd)
         stateDir = "/var/lib/jdupes/${name}";
@@ -58,7 +56,6 @@ in
           Type = "oneshot";
           User = job.user;
 
-          # Binary execution
           ExecStart = builtins.concatStringsSep " " [
             "${cfg.package}/bin/jdupes"
             (lib.optionalString job.recursive "--recurse")

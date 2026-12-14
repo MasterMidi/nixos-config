@@ -411,8 +411,7 @@ in
         template = {
           metadata.labels = versionedLabelsFor "web" versions.paperless;
           spec = {
-            # automountServiceAccountToken = false;
-            # terminationGracePeriodSeconds = 60;
+
             containers = lib.mkNamedList {
               paperless = {
                 image = images.paperless;
@@ -449,32 +448,7 @@ in
                     key = "PAPERLESS_SECRET_KEY";
                   };
                 };
-                # startupProbe = {
-                #   httpGet = {
-                #     path = "/";
-                #     port = webPort;
-                #   };
-                #   periodSeconds = 10;
-                #   timeoutSeconds = 5;
-                #   failureThreshold = 60;
-                # };
-                # readinessProbe = {
-                #   httpGet = {
-                #     path = "/";
-                #     port = webPort;
-                #   };
-                #   periodSeconds = 10;
-                #   timeoutSeconds = 5;
-                # };
-                # livenessProbe = {
-                #   httpGet = {
-                #     path = "/";
-                #     port = webPort;
-                #   };
-                #   periodSeconds = 30;
-                #   timeoutSeconds = 5;
-                #   failureThreshold = 5;
-                # };
+
                 volumeMounts = lib.mkNamedList {
                   data.mountPath = "/usr/src/paperless/data";
                   media.mountPath = "/usr/src/paperless/media";
@@ -494,29 +468,7 @@ in
       };
     };
 
-    # Ingress.${app} = {
-    #   metadata = {
-    #     labels = versionedLabelsFor "web" versions.paperless;
     #     annotations."traefik.ingress.kubernetes.io/router.entrypoints" = "web";
-    #   };
-    #   spec = {
-    #     ingressClassName = "traefik";
-    #     rules = [
-    #       {
-    #         host = hostname;
-    #         http.paths = [
-    #           {
-    #             path = "/";
-    #             pathType = "Prefix";
-    #             backend.service = {
-    #               name = app;
-    #               port.name = "http";
-    #             };
-    #           }
-    #         ];
-    #       }
-    #     ];
-    #   };
-    # };
+
   };
 }

@@ -67,18 +67,16 @@ in
                   PRIVOXY_ENABLED.value = "true";
                   UNBOUND_ENABLED.value = "false";
 
-                  # VPN configuration
                   VPN_ENABLED.value = "true";
                   VPN_CONF.value = "wg0";
                   VPN_PROVIDER.value = "generic";
                   VPN_LAN_NETWORK.value = "192.168.1.0/24";
                   VPN_LAN_LEAK_ENABLED.value = "false";
-                  # VPN_EXPOSE_PORTS_ON_LAN.value = "8118/tcp,8118/udp";
+
                   VPN_KEEP_LOCAL_DNS.value = "true";
                   VPN_FIREWALL_TYPE.value = "auto";
                   VPN_HEALTHCHECK_ENABLED.value = "false";
 
-                  # AirVPN manually allocated forwarded port
                   VPN_AUTO_PORT_FORWARD.value = "37461";
 
                   # Expose the qBittorrent listening port through wg0

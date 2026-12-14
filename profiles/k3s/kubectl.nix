@@ -8,7 +8,6 @@
 {
   environment.systemPackages = with pkgs; [ kubectl ];
 
-  # allow for both manual and managed configs
   environment.sessionVariables = {
     KUBECONFIG = "$HOME/.kube/config:${config.sops.templates.kubeconfig-andromeda.path}";
   };

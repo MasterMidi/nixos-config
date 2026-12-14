@@ -10,7 +10,7 @@
       autobrr = rec {
         image = "ghcr.io/autobrr/autobrr:latest";
         autoUpdate = "registry";
-        # user = "1000:100";
+
         networking = {
           networks = [ "default" ];
           aliases = [ "autobrr" ];
@@ -31,20 +31,12 @@
           "traefik.enable=true"
           "traefik.http.routers.autobrr.rule=Host(`autobrr.mgrlab.dk`)"
           "traefik.http.routers.autobrr.entrypoints=local"
-          # "traefik.http.routers.autobrr.middlewares=redirect-https"
+
           "traefik.http.routers.autobrr.service=autobrr"
           "traefik.http.services.autobrr.loadbalancer.server.port=${toString networking.ports.webui.internal}"
 
-          # "traefik.http.middlewares.redirect-https.redirectScheme.scheme=https"
-          # "traefik.http.middlewares.redirect-https.redirectScheme.permanent=true"
-
-          # "traefik.http.routers.autobrr-https.rule=Host(`autobrr.mgrlab.dk`)"
-          # "traefik.http.routers.autobrr-https.entrypoints=https"
-          # "traefik.http.routers.autobrr-https.tls=true"
           # "traefik.http.routers.autobrr-https.tls.certresolver=letsencrypt"
-          # "traefik.http.routers.autobrr-https.service=autobrr"
 
-          # Monitoring
           "kuma.autobrr.http.name=Autobrr"
           "kuma.autobrr.http.url=https://autobrr.mgrlab.dk/health"
         ];

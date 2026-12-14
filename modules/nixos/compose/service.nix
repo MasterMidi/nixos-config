@@ -75,7 +75,6 @@ let
       in
       containerNetworkOptions ++ networkOptions ++ aliasOptions;
 
-  # Helper function to split volume string into source and target
   splitVolume =
     volume:
     let
@@ -102,7 +101,7 @@ in
               containerConfig.ports
               ++ (containerConfig.networking.ports |> lib.mapAttrsToList (_: p: p |> concatPorts));
             log-driver = "journald";
-            user = containerConfig.user; # "${containerConfig.user}${lib.optional (containerConfig.group != null) ":${containerConfig.group}"}";
+            user = containerConfig.user;
             dependsOn =
               (containerConfig.dependsOn ++ getNetworkDependencies containerConfig.networking.networks)
               |> lib.unique
@@ -171,7 +170,7 @@ in
           ) composeConfig.networks)
 
           (
-            # modify containers
+
             lib.mapAttrs' (
               containerName: containerConfig:
               lib.nameValuePair "${backend}-${composeName}-${containerName}" {
@@ -214,7 +213,6 @@ in
       ) cfg
     );
 
-    # Add the root target for the compose service
     systemd.targets = lib.mkMerge (
       lib.mapAttrsToList (composeName: composeConfig: {
         "${backend}-compose-${composeName}-root" = {

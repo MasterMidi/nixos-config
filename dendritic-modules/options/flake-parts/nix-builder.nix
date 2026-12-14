@@ -55,12 +55,12 @@ rec {
         flake.nixosModules.nix-builder =
           { config, ... }:
           let
-            # Find if the current machine is defined as a builder in the flake
+
             maybeMe = self.builders.${config.networking.hostName} or null;
             isBuilder = lib.hasAttr config.networking.hostName self.builders;
           in
           {
-            # 1. CLIENT LOGIC: Use other machines as builders
+
             nix = {
               distributedBuilds = true;
               buildMachines = lib.pipe self.builders [
@@ -82,7 +82,6 @@ rec {
               ];
             };
 
-            # 2. HOST LOGIC: Configure this machine to BE a builder
             users.users.nix-builder = lib.mkIf isBuilder {
               isNormalUser = true;
               description = "Dedicated user for Nix remote builds";
@@ -93,13 +92,10 @@ rec {
 
             nix.settings.trusted-users = lib.mkIf isBuilder [ "nix-builder" ];
 
-            # --- NEW: AUTOMATIC BINFMT EMULATION ---
-            # If this machine is a builder, find systems in its list that aren't native
             boot.binfmt.emulatedSystems = lib.mkIf isBuilder (
               builtins.filter (s: s != maybeMe.system) maybeMe.systems
             );
 
-            # 3. GLOBAL LOGIC: Known hosts for all nodes
             programs.ssh.knownHosts = lib.mapAttrs (_: b: {
               publicKey = b.hostPublicKey;
             }) self.builders;

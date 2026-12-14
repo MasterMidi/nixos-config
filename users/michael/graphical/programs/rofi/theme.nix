@@ -29,16 +29,15 @@ let
 in
 {
   "@import" = "colors.rasi";
-  # Main Window
+
   window = {
-    # properties for window widget
+
     transparency = "real";
     location = mkLiteral "center";
     anchor = mkLiteral "center";
     fullscreen = false;
     width = mkLiteral "800px";
 
-    # properties for all widgets
     enabled = true;
     margin = mkLiteral "0px";
     padding = mkLiteral "0px";
@@ -49,7 +48,6 @@ in
     background-color = background-colour;
   };
 
-  # Main Box
   mainbox = {
     enabled = true;
     padding = "4px";
@@ -73,7 +71,6 @@ in
     ];
   };
 
-  # A Custom Box
   custombox = {
     spacing = mkLiteral "10px";
     background-color = background-colour;
@@ -85,7 +82,6 @@ in
     ];
   };
 
-  # Inputbar
   inputbar = {
     enabled = true;
     spacing = mkLiteral "10px";
@@ -155,7 +151,6 @@ in
     text-color = mkLiteral "inherit";
   };
 
-  # Listview
   listview = {
     enabled = true;
     columns = 1;
@@ -186,7 +181,6 @@ in
     background-color = alternate-background;
   };
 
-  # Elements
   element = {
     enabled = true;
     spacing = mkLiteral "10px";
@@ -261,7 +255,6 @@ in
     horizontal-align = mkLiteral "0.0";
   };
 
-  # Mode Switcher
   mode-switcher = {
     enabled = true;
     expand = false;
@@ -293,7 +286,6 @@ in
     text-color = selected-normal-foreground;
   };
 
-  # Message
   message = {
     enabled = true;
     margin = mkLiteral "0px";

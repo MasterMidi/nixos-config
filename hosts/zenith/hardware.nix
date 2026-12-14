@@ -36,7 +36,6 @@
     fsType = "btrfs";
   };
 
-  # Other drives
   fileSystems."/mnt/games" = {
     device = "/dev/disk/by-uuid/6baf0c54-8fb0-425d-ac48-fd2ca868a2bf";
     fsType = "btrfs";

@@ -8,18 +8,17 @@
 {
   programs.firefox = {
     enable = true;
-    configPath = "${config.xdg.configHome}/mozilla/firefox"; # new default, after 26.05
+    configPath = "${config.xdg.configHome}/mozilla/firefox";
     profiles.default = {
       name = "Default";
       path = "nix.default";
       isDefault = true;
       settings = {
-        #General settings
-        "browser.tabs.tabMinWidth" = 150; # 76 is too smol :)
-        "general.autoScroll" = true; # Gotta love autoscrolling
+
+        "browser.tabs.tabMinWidth" = 150;
+        "general.autoScroll" = true;
         "extensions.activeThemeID" = "firefox-compact-dark@mozilla.org";
 
-        # For Firefox GNOME theme:
         "browser.tabs.drawInTitlebar" = true;
         "browser.theme.dark-private-windows" = false;
         "browser.uidensity" = 0;

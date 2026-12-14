@@ -3,14 +3,14 @@
   programs.yazi = {
     enable = true;
     enableBashIntegration = true;
-    shellWrapperName = "y"; # use `y` to get cd-on-quit behaviour
+    shellWrapperName = "y";
 
     extraPackages = with pkgs; [
-      ffmpegthumbnailer # video thumbnails
-      poppler-utils # PDF previews
-      imagemagick # image conversion/previews
-      file # MIME type detection
-      p7zip # archive previews
+      ffmpegthumbnailer
+      poppler-utils
+      imagemagick
+      file
+      p7zip
     ];
 
     settings = {

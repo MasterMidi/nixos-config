@@ -7,7 +7,7 @@
     enable = true;
     enableDefaultConfig = false;
     settings."*" = {
-      # Forward the local agent to remote hosts so you don't re-enter your
+
       # passphrase when hopping between machines. Only enable for trusted hosts.
       ForwardAgent = true;
       AddKeysToAgent = "yes";

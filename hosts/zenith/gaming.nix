@@ -18,38 +18,35 @@
     (lutris.override {
       extraPkgs = pkgs: [
         libnghttp2
-        winetricks # is this needed?
+        winetricks
       ];
     })
   ];
 
-  # Enable steam
   programs.steam = {
     enable = true;
-    remotePlay.openFirewall = true; # Open ports in the firewall for Steam Remote Play
-    dedicatedServer.openFirewall = true; # Open ports in the firewall for Source Dedicated Server
-    localNetworkGameTransfers.openFirewall = true; # Enable local network game transfers
+    remotePlay.openFirewall = true;
+    dedicatedServer.openFirewall = true;
+    localNetworkGameTransfers.openFirewall = true;
     gamescopeSession.enable = true;
     platformOptimizations.enable = true;
 
     extraCompatPackages = with pkgs; [
-      # proton-ge-bin
+
     ];
   };
 
-  # Enable OpenGL
   hardware.graphics = {
     enable = lib.mkForce true;
-    enable32Bit = true; # Enables support for 32bit libs that steam uses
+    enable32Bit = true;
     extraPackages = with pkgs; [
-      # amdvlk
+
     ];
     extraPackages32 = with pkgs; [
-      # driversi686Linux.amdvlk
+
     ];
   };
 
-  # Enable gamemode
   programs.gamemode = {
     enable = true;
     enableRenice = true;
@@ -75,7 +72,6 @@
     ];
   };
 
-  # Enable SuperGFXD
   services.supergfxd = {
     enable = true;
     settings = {

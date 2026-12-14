@@ -74,15 +74,9 @@
         image = "ghcr.io/bitmagnet-io/bitmagnet:v0.10.0";
         networking = {
           networks = [ "container:bitmagnetgluetun" ];
-          # aliases = ["bitmagnet"];
-          # ports = {
-          #   # TODO make this possible
-          #   # crawler = {
-          #   #   host = 3334;
-          #   #   internal = 3334;
+
           #   #   protocol = ["tcp" "udp"];
-          #   # };
-          # };
+
         };
         environment = {
           POSTGRES_HOST = builtins.head bitmagnet-postgres.networking.aliases;
@@ -102,7 +96,7 @@
           "run"
           "--keys=http_server"
           "--keys=queue_server"
-          # disable the next line to run without DHT crawler
+
           "--keys=dht_crawler"
         ];
         dependsOn = [

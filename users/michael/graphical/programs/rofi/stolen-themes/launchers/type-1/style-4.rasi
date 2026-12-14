@@ -1,13 +1,5 @@
-/**
- *
- * Author : Aditya Shakya (adi1090x)
- * Github : @adi1090x
- * 
- * Rofi Theme File
- * Rofi Version: 1.7.3
- **/
 
-/*****----- Configuration -----*****/
+
 configuration {
 	modi:                       "drun,run,filebrowser";
     show-icons:                 false;
@@ -19,7 +11,6 @@ configuration {
 	window-format:              "{w} · {c} · {t}";
 }
 
-/*****----- Global Properties -----*****/
 @import                          "shared/colors.rasi"
 @import                          "shared/fonts.rasi"
 
@@ -49,9 +40,8 @@ configuration {
     alternate-active-foreground: var(background);
 }
 
-/*****----- Main Window -----*****/
 window {
-    /* properties for window widget */
+    
     transparency:                "real";
     location:                    west;
     anchor:                      west;
@@ -61,7 +51,7 @@ window {
     x-offset:                    0px;
     y-offset:                    0px;
 
-    /* properties for all widgets */
+    
     enabled:                     true;
     margin:                      0px;
     padding:                     0px;
@@ -69,19 +59,18 @@ window {
     border-radius:               0px;
     border-color:                @border-colour;
     cursor:                      "default";
-    /* Backgroud Colors */
+    
     background-color:            @background-colour;
-    /* Backgroud Image */
-    //background-image:          url("/path/to/image.png", none);
-    /* Simple Linear Gradient */
+    
+    
+    
     //background-image:          linear-gradient(red, orange, pink, purple);
-    /* Directional Linear Gradient */
+    
     //background-image:          linear-gradient(to bottom, pink, yellow, magenta);
-    /* Angle Linear Gradient */
-    //background-image:          linear-gradient(45, cyan, purple, indigo);
+    
+    
 }
 
-/*****----- Main Box -----*****/
 mainbox {
     enabled:                     true;
     spacing:                     20px;
@@ -94,7 +83,6 @@ mainbox {
     children:                    [ "inputbar", "message", "listview", "mode-switcher" ];
 }
 
-/*****----- Inputbar -----*****/
 inputbar {
     enabled:                     true;
     spacing:                     10px;
@@ -153,7 +141,6 @@ case-indicator {
     text-color:                  inherit;
 }
 
-/*****----- Listview -----*****/
 listview {
     enabled:                     true;
     columns:                     1;
@@ -183,7 +170,6 @@ scrollbar {
     background-color:            @alternate-background;
 }
 
-/*****----- Elements -----*****/
 element {
     enabled:                     true;
     spacing:                     8px;
@@ -247,7 +233,6 @@ element-text {
     horizontal-align:            0.0;
 }
 
-/*****----- Mode Switcher -----*****/
 mode-switcher{
     enabled:                     true;
     spacing:                     10px;
@@ -273,7 +258,6 @@ button selected {
     text-color:                  var(normal-background);
 }
 
-/*****----- Message -----*****/
 message {
     enabled:                     true;
     margin:                      0px;

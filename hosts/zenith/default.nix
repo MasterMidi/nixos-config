@@ -13,7 +13,7 @@
       };
       modules = [
         self.nixosModules.nix-builder
-        # self.nixosModules.k3s-node-agent
+
         self.nixosModules.hyprland
         self.nixosModules.tailscale
         self.nixosModules.netbird-client
@@ -37,7 +37,6 @@
         ./system.nix
         ./virtualization.nix
 
-        # profiles
         ../../profiles/common.nix
         self.nixosModules.fw-updates
         self.nixosModules.avahi
@@ -49,7 +48,6 @@
         self.nixosModules.sound-wh-1000xm3
         self.nixosModules.boot-splash-screen
 
-        # Users
         ../../users/root/common.nix
         ../../users/michael/zenith
         {

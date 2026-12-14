@@ -34,7 +34,7 @@ let
     if isAttrs value then
       let
         toRasiKeyValue = generators.toKeyValue { mkKeyValue = mkKeyValue { }; };
-        # Remove null values so the resulting config does not have empty lines
+
         configStr = toRasiKeyValue (filterAttrs (_: v: v != null) value);
       in
       ''
@@ -82,7 +82,6 @@ let
       rasiLiteral
     ]);
 
-  # Either a `section { foo: "bar"; }` or a `@import/@theme "some-text"`
   configType = with types; (either (attrsOf (either primitive (listOf primitive))) str);
 
   rasiLiteral =
@@ -115,10 +114,9 @@ in
     package = pkgs.rofi;
     plugins = with pkgs; [
       rofi-calc
-      # rofi-emoji
-      # rofi-nerdy
+
     ];
-    # theme = "/theme.rasi";
+
     theme = import ./theme.nix { inherit config; };
     settings = {
       terminal = config.home.sessionVariables.TERM_PROGRAM;

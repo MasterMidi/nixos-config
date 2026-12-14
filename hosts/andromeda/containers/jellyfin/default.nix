@@ -3,7 +3,7 @@
   imports = [
     ./aura.nix
     ./fonts.nix
-    # ./jellysearch.nix
+
   ];
 
   virtualisation.oci-containers.compose.mediaserver = {
@@ -54,9 +54,9 @@
   };
 
   systemd.services.podman-mediaserver-jellyfin.serviceConfig = {
-    IOSchedulingClass = "best-effort"; # Default class but with lower priority
-    IOSchedulingPriority = 0; # Range is 0-7, with 7 being lowest priority
-    Nice = -10; # Medium-high priority
+    IOSchedulingClass = "best-effort";
+    IOSchedulingPriority = 0;
+    Nice = -10;
   };
 
   hardware.nvidia-container-toolkit.enable = true; # Enable NVIDIA GPU support

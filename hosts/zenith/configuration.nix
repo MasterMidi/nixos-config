@@ -2,7 +2,7 @@
 {
   users.users.michael = {
     isNormalUser = true;
-    # uid = 1000;
+
     description = "Michael Andreas Graversen";
     extraGroups = [
       "networkmanager"
@@ -10,18 +10,16 @@
       "input"
       "podman"
       "docker"
-      "uinput" # for ydotool
-      "dialout" # for arduino and other serial devices
+      "uinput"
+      "dialout"
       "media"
     ];
   };
 
-  # List packages installed in system profile. To search, run:
-  # $ nix search wget
   environment.systemPackages = with pkgs; [
-    easyeffects # Audio equalizer and effects
-    gparted # has to be a systempackage or it wont open
-    openrgb # RGB control
+    easyeffects
+    gparted
+    openrgb
     lact
     graphite-cursors
     onlyoffice-desktopeditors
@@ -40,8 +38,6 @@
 
   services.fstrim.enable = true;
 
-  # Some programs need SUID wrappers, can be configured further or are
-  # started in user sessions.
   programs.mtr.enable = true;
   programs.gnupg.agent = {
     enable = true;
@@ -50,7 +46,6 @@
   };
   services.dbus.packages = [ pkgs.gcr_4 ];
 
-  # Enable the OpenSSH daemon.
   services.openssh.enable = true;
 
   networking.firewall.allowedTCPPorts = [ 8081 ];

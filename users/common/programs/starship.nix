@@ -1,21 +1,3 @@
-# base00 = "#282828";
-# base01 = "#3C3836";
-# base02 = "#504945";
-# base03 = "#665C54";
-# base04 = "#BDAE93";
-# base05 = "#D5C4A1";
-# base06 = "#EBDBB2";
-# base07 = "#FBF1C7";
-# base08 = "#FB4934";
-# base09 = "#FE8019";
-# base0A = "#FABD2F";
-# base0B = "#B8BB26";
-# base0C = "#8EC07C";
-# base0D = "#83A598";
-# base0E = "#D3869B";
-# base0F = "#D65D0E";
-#9EB5D5
-#1D2021
 { config, ... }:
 with config.colorScheme.palette;
 let
@@ -87,10 +69,10 @@ in
 
       shell = {
         format = "[$indicator]($style)";
-        disabled = false; # module not usefull for me
+        disabled = false;
         style = "bold bg:${shell} fg:${dark-text}";
         powershell_indicator = " ";
-        bash_indicator = " "; # bash icon
+        bash_indicator = " ";
         unknown_indicator = "󱆃 ";
       };
 
@@ -135,7 +117,7 @@ in
         ssh_only = false;
         format = "[@[$hostname]($style)[$ssh_symbol]($style) ]($style)";
         style = "italic bg:${pc-info} fg:${dark-text}";
-        ssh_symbol = " 󰌘"; # \uf817
+        ssh_symbol = " 󰌘";
         disabled = false;
       };
 
@@ -155,12 +137,12 @@ in
         '';
         when = "test -n \"$SSH_CONNECTION\"";
         format = "[ $output]($style)";
-        #symbol = "󰌘 ";
+
         style = "italic fg:${dark-text} bg:${network}";
       };
 
       git_branch = {
-        symbol = ""; # 
+        symbol = "";
         style = "fg:${light-text} bg:${git-module} bold";
         format = "[ $symbol $branch ]($style)";
         only_attached = true;

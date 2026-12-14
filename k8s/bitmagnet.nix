@@ -54,12 +54,10 @@ in
       };
     };
 
-    # --- 2. Database Deployment ---
-
     Deployment."${app}-postgres" = {
       spec = {
         replicas = 1;
-        strategy.type = "Recreate"; # Important for hostPath/PVCs
+        strategy.type = "Recreate";
         selector.matchLabels = {
           app = "${app}-postgres";
         };
@@ -100,8 +98,6 @@ in
       };
     };
 
-    # --- 3. App + VPN Sidecar Deployment ---
-
     Deployment.${app} = {
       spec = {
         replicas = 1;
@@ -113,7 +109,6 @@ in
             resources.requests.cpu = "160m";
             containers = lib.mkNamedList {
 
-              # Container A: The VPN Sidecar
               gluetun = {
                 image = "qmcgaw/gluetun:latest";
                 securityContext = {
@@ -128,12 +123,12 @@ in
                   DNS_KEEP_NAMESERVER.value = "on";
                   FIREWALL_OUTBOUND_SUBNETS.value = "10.42.0.0/16,10.43.0.0/16,192.168.1.0/24";
                   WIREGUARD_PRIVATE_KEY.valueFrom.secretKeyRef = {
-                    name = "bitmagnet-secret"; # FIXED
-                    key = "AIRVPN_WIREGUARD_PRIVATE_KEY"; # FIXED
+                    name = "bitmagnet-secret";
+                    key = "AIRVPN_WIREGUARD_PRIVATE_KEY";
                   };
                   WIREGUARD_PRESHARED_KEY.valueFrom.secretKeyRef = {
-                    name = "bitmagnet-secret"; # FIXED
-                    key = "AIRVPN_WIREGUARD_PRESHARED_KEY"; # FIXED
+                    name = "bitmagnet-secret";
+                    key = "AIRVPN_WIREGUARD_PRESHARED_KEY";
                   };
                 };
                 ports = lib.mkNamedList {
@@ -148,7 +143,6 @@ in
                 };
               };
 
-              # Container B: The Main App
               bitmagnet = {
                 image = "ghcr.io/bitmagnet-io/bitmagnet:v0.10.1";
                 args = [

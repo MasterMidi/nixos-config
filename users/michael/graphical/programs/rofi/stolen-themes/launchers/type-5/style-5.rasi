@@ -1,13 +1,5 @@
-/**
- *
- * Author : Aditya Shakya (adi1090x)
- * Github : @adi1090x
- * 
- * Rofi Theme File
- * Rofi Version: 1.7.3
- **/
 
-/*****----- Configuration -----*****/
+
 configuration {
 	modi:                       "drun";
     show-icons:                 true;
@@ -19,14 +11,12 @@ configuration {
 	window-format:              "{w}   {c}   {t}";
 }
 
-/*****----- Global Properties -----*****/
 * {
     font:                        "Iosevka Nerd Font 10";
 }
 
-/*****----- Main Window -----*****/
 window {
-    /* properties for window widget */
+    
     transparency:                "real";
     location:                    center;
     anchor:                      center;
@@ -35,7 +25,7 @@ window {
     x-offset:                    0px;
     y-offset:                    0px;
 
-    /* properties for all widgets */
+    
     enabled:                     true;
     margin:                      0px;
     padding:                     0px;
@@ -45,7 +35,6 @@ window {
     background-image:            url("~/.config/rofi/images/flowers-1.png", width);
 }
 
-/*****----- Main Box -----*****/
 mainbox {
     enabled:                     true;
     spacing:                     20px;
@@ -54,7 +43,6 @@ mainbox {
     children:                    [ "inputbar", "listview" ];
 }
 
-/*****----- Inputbar -----*****/
 inputbar {
     enabled:                     true;
     spacing:                     0px;
@@ -89,7 +77,6 @@ entry {
     horizontal-align:            0.0;
 }
 
-/*****----- Listview -----*****/
 listview {
     enabled:                     true;
     columns:                     1;
@@ -112,7 +99,6 @@ listview {
     cursor:                      "default";
 }
 
-/*****----- Elements -----*****/
 element {
     enabled:                     true;
     spacing:                     10px;
@@ -142,7 +128,6 @@ element-text {
     horizontal-align:            0.0;
 }
 
-/*****----- Message -----*****/
 error-message {
     padding:                     20px;
     background-color:            transparent;

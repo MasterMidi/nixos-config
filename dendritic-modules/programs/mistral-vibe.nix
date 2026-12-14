@@ -5,8 +5,7 @@
     {
       programs.mistral-vibe = {
         enable = true;
-        # settings = {
-        # };
+
       };
     };
 }

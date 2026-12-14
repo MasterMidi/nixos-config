@@ -31,11 +31,9 @@ let
       type = "A";
       content = "138.199.154.23";
     };
-    # Dual-stack exposure of the Aether VPS. AAAA records point at the
+
     # canonical host address inside the Hetzner /64 (see
-    # hosts/aether/configuration.nix). michael-graversen.dk services reach
-    # Aether via CNAMEs/SRV targets at mail.mgrlab.dk, so they inherit the
-    # AAAA automatically; its apex website stays on UnoEuro (IPv4 only).
+
     mgrlab_apex_aaaa = {
       zone = "mgrlab";
       name = "mgrlab.dk";
@@ -61,7 +59,7 @@ let
       content = "2a01:4f8:c17:3c6f::1";
     };
     # Keep this name present between ACME DNS-01 challenges. Otherwise a
-    # cached NODATA response can hide the short-lived challenge for 30 minutes.
+
     mgrlab_mail_acme_challenge = {
       zone = "mgrlab";
       name = "_acme-challenge.mail.mgrlab.dk";
@@ -95,7 +93,7 @@ let
       type = "TXT";
       content = "v=spf1 ip4:138.199.154.23 ip6:2a01:4f8:c17:3c6f::/64 -all";
     };
-    # Retain v0.15 selectors so previously signed test messages still verify.
+
     mgrlab_dkim_ed25519 = {
       zone = "mgrlab";
       name = "202610e._domainkey.mgrlab.dk";
@@ -127,7 +125,7 @@ let
         "PTMUnTos0YQcv/fAGvMR3ajp0QZVqq16Pp0ha3CKDfWvxgIXetWr3iGw3luMmHW6KrwBvUGIv/r0yGR5TKzcW3pdxt9DtHTVINFIPdZzYi6BA7HRMFb3S0q1iiff3TXZgSnMorSjbo6EQG9BjoEhh5xUZaLMG0QIDAQAB"
       ];
     };
-    # These HTTPS services use the existing mail.mgrlab.dk Pangolin resource.
+
     mgrlab_caldavs_srv = {
       zone = "mgrlab";
       name = "_caldavs._tcp.mgrlab.dk";
@@ -165,7 +163,7 @@ let
       };
     };
     # Already present in Cloudflare and state; preserve it while the remaining
-    # v0.16 discovery aliases await Pangolin routes.
+
     mgrlab_autoconfig_cname = {
       zone = "mgrlab";
       name = "autoconfig.mgrlab.dk";
@@ -376,8 +374,7 @@ let
       type = "CNAME";
       content = "mail.mgrlab.dk";
     };
-    # JMAP clients that discover from the email domain (Sterna Mail) probe
-    # mail.<domain> because the apex is the external website, not Stalwart.
+
     michael_graversen_mail_cname = {
       zone = "michael_graversen";
       name = "mail.michael-graversen.dk";
@@ -386,9 +383,8 @@ let
     };
   };
 
-  # These records are already in state; looking them up by their previous
   # contents would break every plan after switching their DNS values.
-  # New records (the AAAA set) are created rather than looked up for import.
+
   importRecords = lib.removeAttrs records [
     "mgrlab_apex_aaaa"
     "mgrlab_wildcard_aaaa"
@@ -402,7 +398,7 @@ let
     "mgrlab_dmarc"
     "mgrlab_dkim_ed25519"
     "mgrlab_dkim_rsa"
-    # New v0.16 records are created rather than looked up for import.
+
     "mgrlab_dkim_v16_ed25519"
     "mgrlab_dkim_v16_rsa"
     "mgrlab_caldavs_srv"
@@ -416,7 +412,7 @@ let
     "michael_graversen_dmarc"
     "michael_graversen_protonmail_mx_primary"
     "michael_graversen_protonmail_spf"
-    # New mail records are created rather than looked up for import.
+
     "michael_graversen_dkim_v16_ed25519"
     "michael_graversen_dkim_v16_rsa"
     "michael_graversen_caldavs_srv"

@@ -55,12 +55,11 @@
     {
       imports = [ self.nixosModules.k3s-gpu-nvidia ];
 
-      # GeForce 1060 is only supported in the 580.xx legacy driver now....
       # NVRM: The NVIDIA NVIDIA GeForce GTX 1060 6GB GPU installed in this system is
       # NVRM:  supported through the NVIDIA 580.xx Legacy drivers. Please
       # NVRM:  visit http://www.nvidia.com/object/unix.html for more
       # NVRM:  information.  The 595.58.03 NVIDIA driver will ignore
-      # NVRM:  this GPU.  Continuing probe...
+
       hardware.nvidia.package = lib.mkForce config.boot.kernelPackages.nvidiaPackages.legacy_580;
 
       # Open source kernel module is only supported for Turing and later: https://github.com/NVIDIA/open-gpu-kernel-modules#compatible-gpus

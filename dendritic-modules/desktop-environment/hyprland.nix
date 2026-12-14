@@ -12,7 +12,7 @@
 
       xdg.portal = {
         enable = true;
-        xdgOpenUsePortal = false; # DON'T EVER SET THIS TRUE WILL RUIN XDG-OPEN FUNCTIONALITY
+        xdgOpenUsePortal = false;
         extraPortals = with pkgs; [
           xdg-desktop-portal-gtk
           xdg-desktop-portal-hyprland
@@ -28,23 +28,9 @@
       security.polkit.enable = true; # Polkit for hyprland to get sudo password prompts
 
       environment.variables = {
-        NIXOS_OZONE_WL = "1"; # Force electron to use wayland
+        NIXOS_OZONE_WL = "1";
       };
 
-      # fonts = {
-      #   enableDefaultPackages = true;
-
-      #   packages = with pkgs; [
-      #     corefonts
-      #     noto-fonts
-      #     noto-fonts-cjk-sans # To fix weird font rendering for cjk characters
-      #     unifont
-      #   ];
-
-      #   fontconfig = {
-      #     antialias = true;
-      #   };
-      # };
     };
 
   flake.homeModules.hyprland =
@@ -58,16 +44,12 @@
       rgb = color: "rgb(${color})";
       mainMod = "SUPER";
 
-      # Emit a value as a raw Lua expression instead of a quoted Lua value
       luaInline = lib.generators.mkLuaInline;
 
-      # Quote a Nix string so it can be embedded as a Lua string literal
       luaQuote = str: "\"" + lib.replaceStrings [ "\"" ] [ "\\\"" ] str + "\"";
 
-      # hl.dsp.exec_cmd("...") Lua expression for a shell command
       execCmd = cmd: "hl.dsp.exec_cmd(${luaQuote cmd})";
 
-      # Build an hl.bind(...) settings entry:
       # https://wiki.hypr.land/configuring/core/binds/
       mkBind =
         {
@@ -83,8 +65,6 @@
           ++ lib.optional (flags != null) flags;
         };
 
-      # Build an hl.on("hyprland.start", ...) settings entry that runs the given
-      # commands once at startup (replaces hyprlang's exec-once):
       # https://wiki.hypr.land/configuring/core/autostart/
       execOnce = commands: {
         _args = [
@@ -135,12 +115,12 @@
             echo -e "$TMP_ADDRESS" | sed -e '/^$/d' > "$TMP_FILE-$CURRENT_WORKSPACE"
           fi
         '';
-        # List runtime dependencies. Their 'bin' directories will be added to the script's PATH.bumper-flake-module
+
         runtimeInputs = [
           pkgs.hyprland
           pkgs.jq
-          pkgs.gnused # Use gnused for consistency/features if needed, though pkgs.sed usually works
-          pkgs.bash # Explicitly list bash as a dependency
+          pkgs.gnused
+          pkgs.bash
         ];
       };
     in
@@ -159,13 +139,12 @@
               mode = "highrr";
               position = "auto";
               scale = 1;
-            } # Default
+            }
           ];
 
           # https://wiki.hypr.land/configuring/core/environment-variables/
           env = [
-            # { _args = [ "XCURSOR_SIZE" "24" ]; }
-            # { _args = [ "GDK_SCALE" "2" ]; }
+
           ];
 
           # https://wiki.hypr.land/configuring/core/config-options/
@@ -189,7 +168,7 @@
                 middle_button_emulation = true;
               };
 
-              sensitivity = 0; # -1.0 - 1.0, 0 means no modification.
+              sensitivity = 0;
             };
 
             general = {
@@ -235,18 +214,15 @@
 
             dwindle = {
               # See https://wiki.hypr.land/configuring/layouts/dwindle-layout/ for more
-              # pseudotile = true; # master switch for pseudotiling. Enabling is bound to mainMod + P in the keybinds section below
-              preserve_split = true; # you probably want this
+
+              preserve_split = true;
             };
 
-            # master = {
             #   # See https://wiki.hypr.land/configuring/layouts/master-layout/ for more
-            #   # new_status = "master";
-            # };
 
             misc = {
               # See https://wiki.hypr.land/configuring/core/config-options/ for more
-              force_default_wallpaper = 0; # Set to 0 to disable the anime mascot wallpapers
+              force_default_wallpaper = 0;
               focus_on_activate = true;
             };
           };
@@ -341,53 +317,52 @@
           ];
 
           bind = [
-            # Programs
+
             (mkBind {
               keys = "${mainMod} + Q";
               dispatcher = execCmd "kitty";
-            }) # Terminal
+            })
             (mkBind {
               keys = "${mainMod} + E";
               dispatcher = execCmd "nautilus -w";
-            }) # File manager
+            })
             (mkBind {
               keys = "${mainMod} + B";
               dispatcher = execCmd "firefox";
-            }) # Browser
+            })
             (mkBind {
               keys = "${mainMod} + SHIFT + B";
               dispatcher = execCmd "firefox --private-window";
-            }) # Private browser
+            })
             (mkBind {
               keys = "${mainMod} + SHIFT + W";
               dispatcher = execCmd "${pkgs.killall}/bin/killall -q .waybar-wrapped ; waybar";
-            }) # Restart waybar
+            })
             (mkBind {
               keys = "${mainMod} + SHIFT + A";
               dispatcher = execCmd "${pkgs.killall}/bin/killall -q .ags-wrapped ; ags";
-            }) # Restart ags
+            })
             (mkBind {
               keys = "${mainMod} + SHIFT + C";
               dispatcher = execCmd "hyprpicker -a";
-            }) # Color picker
+            })
 
-            # Rofi menues
             (mkBind {
               keys = "${mainMod} + G";
               dispatcher = execCmd "rofi-games";
-            }) # rofi games menu
+            })
             (mkBind {
               keys = "${mainMod} + W";
               dispatcher = execCmd "rofi-wall ${config.home.homeDirectory}/Pictures/wallpapers";
-            }) # rofi wallpaper menu
+            })
             (mkBind {
               keys = "${mainMod} + SPACE";
               dispatcher = execCmd "pkill rofi || ${config.programs.rofi.package}/bin/rofi -show drun";
-            }) # Rofi app launcher
+            })
             (mkBind {
               keys = "${mainMod} + CTRL + SHIFT + N";
               dispatcher = execCmd "pkill rofi-network || rofi-network";
-            }) # Rofi network menu
+            })
             (mkBind {
               keys = "${mainMod} + CTRL + B";
               dispatcher = execCmd "pkill rofi-bluetooth || rofi-bluetooth";
@@ -395,11 +370,11 @@
             (mkBind {
               keys = "${mainMod} + ALT + SPACE";
               dispatcher = execCmd "rofi -show run";
-            }) # Rofi run menu
+            })
             (mkBind {
               keys = "${mainMod} + SHIFT + SPACE";
               dispatcher = execCmd "rofi-rbw";
-            }) # Rofi rbw menu
+            })
             (mkBind {
               keys = "${mainMod} + CTRL + S";
               dispatcher = execCmd "rofi-systemd";
@@ -407,37 +382,36 @@
             (mkBind {
               keys = "${mainMod} + CTRL + SPACE";
               dispatcher = execCmd "rofi -show calc -modi calc";
-            }) # Rofi calculator
+            })
             (mkBind {
               keys = "${mainMod} + PERIOD";
               dispatcher = execCmd "bemoji";
-            }) # Emoji picker
+            })
             (mkBind {
               keys = "${mainMod} + V";
               dispatcher = execCmd "rofi-clipboard";
-            }) # Rofi clipboard manager
+            })
 
-            # Window management
             (mkBind {
               keys = "${mainMod} + L";
               dispatcher = execCmd "hyprlock";
-            }) # Lock screen
+            })
             (mkBind {
               keys = "${mainMod} + C";
               dispatcher = "hl.dsp.window.close()";
-            }) # Close current window
+            })
             (mkBind {
               keys = "${mainMod} + F";
               dispatcher = "hl.dsp.window.float({ action = \"toggle\" })";
-            }) # Toggle floating mode
+            })
             (mkBind {
               keys = "${mainMod} + P";
               dispatcher = "hl.dsp.window.pseudo()";
-            }) # dwindle
+            })
             (mkBind {
               keys = "${mainMod} + J";
               dispatcher = "hl.dsp.layout(\"togglesplit\")";
-            }) # dwindle
+            })
             (mkBind {
               keys = "${mainMod} + left";
               dispatcher = "hl.dsp.focus({ direction = \"left\" })";
@@ -458,44 +432,36 @@
               keys = "${mainMod} + SHIFT + F";
               dispatcher = "hl.dsp.window.fullscreen({ mode = \"fullscreen\" })";
             })
-            # (mkBind { keys = "${mainMod} + D"; dispatcher = execCmd "${showDesktopScript}/bin/hypr-show-desktop"; })
 
-            # Media keys
             (mkBind {
               keys = "${mainMod} + SHIFT + S";
               dispatcher = execCmd "${pkgs.grimblast}/bin/grimblast --freeze copy area";
-            }) # Screenshots
+            })
             (mkBind {
               keys = "${mainMod} + CTRL + SHIFT + S";
               dispatcher = execCmd "${pkgs.qrtool}/bin/qrtool decode $(${pkgs.grimblast}/bin/grimblast --freeze save area) | ${pkgs.wl-clipboard}/bin/wl-copy";
-            }) # Scans QR code and copies data to clipboard
+            })
             (mkBind {
               keys = "XF86AudioPlay";
               dispatcher = execCmd "${pkgs.playerctl}/bin/playerctl play-pause --player='spotify,spotify_player,%any'";
-            }) # Play/pause
+            })
             (mkBind {
               keys = "XF86AudioNext";
               dispatcher = execCmd "${pkgs.playerctl}/bin/playerctl next --player='spotify,spotify_player,%any'";
-            }) # Next track
+            })
             (mkBind {
               keys = "XF86AudioPrev";
               dispatcher = execCmd "${pkgs.playerctl}/bin/playerctl previous --player='spotify,spotify_player,%any'";
-            }) # Previous track
+            })
             (mkBind {
               keys = "${mainMod} + mouse_down";
               dispatcher = execCmd "${pkgs.playerctl}/bin/playerctl volume '0.05+' --player='spotify,spotify_player,%any'";
-            }) # Volume up
+            })
             (mkBind {
               keys = "${mainMod} + mouse_up";
               dispatcher = execCmd "${pkgs.playerctl}/bin/playerctl volume '0.05-' --player='spotify,spotify_player,%any'";
-            }) # Volume down
-            # TODO keybind to activate gamemode (+ add gamemode start from rofi gamelauncher)
+            })
 
-            # Example special workspace (scratchpad)
-            # (mkBind { keys = "${mainMod} + S"; dispatcher = "hl.dsp.workspace.toggle_special(\"magic\")"; })
-            # (mkBind { keys = "${mainMod} + SHIFT + S"; dispatcher = "hl.dsp.window.move({ workspace = \"special:magic\" })"; })
-
-            # Move/resize windows with mainMod + LMB/RMB and dragging
             (mkBind {
               keys = "${mainMod} + mouse:272";
               dispatcher = "hl.dsp.window.drag()";
@@ -511,7 +477,6 @@
               };
             })
 
-            # Brightness keys (repeating + locked, replaces hyprlang's bindel)
             (mkBind {
               keys = "${mainMod} + F6";
               dispatcher = execCmd "swayosd-client --brightness raise";
@@ -529,8 +494,7 @@
               };
             })
           ]
-          # Switch to workspace with mainMod + [0-9],
-          # move active window to workspace with mainMod + SHIFT + [0-9]
+
           ++ builtins.concatLists (
             builtins.genList (
               x:
@@ -550,14 +514,13 @@
             ) 10
           );
 
-          # Autostart (replaces hyprlang's exec-once)
           on = [
             (execOnce [
-              "${pkgs.waybar}/bin/waybar" # start taskbar
-              "sleep 1 && ${pkgs.awww}/bin/awww-daemon" # start wallpaper daemon
-              "${pkgs.networkmanagerapplet}/bin/nm-applet --indicator" # start network manager applet
+              "${pkgs.waybar}/bin/waybar"
+              "sleep 1 && ${pkgs.awww}/bin/awww-daemon"
+              "${pkgs.networkmanagerapplet}/bin/nm-applet --indicator"
               "${pkgs.blueman}/bin/blueman-applet" # start bluetooth tray icon
-              # "${pkgs.kdePackages.xwaylandvideobridge}/bin/kdePackages.xwaylandvideobridge" # start xwayland video bridge
+
             ])
           ];
         };
@@ -567,10 +530,9 @@
       # systemd user service bound to graphical-session.target (activated by UWSM)
       services.hyprpolkitagent.enable = true;
 
-      # Hyprland (and its ecosystem tooling) expects wl-copy/wl-paste in PATH
       home.packages = [
         pkgs.wl-clipboard
-        pkgs.hyprland-guiutils # provides hyprland-welcome, the Getting Started menu
+        pkgs.hyprland-guiutils
       ];
     };
 }

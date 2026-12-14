@@ -12,23 +12,19 @@
     home.stateVersion = "23.11";
 
     home.packages = with pkgs; [
-      # mkvtoolnix
-      # subtitleedit
-      # subtitlecomposer
 
       orca-slicer
     ];
 
     wayland.windowManager.hyprland.settings =
       let
-        # monitor = config.facter.report.hardware.monitor |> builtins.head |> lib.findFirst (x: x.type == "monitor") {};
+
         monitor = {
           width = 2240;
           height = 1400;
           vertical_frequency = 60;
         };
 
-        # hl.dsp.exec_cmd("...") Lua expression for a shell command
         execCmd = cmd: "hl.dsp.exec_cmd(\"${lib.replaceStrings [ "\"" ] [ "\\\"" ] cmd}\")";
       in
       {

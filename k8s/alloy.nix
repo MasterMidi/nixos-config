@@ -19,7 +19,7 @@
       crds.create = false;
 
       rbac = {
-        # namespaces = [ "media-stack" ];
+
         rules = [
           {
             apiGroups = [ "" ];

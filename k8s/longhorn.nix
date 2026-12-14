@@ -22,15 +22,13 @@ in
         fsType = "xfs";
         staleReplicaTimeout = "2880";
         diskSelector = "ssd,fast";
-        # mkfsParams = "-I 256 -b 4096 -O ^metadata_csum,^64bit";
-        # unmapMarkSnapChainRemoved = "enabled";
-        # nodeSelector = "storage,fast";
+
         recurringJobSelector = builtins.toJSON hetznerRecurringJobSelector;
-        # nfsOptions = "soft,timeo=150,retrans=3";
+
       };
       mountOptions = [
-        "noatime" # Don't update file access times
-        "nodiratime" # Don't update directory access times
+        "noatime"
+        "nodiratime"
       ];
     };
 

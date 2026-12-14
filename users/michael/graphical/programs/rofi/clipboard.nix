@@ -4,7 +4,7 @@
   ...
 }:
 {
-  # TODO: update script only copy to clipboard if an item is selected in rofi
+
   home.packages = with pkgs; [
     (writeShellScriptBin "rofi-clipboard" ''
       nohup ${pkgs.ydotool}/bin/ydotoold --socket-path /tmp/ydotools & # Start ydotoold in the background

@@ -24,13 +24,10 @@
         ./secrets
         ./disko.nix
 
-        # profiles
         ../../profiles/common.nix
         self.nixosModules.nix
         self.nixosModules.sops
-        # ../../profiles/vpn.nix
 
-        # Users
         ../../users/root/common.nix
         ../../users/michael/server
       ];

@@ -22,7 +22,6 @@
             };
           };
 
-          # Configure wireplumber
           wireplumber = {
             enable = true;
             extraConfig = {

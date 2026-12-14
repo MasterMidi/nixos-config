@@ -10,8 +10,7 @@ let
     pages = [
       {
         name = "Home";
-        # Optionally, if you only have a single page you can hide the desktop navigation for a cleaner look
-        # hide-desktop-navigation = true;
+
         columns = [
           {
             size = "small";
@@ -77,11 +76,11 @@ let
               {
                 type = "videos";
                 channels = [
-                  "UCXuqSBlHAE6Xw-yeJA0Tunw" # Linus Tech Tips
-                  "UCR-DXc1voovS8nhAvccRZhg" # Jeff Geerling
-                  "UCsBjURrPoezykLs9EqgamOA" # Fireship
-                  "UCBJycsmduvYEL83R_U4JriQ" # Marques Brownlee
-                  "UCHnyfMqiRRG1u-2MsSQLbXA" # Veritasium
+                  "UCXuqSBlHAE6Xw-yeJA0Tunw"
+                  "UCR-DXc1voovS8nhAvccRZhg"
+                  "UCsBjURrPoezykLs9EqgamOA"
+                  "UCBJycsmduvYEL83R_U4JriQ"
+                  "UCHnyfMqiRRG1u-2MsSQLbXA"
                 ];
               }
               {
@@ -107,15 +106,13 @@ let
               {
                 type = "weather";
                 location = "London, United Kingdom";
-                units = "metric"; # alternatively "imperial"
-                hour-format = "12h"; # alternatively "24h"
-                # Optionally hide the location from being displayed in the widget
-                # hide-location = true;
+                units = "metric";
+                hour-format = "12h";
+
               }
               {
                 type = "markets";
-                # The link to go to when clicking on the symbol in the UI,
-                # {SYMBOL} will be substituded with the symbol for each market
+
                 symbol-link-template = "https://www.tradingview.com/symbols/{SYMBOL}/news";
                 markets = [
                   {
@@ -144,8 +141,7 @@ let
                 type = "releases";
                 cache = "1d";
                 # Without authentication the Github API allows for up to 60 requests per hour. You can create a
-                # read-only token from your Github account settings and use it here to increase the limit.
-                # token = "...";
+
                 repositories = [
                   "glanceapp/glance"
                   "go-gitea/gitea"
@@ -157,30 +153,7 @@ let
           }
         ];
       }
-      # Add more pages here:
-      # {
-      #   name = "Your page name";
-      #   columns = [
-      #     {
-      #       size = "small";
-      #       widgets = [
-      #         # Add widgets here
-      #       ];
-      #     }
-      #     {
-      #       size = "full";
-      #       widgets = [
-      #         # Add widgets here
-      #       ];
-      #     }
-      #     {
-      #       size = "small";
-      #       widgets = [
-      #         # Add widgets here
-      #       ];
-      #     }
-      #   ];
-      # }
+
     ];
   };
 in
@@ -189,7 +162,7 @@ in
     containers = {
       glance = {
         image = "glanceapp/glance";
-        # autoUpdate = "registry";
+
         networking = {
           networks = [ "default" ];
           aliases = [ "glance" ];

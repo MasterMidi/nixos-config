@@ -16,7 +16,10 @@
           };
           template-aliases."format_short_id(id)" = "id.shortest()";
           ui = {
-            pager = ["hunk" "pager"];
+            pager = [
+              "hunk"
+              "pager"
+            ];
             diff-formatter = ":git";
           };
         };
@@ -65,8 +68,6 @@
     {
       imports = [ self.homeModules.jujutsu ];
 
-      # Hyperion is the WSL environment on the work laptop: use the work
-      # GitHub account (mgr-solita) identity instead of the private one.
       programs.jujutsu.settings.user = {
         name = lib.mkForce "Michael Andreas Graversen";
         email = lib.mkForce "mgr@solita.dk";

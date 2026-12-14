@@ -12,7 +12,7 @@
     containers = {
       mealie = {
         image = "ghcr.io/mealie-recipes/mealie:nightly";
-        # PUID and PGID are now handled by the user and group options.
+
         user = "1000";
         group = "1000";
         # https://docs.mealie.io/documentation/getting-started/installation/backend-config/
@@ -22,7 +22,7 @@
           MAX_WORKERS = "1";
           WEB_CONCURRENCY = "1";
           ALLOW_SIGNUP = "true";
-          ALLOW_PASSWORD_LOGIN = "false"; # Since i only use OIDC
+          ALLOW_PASSWORD_LOGIN = "false";
 
           DB_ENGINE = "postgres";
           POSTGRES_DB = "mealie";
@@ -50,17 +50,16 @@
           OIDC_CLIENT_SECRET.path = config.sops.secrets.MEALIE_OIDC_CLIENT_SECRET.path;
         };
         volumes = [
-          # The module uses the backend's volume management.
-          # Podman will automatically create 'mealie_data' if it doesn't exist.
+
           "/mnt/ssd/mealie/config:/app/data:rw"
         ];
         dependsOn = [
           "mealie-postgres"
         ];
         networking = {
-          # Connect to the "default" network defined above.
+
           networks = [ "default" ];
-          # Assign a network alias for service discovery.
+
           aliases = [ "mealie" ];
           # Structured port mapping.
           ports = {
@@ -74,7 +73,7 @@
         };
         extraOptions = [
           "--memory=1048576000b"
-          # "--add-host=zenith:100.109.203.141"
+
         ];
       };
 
@@ -91,7 +90,7 @@
           networks = [ "default" ];
           aliases = [ "postgres" ];
         };
-        # Healthcheck options are now structured and cleaner.
+
         healthcheck = {
           cmd = [ "pg_isready" ];
           interval = "30s";

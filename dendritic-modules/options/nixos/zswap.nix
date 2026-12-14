@@ -1,10 +1,8 @@
 # TODO: remove when PR is merged: https://github.com/NixOS/nixpkgs/pull/470366
-# Zswap - Compressed Cache for Swap Pages
-#
-# Reference documentation:
+
 # - https://docs.kernel.org/admin-guide/mm/zswap.html
 # - https://www.kernel.org/doc/html/v6.1/admin-guide/mm/zswap.html
-#
+
 # IMPORTANT: When modifying this file, ensure that boot.kernel.sysfs configuration
 # remains consistent with kernel parameters configuration. The sysfs settings provide
 # runtime management while kernel parameters ensure early-boot availability.
@@ -126,14 +124,14 @@
         ];
 
         # 2. Dependency management: ensure required modules are included in initrd or kernel
-        # This ensures Zswap is ready early in the boot process (before swap is mounted)
+
         boot.initrd.kernelModules = [
           cfg.compressor
           cfg.zpool
         ];
 
         # 3. Runtime configuration using boot.kernel.sysfs
-        # This ensures zswap parameters are properly set and maintained during system rebuilds
+
         boot.kernel.sysfs.module.zswap.parameters = {
           enabled = true;
           compressor = cfg.compressor;

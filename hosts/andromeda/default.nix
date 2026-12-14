@@ -27,14 +27,12 @@
         ./home-assistant.nix
         ./ncps.nix
 
-        # profiles
         ../../profiles/common.nix
         self.nixosModules.fw-updates
         self.nixosModules.avahi
         self.nixosModules.nix
         self.nixosModules.sops
 
-        # Users
         ../../users/root/common.nix
         ../../users/michael/server
       ];

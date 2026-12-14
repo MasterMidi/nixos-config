@@ -11,7 +11,6 @@
         checkReversePath = "loose";
       };
 
-      # inter-machine VPN
       services.tailscale = {
         enable = true;
         openFirewall = true;

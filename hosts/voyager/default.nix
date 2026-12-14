@@ -14,15 +14,12 @@
       modules = [
         ./configuration.nix
         ./system.nix
-        # ./home-assistant.nix
 
         self.modules.nixos.openthread-border-router
         inputs.nixos-raspberrypi.nixosModules.sd-image
 
-        # ./home-assistant.nix
         {
-          # Hardware specific configuration, see section below for a more complete
-          # list of modules
+
           imports = with inputs.nixos-raspberrypi.nixosModules; [
             raspberry-pi-3.base
           ];
@@ -56,7 +53,6 @@
             };
           };
 
-          # LOAD THESE MODULES for OTBR / Container NAT
           boot.kernelModules = [
             "br_netfilter"
             "iptable_nat"
@@ -66,12 +62,11 @@
             "ipt_MASQUERADE"
             "ip6_tables"
             "ip6table_filter"
-            "ip6table_nat" # Critical for Thread IPv6 NAT
+            "ip6table_nat"
             "ip6table_mangle"
             "tun"
           ];
 
-          # Ensure the firewall doesn't block the container's internal bridges
           networking.firewall.checkReversePath = "loose";
 
           networking.nat.enable = true;
@@ -87,14 +82,10 @@
           virtualisation.docker.enable = true;
         }
 
-        # profiles
         ../../profiles/common.nix
         self.nixosModules.nix
         self.nixosModules.sops
-        # ../../profiles/vpn.nix
-        # ../../profiles/k3s.nix
 
-        # Users
         ../../users/root/common.nix
         ../../users/michael/server
       ];

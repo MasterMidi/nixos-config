@@ -8,12 +8,12 @@
     ./dawarich.nix
     ./immich.nix
     ./jellyfin.nix
-    # # ./linkwarden.nix
+
     ./lldap.nix
     ./longhorn.nix
     ./newt.nix
     ./nvidia-device-plugin.nix
-    # ./obsidian-livesync.nix
+
     ./paperless.nix
     ./pingvin-share-x.nix
     ./pocketid.nix
@@ -25,7 +25,7 @@
     ./scrutiny.nix
     ./seerr.nix
     ./sonarr.nix
-    # ./subgen.nix
+
     ./trek.nix
   ];
 

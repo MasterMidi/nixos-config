@@ -18,7 +18,7 @@ rec {
     };
 
     values = {
-      createAdminSecret = false; # Manually create the secret instead
+      createAdminSecret = false;
       couchdbConfig.couchdb.uuid = "5b5f7e6a-9ee8-4b4a-9dcd-6eeb7ea1e8e8";
       clusterSize = 1;
       persistentVolume.enabled = false;

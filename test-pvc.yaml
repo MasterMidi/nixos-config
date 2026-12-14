@@ -5,7 +5,7 @@ metadata:
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: longhorn # This is the default SC created by the Helm chart
+  storageClassName: longhorn
   resources:
     requests:
       storage: 1Gi

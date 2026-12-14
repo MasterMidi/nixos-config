@@ -40,7 +40,6 @@
         };
       };
 
-      # Thunderbird currently ignores passwordCommand and prompts on first use.
       accounts.email.accounts.${address} = {
         primary = true;
         inherit address passwordCommand;

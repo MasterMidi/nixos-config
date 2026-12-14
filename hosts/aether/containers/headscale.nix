@@ -23,14 +23,9 @@
       config.virtualisation.oci-containers.compose.mediaserver.containers.headscale.unitName
     ];
     file = (pkgs.formats.yaml { }).generate "config.yml" {
-      # -----------------------------------------------------------------
-      # Core Server Configuration
-      # -----------------------------------------------------------------
+
       server_url = "https://vpn.mgrlab.dk";
 
-      # Address to listen on. For production, 0.0.0.0:8080 is common if headscale
-      # is directly exposed. If it's behind a reverse proxy like nginx,
-      # "127.0.0.1:8080" is recommended.
       listen_addr = "127.0.0.1:8080";
       metrics_listen_addr = "127.0.0.1:9090";
       grpc_listen_addr = "127.0.0.1:50443";
@@ -38,39 +33,30 @@
 
       noise.private_key_path = "/var/lib/headscale/noise_private.key";
 
-      # -----------------------------------------------------------------
-      # IP & Network Configuration
-      # -----------------------------------------------------------------
       ip_prefixes = {
         v4 = "100.64.0.0/10";
         v6 = "fd7a:115c:a1e0::/48";
         allocation = "random";
       };
 
-      # -----------------------------------------------------------------
-      # DERP (Relay Server) Configuration
-      # -----------------------------------------------------------------
       derp = {
-        # Use Tailscale's public DERP servers.
+
         urls = [ "https://controlplane.tailscale.com/derpmap/default" ];
         auto_update_enabled = true;
         update_frequency = "24h";
 
-        # This configuration does not enable the embedded DERP server.
-        # Running your own DERP server is an advanced topic.
         server = {
           enabled = false;
         };
       };
 
-      # -----------------------------------------------------------------
       # DNS Configuration (MagicDNS)
-      # -----------------------------------------------------------------
+
       dns = {
         magic_dns = true;
 
         # IMPORTANT: This MUST be a different domain than your server_url.
-        # A common convention is to use a subdomain, like "ts.mgrlab.dk".
+
         base_domain = "ts.mgrlab.dk";
 
         override_local_dns = false;
@@ -103,25 +89,18 @@
         level = "info";
       };
 
-      # -----------------------------------------------------------------
-      # ACL Policy Configuration
-      # -----------------------------------------------------------------
       policy = {
         mode = "database";
-        # path = "/var/lib/headscale/acl.hujson";
+
       };
 
-      # -----------------------------------------------------------------
-      # Open ID Connect (OIDC) - Merged from your config
-      # -----------------------------------------------------------------
       oidc = {
-        # It's good practice to ensure headscale doesn't start if OIDC is misconfigured.
+
         only_start_if_oidc_is_available = true;
 
         issuer = "https://oidc.mgrlab.dk";
         client_id = "b27dae02-d4d6-4e08-b4e6-2da567806df9";
 
-        # For better security, consider managing this secret with something like
         # agenix, sops-nix, or another secrets management tool.
         client_secret = "zAmHFUjpxeddhC9mfdPTs5b0XNPhQjpM";
 
@@ -137,14 +116,9 @@
           method = "S256";
         };
 
-        # How long a node key is valid before it needs to be re-authenticated.
-        # expiry = "180d";
       };
 
-      # -----------------------------------------------------------------
-      # Miscellaneous Settings
-      # -----------------------------------------------------------------
-      logtail.enabled = false; # Avoid sending logs to Tailscale Inc.
+      logtail.enabled = false;
       randomize_client_port = false;
       ephemeral_node_inactivity_timeout = "30m";
     };

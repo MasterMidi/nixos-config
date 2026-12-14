@@ -27,8 +27,7 @@
           TZ = config.time.timeZone;
         };
         volumes = [
-          # "/mnt/hdd/media:/storage/media:rw"
-          # "/mnt/hdd/torrents:/storage/torrents:rw"
+
           "/mnt/hdd:/storage:rw"
           "/mnt/ssd/services/radarr/config:/config:rw"
         ];
@@ -38,7 +37,6 @@
           "traefik.http.routers.radarr.rule=Host(`radarr.mgrlab.dk`)"
           "traefik.http.routers.radarr.entrypoints=local"
 
-          # Monitoring
           "kuma.radarr.http.name=Radarr"
           "kuma.radarr.http.url=https://radarr.mgrlab.dk/ping"
         ];
@@ -46,7 +44,6 @@
     };
   };
 
-  # prometheus exporters
   services.prometheus.exporters = {
     exportarr-radarr = {
       enable = true;

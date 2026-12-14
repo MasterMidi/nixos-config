@@ -13,15 +13,10 @@ in
   options.virtualisation.podman.autoUpdate = {
     enable = lib.mkEnableOption "the autoupdate service for podman";
 
-    # apiKeyFile = lib.mkOption {
-    #   type = lib.types.nullOr lib.types.str;
-    #   default = null;
-    #   description = "The path to a file containing the authentication key";
-    # };
   };
 
   config = lib.mkIf cfg.enable {
-    # Auto-update service
+
     systemd.services.podman-auto-update = {
       description = "Podman auto-update service";
       path = [ pkgs.podman ];

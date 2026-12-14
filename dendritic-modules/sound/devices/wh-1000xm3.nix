@@ -1,4 +1,3 @@
-# Config for my sony wireless headphones
 { ... }:
 {
   flake.nixosModules.sound-wh-1000xm3 =
@@ -18,7 +17,7 @@
               ];
               actions = {
                 update-props = {
-                  # Set quality to high quality instead of the default of auto
+
                   "bluez5.a2dp.ldac.quality" = "hq";
                 };
               };

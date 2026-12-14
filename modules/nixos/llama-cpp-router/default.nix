@@ -7,13 +7,6 @@
 let
   cfg = config.services.llama-cpp-router;
 
-  # llama.cpp 0.8.0 preset-INI keys are CLI arg names without dashes.
-  # Verified against the binary 2026-11-04 (see openspec change
-  # llama-cpp-moe-zenith): booleans render/parse as true|false, numbers and
-  # strings raw, section name = served model ID (GET /v1/models).
-  # NOTE: Qwen4 (qwen4exp) serving needs llama.cpp >= v1.1.1 (b12977):
-  # the architecture support, --ple and -ot for the n-gram table landed
-  # in b12969/v1.1.1.
   modelOptions = {
     options = {
       path = lib.mkOption {
@@ -175,7 +168,6 @@ let
     name: m:
     if m.path != null then toString m.path else "${toString cfg.modelsDir}/${lib.head m.hfFiles}";
 
-  # One INI section per model; the section name is the served model ID.
   iniSections = lib.mapAttrs (
     name: m:
     {
@@ -226,8 +218,6 @@ let
     )
   );
 
-  # Router flags only — every model flag lives in the preset INI so that
-  # llama.cpp's precedence (CLI > section > [*]) is not distorted.
   routerArgs = [
     (lib.getExe' cfg.package "llama-server")
     "--models-dir"
@@ -247,10 +237,10 @@ let
 
   # A modelsDir/stateDir under /home requires ProtectHome=read-only instead of
   # the default true: with `true`, systemd masks all of /home before
-  # ReadWritePaths= is applied, so even allow-listed paths are unreachable
+
   # (the unit dies at CHDIR, status 200/CHDIR — verified on-systemd 2026-12-07,
   # cf. nixpkgs#357604). read-only lets ReadWritePaths= punch the hole; the
-  # service can then read (but not write) the rest of /home.
+
   protectHome =
     if
       lib.any (p: lib.hasPrefix "/home" (toString p)) [
@@ -388,7 +378,7 @@ in
         group = cfg.group;
         home = toString cfg.stateDir;
         createHome = false;
-        # /dev/kfd -> render, /dev/dri/card* -> video, /dev/dri/renderD* -> render
+
         # (systemd 262 50-udev-default.rules)
         extraGroups = [
           "video"
@@ -414,7 +404,7 @@ in
         User = cfg.user;
         Group = cfg.group;
         ExecStart = downloadScript;
-        # First download of a large GGUF can take hours on a slow link.
+
         TimeoutStartSec = "4h";
         ProtectSystem = "strict";
         ProtectHome = protectHome;
@@ -439,7 +429,7 @@ in
         ExecStart = lib.concatStringsSep " " (map lib.escapeShellArg routerArgs);
         Restart = "on-failure";
         RestartSec = "5s";
-        # Loading a large GGUF takes minutes.
+
         TimeoutStartSec = "10min";
         ProtectSystem = "strict";
         ProtectHome = protectHome;

@@ -21,7 +21,6 @@
       powerManagement.enable = true;
       services.power-profiles-daemon.enable = true;
 
-      # logind configuration for hardware buttons and lid switch
       services.logind.settings.Login = {
         HandleLidSwitch = "suspend-then-hibernate";
         HandlePowerKey = "hibernate";
@@ -30,7 +29,7 @@
 
       # Configure systemd sleep states
       systemd.sleep.settings.Sleep = {
-        # The delay before transitioning from suspend (RAM) to hibernate (Disk)
+
         HibernateDelaySec = 3600;
       };
 

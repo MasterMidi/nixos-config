@@ -8,7 +8,7 @@
   virtualisation.oci-containers.compose.mediaserver = {
     containers = {
       jellyseerr = {
-        # image = "ghcr.io/fallenbagel/jellyseerr:develop";
+
         image = "docker.io/fallenbagel/jellyseerr:preview-OIDC";
         autoUpdate = "registry";
         networking = {
@@ -22,11 +22,10 @@
           };
         };
         environment = {
-          # PGID = builtins.toString config.users.groups.users.gid;
-          # PUID = "1000";
+
           TZ = config.time.timeZone;
           PORT = "5055";
-          # UMASK = "002";
+
         };
         volumes = [
           "/mnt/ssd/services/jellyseerr/config:/app/config:rw"

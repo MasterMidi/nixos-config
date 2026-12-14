@@ -27,11 +27,8 @@ let
           "MediaBrowser" = "Information";
           "Emby.Server.Implementations" = "Information";
 
-          # Temporarily enable while debugging:
-          # "MediaBrowser.MediaEncoding" = "Debug";
           # "Jellyfin.Api" = "Debug";
-          # "Jellyfin.Plugin.Dlna" = "Debug";
-          # "Jellyfin.Plugin.Webhook" = "Debug";
+
         };
       };
 
@@ -53,7 +50,6 @@ let
             formatter = {
               type = "Serilog.Templates.ExpressionTemplate, Serilog.Expressions";
 
-              # A single newline-delimited JSON object per event.
               template = "{ {timestamp: UtcDateTime(@t), level: @l, message: @m, messageTemplate: @mt, templateHash: @i, source: SourceContext, threadId: ThreadId, traceId: @tr, spanId: @sp, exception: @x, properties: Rest()} }\n";
             };
           };
@@ -116,7 +112,6 @@ in
                   TZ.value = TZ;
                   HOME.value = "/config";
 
-                  # Return memory to system more aggresively
                   MALLOC_TRIM_THRESHOLD_.value = "100000";
 
                   JELLYFIN_DATA_DIR.value = "/config/data";

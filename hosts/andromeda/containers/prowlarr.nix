@@ -5,7 +5,6 @@
       "http://localhost:${toString config.virtualisation.oci-containers.compose.mediaserver.containers.traefik.networking.ports.local.host}";
   };
 
-  # services.mullvad-vpn.enable = true;
   services.resolved.enable = true; # Needed for mullvad to work: https://discourse.nixos.org/t/connected-to-mullvadvpn-but-no-internet-connection/35803/8
 
   virtualisation.oci-containers.compose.mediaserver = {
@@ -45,7 +44,7 @@
           networks = [ "default" ];
           aliases = [ "flaresolverr" ];
           ports = {
-            # use expose instead (so i dont map to host network, since i dont need to)
+
             webui = {
               host = 8191;
               internal = 8191;
@@ -59,16 +58,8 @@
     };
   };
 
-  # prometheus exporters
-  # services.prometheus.exporters = {
-  #   exportarr-radarr = {
-  #     enable = true;
-  #     user = "michael";
-  #     group = "users";
   #     url = "http://localhost:${config.virtualisation.oci-containers.compose.mediaserver.containers.radarr.networking.ports.webui.host |> builtins.toString}";
-  #     openFirewall = true;
+
   #     apiKeyFile = config.sops.secrets.RADARR_API_KEY.path;
-  #     port = 9031;
-  #   };
-  # };
+
 }

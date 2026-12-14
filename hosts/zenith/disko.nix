@@ -1,5 +1,5 @@
 {
-  # checkout the example folder for how to configure different disko layouts
+
   disko.devices = {
     disk = {
       main = {
@@ -30,7 +30,7 @@
               content = {
                 type = "swap";
                 discardPolicy = "both";
-                resumeDevice = true; # resume from hiberation from this device
+                resumeDevice = true;
               };
             };
             nix = {

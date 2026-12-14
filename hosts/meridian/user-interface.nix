@@ -1,9 +1,8 @@
 { pkgs, ... }:
 {
-  # Login manager
+
   services.displayManager.gdm.enable = true;
 
-  # Main Graphical user interface
   programs.hyprland = {
     enable = true;
   };
@@ -15,15 +14,12 @@
     ];
   };
 
-  # For XWayland support i think
   services.xserver.enable = true;
 
-  # Configure keymap in X11
   services.xserver.xkb = {
     layout = "dk";
     variant = "nodeadkeys";
   };
 
-  # Configure console keymap
   console.keyMap = "dk-latin1";
 }

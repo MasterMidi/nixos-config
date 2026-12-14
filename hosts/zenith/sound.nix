@@ -17,7 +17,6 @@
       };
     };
 
-    # Configure wireplumber
     wireplumber = {
       enable = true;
 

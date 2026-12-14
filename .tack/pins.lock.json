@@ -110,8 +110,8 @@
     "lastModified": 1796790674,
     "public": true,
     "patched": {
-      "path": "/nix/store/smglg17nx5x0g59nw2nv907bf4qccynd-source",
-      "narHash": "sha256-7yVlFIPXPGa9OUDN1HHx0QbXcsykcJgR1jiWNQpYmrk=",
+      "path": "/nix/store/pg87chl35zxrjdnspspilzkpwx4l4b1l-source",
+      "narHash": "sha256-m7wRrKoZZhMpodJdF4eL7fnjkhdSFtuaybb1HxHjJPQ=",
       "lastModified": 1796790674,
       "patches": [
         {
@@ -120,9 +120,14 @@
           "file": "patches/home-manager/pr-10134.patch",
           "sha256": "fb1edde86839577142b16cc5206f7bacb81c642b1f637c1969a08fa3e1208c95",
           "head": "4f870bed211d615a89551fa7b3bec39b3b8b3c89"
+        },
+        {
+          "source": "patches/home-manager/mistral-vibe-null-settings.patch",
+          "file": "patches/home-manager/mistral-vibe-null-settings.patch",
+          "sha256": "c5974a71cb48eef4799548204bb98877b095b016bfd527fc7d43dcd355d570d4"
         }
       ],
-      "diff": "d05380409688232a128faffdc4ad5e31387d0af0d2573fe847e8fbb33003e826"
+      "diff": "8c5c3ed0420555b77d77623f35cfa79da0692fb7e517f24205ed2a5563d1fb67"
     }
   },
   "import-tree": {

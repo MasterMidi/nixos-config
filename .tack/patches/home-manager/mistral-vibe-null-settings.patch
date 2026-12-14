@@ -1,0 +1,25 @@
+diff --git a/modules/programs/mistral-vibe.nix b/modules/programs/mistral-vibe.nix
+index c116802..ae6c602 100644
+--- a/modules/programs/mistral-vibe.nix
++++ b/modules/programs/mistral-vibe.nix
+@@ -23,8 +23,8 @@ in
+     package = lib.mkPackageOption pkgs "mistral-vibe" { nullable = true; };
+ 
+     settings = lib.mkOption {
+-      inherit (settingsFormat) type;
+-      default = { };
++      type = lib.types.nullOr settingsFormat.type;
++      default = null;
+       example = lib.literalExpression ''
+         {
+           active_model = "devstral-latest";
+@@ -62,6 +62,8 @@ in
+   config = lib.mkIf cfg.enable {
+     home.packages = lib.mkIf (cfg.package != null) [ cfg.package ];
+ 
+-    home.file.".vibe/config.toml".source = settingsFormat.generate "config.toml" cfg.settings;
++    home.file = lib.mkIf (cfg.settings != null) {
++      ".vibe/config.toml".source = settingsFormat.generate "config.toml" cfg.settings;
++    };
+   };
+ }

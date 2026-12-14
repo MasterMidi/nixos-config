@@ -59,6 +59,7 @@ url = "gh:GunduLabs/gaze"
 
 [inputs.home-manager]
 url = "gh:nix-community/home-manager"
+patches = ["https://github.com/nix-community/home-manager/pull/10134.diff"]
 
 [inputs.import-tree]
 url = "gh:vic/import-tree"

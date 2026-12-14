@@ -1,0 +1,596 @@
+diff --git a/modules/agents/skills.nix b/modules/agents/skills.nix
+new file mode 100644
+index 000000000000..f0c86f55b5c6
+--- /dev/null
++++ b/modules/agents/skills.nix
+@@ -0,0 +1,198 @@
++{
++  config,
++  lib,
++  pkgs,
++  ...
++}:
++let
++  inherit (lib) literalExpression mkOption types;
++
++  cfg = config.agents.skills;
++
++  skillType = types.submodule (
++    { name, config, ... }:
++    {
++      options = {
++        enable = mkOption {
++          type = types.bool;
++          default = true;
++          description = ''
++            Whether this skill should be installed.
++          '';
++        };
++
++        text = mkOption {
++          type = types.nullOr types.lines;
++          default = null;
++          description = ''
++            Text of the skill's {file}`SKILL.md`. If this option is null
++            then [](#opt-agents.skills.skills._name_.source) must be set.
++          '';
++        };
++
++        source = mkOption {
++          type = types.path;
++          description = ''
++            Path of the skill. Either a directory containing a
++            {file}`SKILL.md` along with any supporting files, or a single
++            file that is installed as the skill's {file}`SKILL.md`. If
++            [](#opt-agents.skills.skills._name_.text) is non-null then this
++            option will automatically point to a file containing that text.
++          '';
++        };
++      };
++
++      config.source = lib.mkIf (config.text != null) (
++        lib.mkDefault (
++          pkgs.writeTextFile {
++            inherit (config) text;
++            name = lib.hm.strings.storeFileName name;
++          }
++        )
++      );
++    }
++  );
++
++  enabledSkills = lib.filterAttrs (_: skill: skill.enable) cfg.skills;
++
++  mkSkillDir =
++    name: source:
++    pkgs.runCommandLocal "agent-skill-${lib.strings.sanitizeDerivationName name}" { } ''
++      source=${lib.escapeShellArg "${source}"}
++      option=${lib.escapeShellArg "agents.skills.skills.${name}"}
++      if [[ -d "$source" ]]; then
++        cp -rL "$source" "$out"
++      elif [[ -f "$source" ]]; then
++        mkdir "$out"
++        cp "$source" "$out/SKILL.md"
++      else
++        echo "agents.skills: $option must be a file or directory: $source" >&2
++        exit 1
++      fi
++    '';
++
++  skillsDir = pkgs.runCommandLocal "agent-skills" { } ''
++    shopt -s nullglob
++    mkdir "$out"
++
++    addSkill() {
++      local name="$1" skill="$2" origin="$3"
++      if [[ -e "$out/$name" || -L "$out/$name" ]]; then
++        echo "agents.skills: skill '$name' from $origin conflicts with an already defined skill" >&2
++        exit 1
++      fi
++      ln -s "$skill" "$out/$name"
++    }
++
++    addBundle() {
++      local bundle="$1" origin="$2" skill
++      if [[ ! -d "$bundle" ]]; then
++        echo "agents.skills: $origin is not a directory" >&2
++        exit 1
++      fi
++      for skill in "$bundle"/*/; do
++        skill="''${skill%/}"
++        addSkill "$(basename "$skill")" "$skill" "$origin"
++      done
++    }
++
++    addPackage() {
++      local package="$1" base found=
++      for base in "$package"/share/skills/*/; do
++        found=1
++        addBundle "''${base%/}" "package $package"
++      done
++      if [[ -z "$found" ]]; then
++        echo "agents.skills: package $package provides no skills under share/skills" >&2
++        exit 1
++      fi
++    }
++
++    addSource() {
++      addSkill "$1" "$2" "agents.skills.skills.$1"
++    }
++
++    ${lib.concatMapStrings (package: ''
++      addPackage ${lib.escapeShellArg "${package}"}
++    '') cfg.packages}
++    ${lib.concatMapStrings (bundle: ''
++      addBundle ${lib.escapeShellArg "${bundle}"} ${lib.escapeShellArg "bundle ${bundle}"}
++    '') cfg.bundles}
++    ${lib.concatStrings (
++      lib.mapAttrsToList (name: skill: ''
++        addSource ${lib.escapeShellArg name} ${lib.escapeShellArg "${mkSkillDir name skill.source}"}
++      '') enabledSkills
++    )}
++  '';
++in
++{
++  meta.maintainers = [ lib.maintainers.vidhanio ];
++
++  options.agents.skills = {
++    packages = mkOption {
++      type = types.listOf types.package;
++      default = [ ];
++      example = literalExpression "[ config.programs.worktrunk.package ]";
++      description = ''
++        Packages providing skills under
++        {file}`share/skills/<base>/<skill>/`, following the nixpkgs
++        `installAgentSkills` convention. Every skill of every listed
++        package is installed.
++      '';
++    };
++
++    bundles = mkOption {
++      type = types.listOf types.path;
++      default = [ ];
++      example = literalExpression ''[ "''${inputs.my-skills}/skills" ]'';
++      description = ''
++        Directories whose top-level subdirectories are skills, each
++        containing a {file}`SKILL.md`. The skill name is the name of the
++        subdirectory. Top-level files, such as a {file}`README.md`, are
++        ignored.
++      '';
++    };
++
++    skills = mkOption {
++      type = types.attrsOf skillType;
++      default = { };
++      example = literalExpression ''
++        {
++          comma.source = ./COMMA.md;
++          meowland.source = ./meowland;
++          inline.text = '''
++            ---
++            name: inline
++            description: An inline skill.
++            ---
++          ''';
++        }
++      '';
++      description = ''
++        Named skills, each installed as
++        {file}`~/.agents/skills/<name>`.
++      '';
++    };
++
++    directory = mkOption {
++      type = types.nullOr types.package;
++      internal = true;
++      readOnly = true;
++      default =
++        if cfg.packages != [ ] || cfg.bundles != [ ] || enabledSkills != { } then skillsDir else null;
++      defaultText = literalExpression "null";
++      description = ''
++        Directory holding a symlink to every configured skill, or null if
++        no skills are configured. Used by agent modules that do not read
++        {file}`~/.agents/skills` themselves.
++      '';
++    };
++  };
++
++  config = lib.mkIf (cfg.directory != null) {
++    home.file.".agents/skills" = {
++      source = cfg.directory;
++      recursive = true;
++    };
++  };
++}
+diff --git a/modules/misc/news/2026/10/2026-10-30_17-40-19.nix b/modules/misc/news/2026/10/2026-10-30_17-40-19.nix
+new file mode 100644
+index 000000000000..77ed6fe335b9
+--- /dev/null
++++ b/modules/misc/news/2026/10/2026-10-30_17-40-19.nix
+@@ -0,0 +1,15 @@
++{
++  time = "2026-10-30T17:40:19+00:00";
++  condition = true;
++  message = ''
++    A new module is available: 'agents.skills'.
++
++    It installs agent skills into '~/.agents/skills', the shared skills
++    directory read by several AI coding agents. Skills can come from
++    packages following the nixpkgs 'installAgentSkills' convention
++    ('agents.skills.packages'), directories of skills
++    ('agents.skills.bundles'), or individually named skills
++    ('agents.skills.skills'). Skills are linked individually, so the
++    directory remains writable for skills managed outside of Home Manager.
++  '';
++}
+diff --git a/modules/modules.nix b/modules/modules.nix
+index f2397d0c6ec0..fd9392d718cd 100644
+--- a/modules/modules.nix
++++ b/modules/modules.nix
+@@ -24,6 +24,7 @@ let
+       ./accounts/calendar.nix
+       ./accounts/contacts.nix
+       ./accounts/email.nix
++      ./agents/skills.nix
+       ./config/home-cursor.nix
+       ./config/i18n.nix
+       ./dbus.nix
+diff --git a/modules/programs/claude-code/default.nix b/modules/programs/claude-code/default.nix
+index 04865b2425c2..adc351f7ea34 100644
+--- a/modules/programs/claude-code/default.nix
++++ b/modules/programs/claude-code/default.nix
+@@ -55,6 +55,8 @@ let
+     lib.filterAttrs (_: server: !(isMcpServerEnabled server)) (sharedMcpServers // cfg.mcpServers)
+   );
+ 
++  sharedSkills = if cfg.enableSkillsIntegration then config.agents.skills.directory else null;
++
+ in
+ {
+   meta.maintainers = [ lib.maintainers.khaneliman ];
+@@ -251,6 +253,39 @@ in
+         ln -s "$source" "$out"
+       '';
+ 
++      reservedSkillNames =
++        lib.optionals skillsAreAttrs skillNames ++ lib.optionals supportsPersonalPlugins pluginNames;
++
++      mergedSkillsDirectory = pkgs.runCommandLocal "claude-code-skills" { } ''
++        shopt -s dotglob nullglob
++        mkdir "$out"
++        declare -A reserved=(${
++          lib.concatMapStrings (name: "[${lib.escapeShellArg name}]=1 ") reservedSkillNames
++        })
++        ${lib.optionalString skillsArePath ''
++          source=${lib.escapeShellArg "${cfg.skills}"}
++          if [[ ! -d "$source" ]]; then
++            echo "programs.claude-code.skills must be a directory when set to a path" >&2
++            exit 1
++          fi
++          for entry in "$source"/*; do
++            name="$(basename "$entry")"
++            if [[ -n "''${reserved[$name]-}" ]]; then
++              echo "programs.claude-code.skills and managed plugins must have unique directory names" >&2
++              exit 1
++            fi
++            ln -s "$entry" "$out/$name"
++          done
++        ''}
++        for skill in ${sharedSkills}/*; do
++          name="$(basename "$skill")"
++          if [[ -n "''${reserved[$name]-}" || -e "$out/$name" || -L "$out/$name" ]]; then
++            continue
++          fi
++          cp -P "$skill" "$out/$name"
++        done
++      '';
++
+       # Each plugin is linked as a single directory symlink rather than
+       # recursively. Claude Code discovers a plugin's `agents/` and `commands/`
+       # entries with a `readdir` that only accepts regular files, so recursive
+@@ -384,9 +419,15 @@ in
+           (mkRecursiveDirAttrs "commands" cfg.commandsDir)
+           (mkRecursiveDirAttrs "hooks" cfg.hooksDir)
+           (mkRecursiveDirAttrs "rules" cfg.rulesDir)
+-          (lib.mkIf skillsArePath {
++          (lib.mkIf (skillsArePath || sharedSkills != null) {
+             "${cfg.configDir}/skills" = {
+-              source = if lib.isPath cfg.skills then cfg.skills else checkedSkillsDirectory;
++              source =
++                if sharedSkills != null then
++                  mergedSkillsDirectory
++                else if lib.isPath cfg.skills then
++                  cfg.skills
++                else
++                  checkedSkillsDirectory;
+               recursive = true;
+             };
+           })
+diff --git a/modules/programs/claude-code/options.nix b/modules/programs/claude-code/options.nix
+index f31d530d29da..f795c918b61c 100644
+--- a/modules/programs/claude-code/options.nix
++++ b/modules/programs/claude-code/options.nix
+@@ -73,6 +73,22 @@ in
+       '';
+     };
+ 
++    enableSkillsIntegration = mkOption {
++      type = lib.types.bool;
++      default = false;
++      description = ''
++        Whether to integrate the skills from {option}`agents.skills` into
++        Claude Code, which does not read {file}`~/.agents/skills`. The
++        skills are installed under the {file}`skills` subdirectory of
++        {option}`programs.claude-code.configDir`.
++
++        Note: Skills from {option}`agents.skills` are merged with
++        {option}`programs.claude-code.skills` and
++        {option}`programs.claude-code.plugins`, with Claude Code skills and
++        plugins taking precedence.
++      '';
++    };
++
+     configDir = mkOption {
+       type = lib.types.str;
+       inherit
+diff --git a/tests/default.nix b/tests/default.nix
+index 1f20ed6ca064..08a41a6ce6a6 100644
+--- a/tests/default.nix
++++ b/tests/default.nix
+@@ -193,6 +193,7 @@ import nmtSrc {
+           ./lib/mcp
+           ./lib/strings
+           ./lib/types
++          ./modules/agents/skills
+           ./modules/files
+           ./modules/home-environment
+           ./modules/misc/fontconfig
+diff --git a/tests/modules/agents/skills/FILE-SKILL.md b/tests/modules/agents/skills/FILE-SKILL.md
+new file mode 100644
+index 000000000000..79a3fbaaf89c
+--- /dev/null
++++ b/tests/modules/agents/skills/FILE-SKILL.md
+@@ -0,0 +1,4 @@
++---
++name: file-skill
++description: Skill from a single file.
++---
+diff --git a/tests/modules/agents/skills/bundle/README.md b/tests/modules/agents/skills/bundle/README.md
+new file mode 100644
+index 000000000000..22fbfa87a50e
+--- /dev/null
++++ b/tests/modules/agents/skills/bundle/README.md
+@@ -0,0 +1,3 @@
++# Bundle
++
++Top-level file that must not become a skill.
+diff --git a/tests/modules/agents/skills/bundle/bundle-skill/SKILL.md b/tests/modules/agents/skills/bundle/bundle-skill/SKILL.md
+new file mode 100644
+index 000000000000..255e078552d9
+--- /dev/null
++++ b/tests/modules/agents/skills/bundle/bundle-skill/SKILL.md
+@@ -0,0 +1,4 @@
++---
++name: bundle-skill
++description: Skill from a bundle.
++---
+diff --git a/tests/modules/agents/skills/bundle/bundle-skill/reference.md b/tests/modules/agents/skills/bundle/bundle-skill/reference.md
+new file mode 100644
+index 000000000000..85851a9f5433
+--- /dev/null
++++ b/tests/modules/agents/skills/bundle/bundle-skill/reference.md
+@@ -0,0 +1 @@
++Supporting file of a bundled skill.
+diff --git a/tests/modules/agents/skills/default.nix b/tests/modules/agents/skills/default.nix
+new file mode 100644
+index 000000000000..63c19fab0006
+--- /dev/null
++++ b/tests/modules/agents/skills/default.nix
+@@ -0,0 +1,3 @@
++{
++  agents-skills = ./skills.nix;
++}
+diff --git a/tests/modules/agents/skills/dir-skill/SKILL.md b/tests/modules/agents/skills/dir-skill/SKILL.md
+new file mode 100644
+index 000000000000..b93636a30eb1
+--- /dev/null
++++ b/tests/modules/agents/skills/dir-skill/SKILL.md
+@@ -0,0 +1,4 @@
++---
++name: dir-skill
++description: Skill from a directory.
++---
+diff --git a/tests/modules/agents/skills/skills.nix b/tests/modules/agents/skills/skills.nix
+new file mode 100644
+index 000000000000..69ed9880a003
+--- /dev/null
++++ b/tests/modules/agents/skills/skills.nix
+@@ -0,0 +1,86 @@
++{ config, pkgs, ... }:
++
++let
++  skillsPackage = config.lib.test.mkStubPackage {
++    name = "skills-package";
++    buildScript = ''
++      mkdir -p $out/share/skills/skills-package/package-skill
++      cat > $out/share/skills/skills-package/package-skill/SKILL.md <<'EOF'
++      ---
++      name: package-skill
++      description: Skill from a package.
++      ---
++      EOF
++    '';
++  };
++
++  storeSkill = pkgs.writeTextDir "skills/store-skill/SKILL.md" ''
++    ---
++    name: store-skill
++    description: Skill from a store path.
++    ---
++  '';
++
++  linkedSkill = pkgs.linkFarm "linked-skill" {
++    "SKILL.md" = ./dir-skill/SKILL.md;
++    "reference.md" = ./bundle/bundle-skill/reference.md;
++  };
++in
++{
++  agents.skills = {
++    packages = [ skillsPackage ];
++    bundles = [ ./bundle ];
++    skills = {
++      dir-skill.source = ./dir-skill;
++      file-skill.source = ./FILE-SKILL.md;
++      store-skill.source = "${storeSkill}/skills/store-skill";
++      linked-skill.source = linkedSkill;
++      disabled-skill = {
++        enable = false;
++        source = ./dir-skill;
++      };
++      text-skill.text = ''
++        ---
++        name: text-skill
++        description: Skill from inline text.
++        ---
++      '';
++    };
++  };
++
++  nmt.script = ''
++    skills=home-files/.agents/skills
++
++    assertDirectoryExists $skills
++    if [[ -L $TESTED/$skills ]]; then
++      fail "Expected $skills to not be a symlink."
++    fi
++
++    assertFileContent $skills/package-skill/SKILL.md \
++      ${skillsPackage}/share/skills/skills-package/package-skill/SKILL.md
++    assertFileContent $skills/bundle-skill/SKILL.md \
++      ${./bundle/bundle-skill/SKILL.md}
++    assertFileContent $skills/bundle-skill/reference.md \
++      ${./bundle/bundle-skill/reference.md}
++    assertPathNotExists $skills/README.md
++    assertFileContent $skills/dir-skill/SKILL.md ${./dir-skill/SKILL.md}
++    assertFileContent $skills/file-skill/SKILL.md ${./FILE-SKILL.md}
++    assertFileContent $skills/store-skill/SKILL.md \
++      ${storeSkill}/skills/store-skill/SKILL.md
++    assertFileRegex $skills/text-skill/SKILL.md \
++      '^description: Skill from inline text\.$'
++    assertPathNotExists $skills/disabled-skill
++    assertFileContent $skills/linked-skill/SKILL.md ${./dir-skill/SKILL.md}
++    assertFileContent $skills/linked-skill/reference.md \
++      ${./bundle/bundle-skill/reference.md}
++
++    for skill in file-skill text-skill linked-skill; do
++      assertLinkExists $skills/$skill
++      for file in $TESTED/$skills/$skill/*; do
++        if [[ -L $file ]]; then
++          fail "Expected $file to not be a symlink."
++        fi
++      done
++    done
++  '';
++}
+diff --git a/tests/modules/programs/claude-code/default.nix b/tests/modules/programs/claude-code/default.nix
+index fd6eebebb172..2f007a55aa20 100644
+--- a/tests/modules/programs/claude-code/default.nix
++++ b/tests/modules/programs/claude-code/default.nix
+@@ -26,6 +26,8 @@
+   claude-code-skills-store-path = ./skills-store-path.nix;
+   claude-code-skills-store-path-dir = ./skills-store-path-dir.nix;
+   claude-code-skills-subdir = ./skills-subdir.nix;
++  claude-code-skills-integration = ./skills-integration.nix;
++  claude-code-skills-integration-dir = ./skills-integration-dir.nix;
+   claude-code-agents-path = ./agents-path.nix;
+   claude-code-commands-path = ./commands-path.nix;
+   claude-code-hooks-path = ./hooks-path.nix;
+diff --git a/tests/modules/programs/claude-code/skills-integration-dir.nix b/tests/modules/programs/claude-code/skills-integration-dir.nix
+new file mode 100644
+index 000000000000..1f52a9246d78
+--- /dev/null
++++ b/tests/modules/programs/claude-code/skills-integration-dir.nix
+@@ -0,0 +1,29 @@
++{
++  agents.skills.skills = {
++    shared.text = ''
++      ---
++      name: shared
++      description: Shared skill.
++      ---
++    '';
++    test-skill.text = ''
++      ---
++      name: test-skill
++      description: Shared skill overridden by Claude Code.
++      ---
++    '';
++  };
++
++  programs.claude-code = {
++    enable = true;
++    enableSkillsIntegration = true;
++    skills = ./skills;
++  };
++
++  nmt.script = ''
++    skills=home-files/.claude/skills
++
++    assertFileRegex $skills/shared/SKILL.md '^description: Shared skill\.$'
++    assertFileContent $skills/test-skill/SKILL.md ${./skills/test-skill/SKILL.md}
++  '';
++}
+diff --git a/tests/modules/programs/claude-code/skills-integration.nix b/tests/modules/programs/claude-code/skills-integration.nix
+new file mode 100644
+index 000000000000..0ccd9a2ac32b
+--- /dev/null
++++ b/tests/modules/programs/claude-code/skills-integration.nix
+@@ -0,0 +1,48 @@
++{
++  agents.skills.skills = {
++    shared.text = ''
++      ---
++      name: shared
++      description: Shared skill.
++      ---
++    '';
++    overridden.text = ''
++      ---
++      name: overridden
++      description: Shared skill overridden by Claude Code.
++      ---
++    '';
++    test-plugin.text = ''
++      ---
++      name: test-plugin
++      description: Shared skill overridden by a Claude Code plugin.
++      ---
++    '';
++  };
++
++  programs.claude-code = {
++    enable = true;
++    enableSkillsIntegration = true;
++    skills = {
++      test-skill = ./test-skill.md;
++      overridden = ''
++        ---
++        name: overridden
++        description: Claude Code skill.
++        ---
++      '';
++    };
++    plugins.test-plugin = ./test-plugin;
++  };
++
++  nmt.script = ''
++    skills=home-files/.claude/skills
++
++    assertFileRegex $skills/shared/SKILL.md '^description: Shared skill\.$'
++    assertFileContent $skills/test-skill/SKILL.md ${./test-skill.md}
++    assertFileRegex $skills/overridden/SKILL.md '^description: Claude Code skill\.$'
++    assertFileContent $skills/test-plugin/.claude-plugin/plugin.json \
++      ${./test-plugin/.claude-plugin/plugin.json}
++    assertPathNotExists $skills/test-plugin/SKILL.md
++  '';
++}

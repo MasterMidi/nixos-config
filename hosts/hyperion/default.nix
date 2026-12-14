@@ -28,6 +28,7 @@
             self.homeModules.git-hyperion
             self.homeModules.k8s-cluster-administration
             self.homeModules.opencode-copilot
+            self.homeModules.agent-skills
             self.homeModules.jujutsu-hyperion
           ];
         }

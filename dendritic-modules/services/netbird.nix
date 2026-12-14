@@ -30,7 +30,7 @@
           listenAddress = backendAddress;
           exposedAddress = "https://${domain}:443";
           stunPorts = [ 3478 ];
-          # NetBird only supports selecting the metrics port; the firewall keeps it private.
+
           metricsPort = 9090;
           healthcheckAddress = "127.0.0.1:9000";
           logLevel = "info";

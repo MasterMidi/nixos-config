@@ -9,7 +9,7 @@
     profiles."nix.default" = {
       isDefault = true;
       settings = {
-        # For Thunderbird GNOME theme:
+
         "svg.context-properties.content.enabled" = true;
         "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
       };
@@ -34,7 +34,7 @@
         address = "home@michael-graversen.dk";
         userName = "home@michael-graversen.dk";
         realName = "Michael Andreas Graversen";
-        passwordCommand = "cat ${config.sops.secrets.HOME_MICHAEL_GRAVERSEN_DK.path}"; # Maybe create an EMAIL secret, that has sub secrets, if possible
+        passwordCommand = "cat ${config.sops.secrets.HOME_MICHAEL_GRAVERSEN_DK.path}";
         signature.text = ''
           Mvh. ${realName}
         '';
@@ -76,12 +76,10 @@
           remote = "https://dav.simply.com/calendars/home@michael-graversen.dk/home@michael-graversen.dk/";
           passwordCommand = "cat ${config.sops.secrets.HOME_MICHAEL_GRAVERSEN_DK.path}";
         };
-        # remote = {
-        #   type = "caldav";
-        #   userName = "home@michael-graversen.dk";
+
         #   remote = "https://dav.simply.com/calendars/home@michael-graversen.dk/home@michael-graversen.dk/";
         #   passwordCommand = "cat ${config.sops.secrets.HOME_MICHAEL_GRAVERSEN_DK.path}";
-        # };
+
       };
     };
   };

@@ -11,26 +11,25 @@
           packages = with pkgs; [
             nixfmt
             nixfmt-tree
-            nerdfix # fix nerdfont symbols in text files
+            nerdfix
             nurl
             nix-prefetch # prefetch urls to get hash
-            nix-tree # visualize nix store
-            nix-output-monitor # monitor nix build output
-            nix-index # prebuilt-index nix store
-            nix-melt # view flake.lock files
-            nix-init # quick start to packaging projects
-            statix # find anti-patterns in nix code
-            nix-du # disk usage of nix store
+            nix-tree
+            nix-output-monitor
+            nix-index
+            nix-melt
+            nix-init
+            statix
+            nix-du
             nixos-generators
             nix-inspect
             tack # pin manager for flake inputs (see .tack/pins.toml)
 
-            # secret management
             sops
             ssh-to-age
 
-            flake-checker # healthcheck for flake.lock files
-            deploy-rs # deploy nixos to remote servers
+            flake-checker
+            deploy-rs
 
             nixos-facter
 

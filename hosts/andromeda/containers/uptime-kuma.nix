@@ -40,16 +40,9 @@
         environment = {
           AUTOKUMA__KUMA__URL = "http://kuma:${toString uptime-kuma.networking.ports.webui.internal}";
           AUTOKUMA__KUMA__USERNAME = "admin";
-          # AUTOKUMA__KUMA__CALL_TIMEOUT: 5
-          # AUTOKUMA__KUMA__CONNECT_TIMEOUT: 5
-          # AUTOKUMA__TAG_NAME = "AutoKuma";
-          # AUTOKUMA__TAG_COLOR: "#42C0FB"
-          # AUTOKUMA__DEFAULT_SETTINGS: |-
+
           #    docker.docker_container: {{container_name}}
-          #    http.max_redirects: 10
-          #    \*.max_retries: 3
-          # AUTOKUMA__SNIPPETS__WEB: |-
-          #    {{container_name}}_http.http.name: {{container_name}} HTTP
+
           #    {{container_name}}_http.http.url: https://{{@0}}:{{@1}}
           #    {{container_name}}_docker.docker.name: {{container_name}} Docker
           #    {{container_name}}_docker.docker.docker_container: {{container_name}}

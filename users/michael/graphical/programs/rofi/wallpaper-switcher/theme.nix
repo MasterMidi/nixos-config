@@ -29,8 +29,6 @@ in
 {
   "@import" = "colors.rasi";
 
-  # Main Window
-
   window = {
     enabled = true;
     fullscreen = false;
@@ -45,8 +43,6 @@ in
     background-color = mkLiteral "transparent";
   };
 
-  # Main Box
-
   mainbox = {
     enabled = true;
     children = map mkLiteral [
@@ -55,8 +51,6 @@ in
     ];
     background-color = background-colour;
   };
-
-  # Input
 
   inputbar = {
     horizontal-align = mkLiteral "0.5";
@@ -103,8 +97,6 @@ in
     placeholder-color = mkLiteral "inherit";
   };
 
-  # Listview
-
   listview = {
     enabled = true;
     columns = 7;
@@ -114,7 +106,7 @@ in
     cycle = true;
     dynamic = true;
     scrollbar = false;
-    # TODO= make it vertical scroll
+
     layout = mkLiteral "vertical";
     reverse = true;
     fixed-height = true;
@@ -130,8 +122,6 @@ in
     border-radius = mkLiteral "10px";
     background-color = alternate-background;
   };
-
-  # Elements
 
   element = {
     enabled = true;

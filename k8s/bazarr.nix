@@ -25,7 +25,7 @@ in
     Deployment.${app} = {
       spec = {
         replicas = 1;
-        # Recreate prevents multiple pods from locking the database/config files
+
         strategy.type = "Recreate";
         selector.matchLabels = { inherit app; };
         template = {

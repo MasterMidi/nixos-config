@@ -41,19 +41,9 @@
     };
   };
 
-  # prometheus exporters
-  # services.prometheus.exporters = {
-  #   exportarr-bazarr = {
-  #     enable = true;
-  #     user = "michael";
-  #     group = "users";
   #     url = "http://localhost:${
   #       config.virtualisation.oci-containers.compose.mediaserver.containers.bazarr.networking.ports.webui.host
-  #       |> builtins.toString
-  #     }";
-  #     openFirewall = true;
+
   #     apiKeyFile = config.sops.secrets.BAZARR_API_KEY.path;
-  #     port = 9081;
-  #   };
-  # };
+
 }

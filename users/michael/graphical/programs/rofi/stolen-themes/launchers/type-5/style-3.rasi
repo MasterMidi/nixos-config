@@ -1,13 +1,5 @@
-/**
- *
- * Author : Aditya Shakya (adi1090x)
- * Github : @adi1090x
- * 
- * Rofi Theme File
- * Rofi Version: 1.7.3
- **/
 
-/*****----- Configuration -----*****/
+
 configuration {
 	modi:                       "drun,filebrowser,window";
     show-icons:                 true;
@@ -19,14 +11,12 @@ configuration {
 	window-format:              "Class : {c}\nWorkspace : {w}";
 }
 
-/*****----- Global Properties -----*****/
 * {
     font:                        "Iosevka Nerd Font 10";
 }
 
-/*****----- Main Window -----*****/
 window {
-    /* properties for window widget */
+    
     transparency:                "real";
     location:                    center;
     anchor:                      center;
@@ -35,7 +25,7 @@ window {
     x-offset:                    0px;
     y-offset:                    0px;
 
-    /* properties for all widgets */
+    
     enabled:                     true;
     margin:                      0px;
     padding:                     0px;
@@ -44,7 +34,6 @@ window {
     background-color:            white;
 }
 
-/*****----- Main Box -----*****/
 mainbox {
     enabled:                     true;
     spacing:                     15px;
@@ -53,7 +42,6 @@ mainbox {
     children:                    [ "inputbar", "mode-switcher", "listview" ];
 }
 
-/*****----- Inputbar -----*****/
 inputbar {
     enabled:                     true;
     spacing:                     15px;
@@ -88,7 +76,6 @@ entry {
     horizontal-align:            0.0;
 }
 
-/*****----- Listview -----*****/
 listview {
     enabled:                     true;
     columns:                     1;
@@ -106,7 +93,6 @@ listview {
     cursor:                      "default";
 }
 
-/*****----- Elements -----*****/
 element {
     enabled:                     true;
     spacing:                     10px;
@@ -144,7 +130,6 @@ element-text {
     horizontal-align:            0.0;
 }
 
-/*****----- Mode Switcher -----*****/
 mode-switcher{
     enabled:                     true;
     expand:                      false;
@@ -164,7 +149,6 @@ button selected {
     text-color:                  black;
 }
 
-/*****----- Message -----*****/
 error-message {
     padding:                     20px;
     background-color:            white;

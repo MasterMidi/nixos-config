@@ -52,7 +52,6 @@ stdenv.mkDerivation {
     nodejs
   ];
 
-  # Adding npmConfigHook and manually passing fetchNpmDeps was resulting in ENOTCACHED errors
   postConfigure = ''
     ln -sf ${frontendModules}/lib/node_modules/otbr-web/node_modules ./src/web/web-service/frontend/
   '';

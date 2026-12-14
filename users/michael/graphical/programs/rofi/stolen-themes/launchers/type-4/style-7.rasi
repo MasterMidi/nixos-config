@@ -1,13 +1,5 @@
-/**
- *
- * Author : Aditya Shakya (adi1090x)
- * Github : @adi1090x
- * 
- * Rofi Theme File
- * Rofi Version: 1.7.3
- **/
 
-/*****----- Configuration -----*****/
+
 configuration {
 	modi:                       "drun";
     show-icons:                 true;
@@ -19,7 +11,6 @@ configuration {
 	window-format:              "{w} · {c} · {t}";
 }
 
-/*****----- Global Properties -----*****/
 @import                          "shared/colors.rasi"
 @import                          "shared/fonts.rasi"
 
@@ -49,9 +40,8 @@ configuration {
     alternate-active-foreground: var(background);
 }
 
-/*****----- Main Window -----*****/
 window {
-    /* properties for window widget */
+    
     transparency:                "real";
     location:                    center;
     anchor:                      center;
@@ -61,7 +51,7 @@ window {
     x-offset:                    0px;
     y-offset:                    0px;
 
-    /* properties for all widgets */
+    
     enabled:                     true;
     margin:                      0px;
     padding:                     0px;
@@ -72,7 +62,6 @@ window {
     background-color:            @background-colour;
 }
 
-/*****----- Main Box -----*****/
 mainbox {
     enabled:                     true;
     spacing:                     20px;
@@ -85,7 +74,6 @@ mainbox {
     children:                    [ "inputbar", "listview" ];
 }
 
-/*****----- Inputbar -----*****/
 inputbar {
     enabled:                     true;
     spacing:                     10px;
@@ -122,7 +110,6 @@ entry {
     horizontal-align:            0.5;
 }
 
-/*****----- Listview -----*****/
 listview {
     enabled:                     true;
     columns:                     1;
@@ -152,7 +139,6 @@ scrollbar {
     background-color:            @alternate-background;
 }
 
-/*****----- Elements -----*****/
 element {
     enabled:                     true;
     spacing:                     10px;
@@ -216,7 +202,6 @@ element-text {
     horizontal-align:            0.0;
 }
 
-/*****----- Mode Switcher -----*****/
 mode-switcher{
     enabled:                     true;
     spacing:                     10px;
@@ -242,7 +227,6 @@ button selected {
     text-color:                  var(selected-normal-foreground);
 }
 
-/*****----- Message -----*****/
 message {
     enabled:                     true;
     margin:                      0px;

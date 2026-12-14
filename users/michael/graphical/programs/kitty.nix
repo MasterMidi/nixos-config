@@ -2,8 +2,8 @@
 {
   programs.kitty = {
     enable = true;
-    shellIntegration.enableBashIntegration = false; # When true, makes starship fail on first load for some reason
-    # theme = "Gruvbox Material Dark Hard";
+    shellIntegration.enableBashIntegration = false;
+
     font = {
       name = "${builtins.head config.fonts.fontconfig.defaultFonts.monospace}";
       size = 11;

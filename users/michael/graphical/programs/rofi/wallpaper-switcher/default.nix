@@ -33,7 +33,7 @@ let
     if isAttrs value then
       let
         toRasiKeyValue = generators.toKeyValue { mkKeyValue = mkKeyValue { }; };
-        # Remove null values so the resulting config does not have empty lines
+
         configStr = toRasiKeyValue (filterAttrs (_: v: v != null) value);
       in
       ''

@@ -1,13 +1,5 @@
-/**
- *
- * Author : Aditya Shakya (adi1090x)
- * Github : @adi1090x
- * 
- * Rofi Theme File
- * Rofi Version: 1.7.3
- **/
 
-/*****----- Configuration -----*****/
+
 configuration {
 	modi:                       "drun";
     show-icons:                 true;
@@ -15,11 +7,9 @@ configuration {
 	drun-display-format:        "{name}";
 }
 
-/*****----- Global Properties -----*****/
 @import                          "shared/colors.rasi"
 @import                          "shared/fonts.rasi"
 
-/*****----- Main Window -----*****/
 window {
     transparency:                "real";
     location:                    center;
@@ -39,7 +29,6 @@ window {
     cursor:                      "default";
 }
 
-/*****----- Main Box -----*****/
 mainbox {
     enabled:                     true;
     spacing:                     0px;
@@ -52,7 +41,6 @@ mainbox {
     children:                    [ "listview", "entry" ];
 }
 
-/*****----- Inputbar -----*****/
 entry {
     enabled:                     true;
     expand:                      false;
@@ -66,7 +54,6 @@ entry {
     horizontal-align:            0.5;
 }
 
-/*****----- Listview -----*****/
 listview {
     enabled:                     true;
     columns:                     3;
@@ -96,7 +83,6 @@ scrollbar {
     background-color:            @background-alt;
 }
 
-/*****----- Elements -----*****/
 element {
     enabled:                     true;
     spacing:                     15px;
@@ -133,7 +119,6 @@ element-text {
     horizontal-align:            0.5;
 }
 
-/*****----- Message -----*****/
 error-message {
     padding:                     15px;
     border:                      0px solid;

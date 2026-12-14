@@ -12,7 +12,6 @@ window#waybar {
 	color: #cdd6f4
 }
 
-
 #clock,
 #pulseaudio,
 #network,
@@ -55,7 +54,7 @@ window#waybar {
 	margin: 5px 5px 5px 5px;
 	border-radius: 10px;
 	padding: 0px 12px;
-	/*border-right: solid 1px #282738;*/
+	
 }
 
 #clock {
@@ -69,7 +68,7 @@ window#waybar {
 	margin-top: 0px;
 	margin-bottom: 0px;
 	font-weight: bold;
-	/*border-left: solid 1px #282738;*/
+	
 }
 
 #network {
@@ -95,7 +94,7 @@ window#waybar {
 	border-radius: 0px 24px 0px 0px;
 	margin: 0px 0px 0px 0px;
 	padding: 0 20px 0 13px;
-	/*border-right: solid 1px #282738;*/
+	
 	font-size: 20px;
 }
 
@@ -111,8 +110,8 @@ window#waybar {
 background: #2e3440;
 	padding: 0px 5px 0px 10px;
 border-radius: 10px;
-	/*border-left: solid 1px #282738;*/
-	/*border-right: solid 1px #282738;*/
+	
+	
 	margin: 5px 7px;
 	font-weight: normal;
 	font-style: normal;
@@ -124,8 +123,8 @@ border-radius: 10px;
 	padding-left: 10px;
 	padding-right: 5px;
 	border-radius: 10px;
-	/*border-left: solid 1px #282738;*/
-	/*border-right: solid 1px #282738;*/
+	
+	
 	margin-top: 5px;
 	margin-bottom: 5px;
 	font-weight: normal;
@@ -137,8 +136,8 @@ border-radius: 10px;
 	padding-left: 15px;
 	padding-right: 15px;
 	border-radius: 10px;
-	/*border-left: solid 1px #282738;*/
-	/*border-right: solid 1px #282738;*/
+	
+	
 	margin-top: 5px;
 	margin-bottom: 5px;
 	font-weight: normal;

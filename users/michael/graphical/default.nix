@@ -24,14 +24,13 @@
       };
     };
 
-    services.mpris-proxy.enable = true; # media player mpris proxy
-    services.playerctld.enable = true; # media player control
+    services.mpris-proxy.enable = true;
+    services.playerctld.enable = true;
 
     home.packages = with pkgs; [
       prusa-slicer
       jellyfin-desktop
 
-      # Tools
       xdg-utils
       envsubst
       jq
@@ -44,10 +43,8 @@
       obsidian
       overskride
 
-      # misc
       pipes-rs
 
-      # Fonts
       nerd-fonts.jetbrains-mono
       inter
     ];

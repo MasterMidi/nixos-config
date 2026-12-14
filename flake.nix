@@ -2,24 +2,23 @@
   outputs =
     { self, ... }@args:
     let
-      # flake-parts needs the flake output arguments (incl. self) as `inputs`,
+
       # so merge them over the tack-resolved pins
       inputs = args // ((import ./.tack) { overrides = args.tackOverrides or { }; });
     in
     inputs.flake-parts.lib.mkFlake { inherit inputs; } {
-      debug = true; # needed for nixd options evaluation
+      debug = true;
 
       imports = [
         {
           # tack keeps pins outside flake.lock, so flake-parts' `self.inputs` is
-          # empty and it cannot derive perSystem's default `pkgs` from
+
           # inputs'.nixpkgs. Provide it from the tack-resolved nixpkgs pin.
           perSystem = { system, ... }: {
             _module.args.pkgs = inputs.nixpkgs.legacyPackages.${system};
           };
         }
 
-        # Enable builtin and external modules
         inputs.flake-parts.flakeModules.flakeModules
         inputs.flake-parts.flakeModules.modules
         inputs.home-manager.flakeModules.home-manager
@@ -31,20 +30,18 @@
         ./infra
 
         ./modules/nixos
-        # ./modules/flakes
 
-        ./hosts/meridian # Laptop
-        ./hosts/andromeda # Nas / Server
+        ./hosts/meridian
+        ./hosts/andromeda
         ./hosts/aether # Hetzner vps
-        ./hosts/zenith # Workstation
+        ./hosts/zenith
         ./hosts/callisto # Raspi 5
-        ./hosts/hyperion # wsl work laptop
+        ./hosts/hyperion
         ./hosts/voyager
-        ./hosts/pyxis # live USB rescue stick
+        ./hosts/pyxis
 
         # ./hosts/eris # Raspi 3
-        # ./hosts/polaris # Old asus laptop
-        # ./hosts/altair # spare server
+
       ];
 
       systems = [
@@ -60,12 +57,12 @@
           ...
         }:
         let
-          # 1. Instantiate easykubenix with your configuration
+
           eknBuild = import inputs.easykubenix {
             inherit pkgs;
             modules = [
               ./k8s
-              # You can add more modules here
+
             ];
           };
           validateScript = pkgs.writeShellScriptBin "validate" ''

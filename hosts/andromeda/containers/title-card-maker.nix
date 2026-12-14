@@ -4,10 +4,10 @@
     containers = {
       title-card-maker = {
         image = "collinheist/titlecardmaker:develop";
-        # autoUpdate = "registry";
+
         networking = {
           networks = [ "default" ];
-          # aliases = ["titleCardMaker"];
+
         };
         environment = {
           TCM_MISSING = "/config/missing.yml";
@@ -42,29 +42,8 @@
         sync_specials = false;
       };
 
-      # jellyfin = {
       #   url = "http://jellyfin:8096/";
       #   api_key = config.sops.placeholder.JELLYFIN_TCM_API_KEY;
-      #   username = "admin";
-      #   sync = [
-      #     {
-      #       card_directory = "/config/cards";
-      #       mode = "sync";
-      #     }
-      #     {
-      #       file = "/config/jellyfin_sync_tv.yml";
-      #       libraries = [
-      #         "Shows"
-      #       ];
-      #     }
-      #     {
-      #       file = "/config/jellyfin_sync_anime.yml";
-      #       libraries = [
-      #         "Anime"
-      #       ];
-      #     }
-      #   ];
-      # };
 
       sonarr = {
         url = "http://${builtins.head config.virtualisation.oci-containers.compose.mediaserver.containers.sonarr.networking.aliases}:${toString config.virtualisation.oci-containers.compose.mediaserver.containers.sonarr.networking.ports.webui.internal}/api/v3/";

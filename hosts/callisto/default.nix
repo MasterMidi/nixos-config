@@ -15,8 +15,7 @@
         ./configuration.nix
         ./config.nix
         {
-          # Hardware specific configuration, see section below for a more complete
-          # list of modules
+
           imports = with inputs.nixos-raspberrypi.nixosModules; [
             raspberry-pi-5.base
             raspberry-pi-5.page-size-16k
@@ -24,17 +23,11 @@
             raspberry-pi-5.bluetooth
           ];
         }
-        # ./containers
-        # ./secrets
-        # ./disko.nix
 
-        # profiles
         ../../profiles/common.nix
         self.nixosModules.nix
         self.nixosModules.sops
-        # ../../profiles/vpn.nix
 
-        # Users
         ../../users/root/common.nix
         ../../users/michael/server
       ];

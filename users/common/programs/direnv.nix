@@ -6,7 +6,7 @@
     nix-direnv.enable = true;
     silent = true;
     config = {
-      warn_timeout = 0; # Disable timeout warning
+      warn_timeout = 0;
     };
   };
 }

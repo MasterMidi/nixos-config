@@ -4,16 +4,12 @@ configuration {
 	drun-display-format: "{name}";
 	font: "JetBrainsMono NF Bold 11";
 
-	//hover-select:				 true;
-	//me-select-entry:			 "";
-	//me-accept-entry:			 "MousePrimary";
+	
+	
+	
 }
 
-//----- Global Properties -----//
-
 @import "colors.rasi"
-
-//----- Main Window -----//
 
 window {
 	enabled: true;
@@ -29,15 +25,11 @@ window {
 	background-color: transparent;
 }
 
-//----- Main Box -----//
-
 mainbox {
 	enabled: true;
 	children: [ "inputbar", "listview"];
 	background-color: @background;
 }
-
-//----- Input -----//
 
 inputbar {
 	horizontal-align: 0.5;
@@ -81,8 +73,6 @@ entry {
 	placeholder-color: inherit;
 }
 
-//----- Listview -----//
-
 listview {
 	enabled: true;
 	columns: 7;
@@ -92,7 +82,7 @@ listview {
 	cycle: true;
 	dynamic: true;
 	scrollbar: false;
-	/* TODO: make it vertical scroll */
+	
 	layout: vertical;
 	reverse: true;
 	fixed-height: true;
@@ -108,8 +98,6 @@ scrollbar {
 	border-radius: 10px;
 	background-color: @background-alt;
 }
-
-//----- Elements -----//
 
 element {
 	enabled: true;

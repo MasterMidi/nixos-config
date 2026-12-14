@@ -22,7 +22,7 @@
           { name, config, ... }:
           {
             options = {
-              # --- Target Configuration ---
+
               directories = lib.mkOption {
                 type = lib.types.nonEmptyListOf lib.types.path;
                 description = "List of directories to scan for duplicates.";
@@ -56,7 +56,6 @@
                 description = "Sort output based on the order of directory arguments (maps to `-O`).";
               };
 
-              # --- Action Configuration ---
               action = lib.mkOption {
                 type = lib.types.enum [
                   "print"
@@ -94,7 +93,6 @@
                 description = "Reverse the sort order (maps to `-i`).";
               };
 
-              # --- Filtering ---
               noHidden = lib.mkOption {
                 type = lib.types.bool;
                 default = true;
@@ -111,7 +109,6 @@
                 description = "List of extension/size/string filters passed to `-X`.";
               };
 
-              # --- Advanced / Performance ---
               hashDatabase = lib.mkOption {
                 type = lib.types.bool;
                 default = false;

@@ -39,9 +39,9 @@ in
   };
 
   config = mkIf cfg.enable {
-    # boot.extraModulePackages = [
+
     #   pkgs.linuxPackages_zen.kvmfr
-    # ];
+
     boot.extraModulePackages = with config.boot.kernelPackages; [
       (pkgs.callPackage ./kvmfr-package.nix { inherit kernel; })
     ];

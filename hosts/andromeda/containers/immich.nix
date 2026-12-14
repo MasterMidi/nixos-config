@@ -14,7 +14,7 @@ in
     containers = rec {
       immich-server = rec {
         image = "ghcr.io/immich-app/immich-server:${immichVersion}";
-        # user = "1000:100";
+
         networking = {
           networks = [
             "default"
@@ -34,7 +34,6 @@ in
           IMMICH_PORT = "2283";
           UPLOAD_LOCATION = "./library";
 
-          # Database
           DB_HOSTNAME = "database";
           DB_DATABASE_NAME = immich-postgres.environment.POSTGRES_DB;
           DB_USERNAME = immich-postgres.environment.POSTGRES_USER;
@@ -51,7 +50,7 @@ in
         ];
         labels = [
           "traefik.enable=true"
-          # increase readingTimeouts for the entrypoint used here
+
           "traefik.http.routers.immich.entrypoints=local"
           "traefik.http.routers.immich.rule=Host(`immich.mgrlab.dk`)"
           "traefik.http.services.immich.loadbalancer.server.port=${toString networking.ports.webui.internal}"
@@ -91,7 +90,7 @@ in
       };
       immich-postgres = {
         image = "ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:5f6a838e4e44c8e0e019d0ebfe3ee8952b69afc2809b2c25f7b0119641978e91";
-        # user = "1000:100";
+
         networking = {
           networks = [ "immich" ];
           aliases = [ immich-server.environment.DB_HOSTNAME ];

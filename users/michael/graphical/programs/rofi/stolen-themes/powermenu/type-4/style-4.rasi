@@ -1,20 +1,11 @@
-/**
- *
- * Author : Aditya Shakya (adi1090x)
- * Github : @adi1090x
- * 
- * Rofi Theme File
- * Rofi Version: 1.7.3
- **/
 
-/*****----- Configuration -----*****/
+
 configuration {
     show-icons:                 false;
 }
 
-/*****----- Global Properties -----*****/
 * {
-    /* Resolution : 1920x1080 */
+    
     mainbox-spacing:             100px;
     mainbox-margin:              150px 400px;
     message-margin:              0px 350px;
@@ -28,7 +19,7 @@ configuration {
     textbox-font:                "Iosevka Nerd Font 16";
     element-text-font:           "feather Bold 64";
 
-    /* Gradients */
+    
     gradient-1:                  linear-gradient(45, #1E98FD, #06FDA5);
     gradient-2:                  linear-gradient(0, #F971C6, #7A72EC);
     gradient-3:                  linear-gradient(70, #FFD56F, #FF6861);
@@ -57,7 +48,6 @@ configuration {
     foreground-selected:         white;
 }
 
-/*****----- Main Window -----*****/
 window {
     transparency:                "real";
     location:                    center;
@@ -67,7 +57,6 @@ window {
     background-image:            var(background-window);
 }
 
-/*****----- Main Box -----*****/
 mainbox {
     enabled:                     true;
     spacing:                     var(mainbox-spacing);
@@ -76,7 +65,6 @@ mainbox {
     children:                    [ "dummy", "inputbar", "listview", "message", "dummy" ];
 }
 
-/*****----- Inputbar -----*****/
 inputbar {
     enabled:                     true;
     background-color:            transparent;
@@ -94,7 +82,6 @@ prompt {
     text-color:                  var(foreground-normal);
 }
 
-/*****----- Message -----*****/
 message {
     enabled:                     true;
     margin:                      var(message-margin);
@@ -111,7 +98,6 @@ textbox {
     horizontal-align:            0.5;
 }
 
-/*****----- Listview -----*****/
 listview {
     enabled:                     true;
     expand:                      false;
@@ -130,7 +116,6 @@ listview {
     cursor:                      "default";
 }
 
-/*****----- Elements -----*****/
 element {
     enabled:                     true;
     padding:                     var(element-padding);

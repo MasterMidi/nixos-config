@@ -1,19 +1,7 @@
 #!/usr/bin/env bash
-# function Extract for common file formats
-#
-# This is a Bash function called "extract" that is designed to extract a variety of file formats.
-# It takes one or more arguments, each of which represents a file or path that needs to be extracted.
-# If no arguments are provided, the function displays usage instructions.
-#
+
 # This bash script allows to download a file from Github storage https://github.com/xvoland/Extract/blob/master/extract.sh
-#
-# Usage:
-#     extract <path/file_name>.<zip|rar|bz2|gz|tar|tbz2|tgz|Z|7z|xz|ex|tar.bz2|tar.gz|tar.xz|.zlib|.cso|.zst>
-#
-# Example:
-# $ extract file_name.zip
-#
-# Author: Vitalii Tereshchuk, 2013
+
 # Web:    https://dotoca.net
 # Github: https://github.com/xvoland/Extract/blob/master/extract.sh
 
@@ -22,7 +10,7 @@ IFS="$(printf '\n\t')"
 
 extract() {
 	if [ $# -eq 0 ]; then
-		# display usage if no parameters given
+
 		echo "Usage: extract <path/file_name>.<zip|rar|bz2|gz|tar|tbz2|tgz|Z|7z|xz|ex|tar.bz2|tar.gz|tar.xz|.zlib|.cso|.zst>"
 		echo "       extract <path/file_name_1.ext> [path/file_name_2.ext] [path/file_name_3.ext]"
 	fi
@@ -36,7 +24,7 @@ extract() {
 		*.cbt | *.tar.gz | *.tar.xz | *.tgz | *.txz | *.tar)
 			tar xzvf "$n"
 			;;
-		*.tar.bz2 | *.tbz2) # bz2 tar formats
+		*.tar.bz2 | *.tbz2)
 			tar xjf "$n"
 			;;
 		*.lzma)

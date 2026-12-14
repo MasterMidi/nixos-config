@@ -4,7 +4,7 @@
     containers = {
       searxng = {
         image = "searxng/searxng";
-        # autoUpdate = "registry";
+
         networking = {
           networks = [ "default" ];
           aliases = [ "searxng" ];

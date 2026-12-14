@@ -7,14 +7,14 @@
         inherit inputs self;
       };
       modules = [
-        inputs.nixos-hardware.nixosModules.lenovo-yoga-7-14ARH7-amdgpu # TODO: create custom version for Lenovo Yoga Slim 7 Pro 14ACH5 82MS
+        inputs.nixos-hardware.nixosModules.lenovo-yoga-7-14ARH7-amdgpu
 
         self.nixosModules.hyprland
         self.nixosModules.hyprlock
         self.nixosModules.tailscale
         self.nixosModules.netbird-client
         self.nixosModules.pangolin-client
-        # self.nixosModules.nix-builder
+
         self.nixosModules.laptop-power-management
         self.nixosModules.lenovo-yoga-7-14ARH7-power-management
         self.nixosModules.zed
@@ -31,7 +31,6 @@
         ./system.nix
         ./user-interface.nix
 
-        # profiles
         ../../profiles/common.nix
         self.nixosModules.fw-updates
         self.nixosModules.avahi
@@ -42,7 +41,6 @@
         self.nixosModules.sound-wh-1000xm3
         self.nixosModules.boot-splash-screen
 
-        # Users
         ../../users/root/common.nix
         ../../users/michael/meridian
         {

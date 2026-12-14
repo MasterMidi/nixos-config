@@ -99,7 +99,7 @@
       };
 
       tracker = {
-        # Private trackers
+
         "cow.milkie.cc" = {
           tag = "milkie";
         };
@@ -113,7 +113,6 @@
           tag = "infinity";
         };
 
-        # Public trackers
         "nyaa" = {
           tag = "nyaa";
         };
@@ -204,7 +203,7 @@
           max_seeding_time = "1 months";
           min_seeding_time = "72 hours";
           min_num_seeds = 5;
-          cleanup = false; # TODO: set to true
+          cleanup = false;
           resume_torrent_after_change = true;
           add_group_to_tag = true;
         };
@@ -220,7 +219,7 @@
           max_seeding_time = "1 months";
           min_seeding_time = "5 days";
           min_num_seeds = 5;
-          cleanup = false; # TODO: set to true
+          cleanup = false;
           resume_torrent_after_change = true;
           add_group_to_tag = true;
         };

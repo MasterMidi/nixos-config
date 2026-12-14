@@ -5,10 +5,7 @@
   ...
 }:
 let
-  # Discovery and the JMAP host must reach Stalwart without a Pangolin login
-  # or path rewrite. mail.michael-graversen.dk lets JMAP clients discover
-  # from the email domain (Sterna Mail probes mail.<domain>/.well-known/jmap
-  # because the apex hosts the external website, not Stalwart).
+
   stalwartDiscoveryRule = lib.concatMapStringsSep " || " (hostname: "Host(`${hostname}`)") [
     "autoconfig.michael-graversen.dk"
     "autodiscover.michael-graversen.dk"
@@ -36,10 +33,7 @@ let
       plugins = {
         badger = {
           moduleName = "github.com/fosrl/badger";
-          # v1.8.0+ needed for Pangolin >= 1.25 (permanent redirects). Pangolin's
-          # auto-migration only rewrites the traefik config at the standard
-          # config/traefik/traefik_config.yml path, which we don't use (the file
-          # is mounted from the nix store only into the traefik container), so
+
           # the plugin version must be bumped manually and traefik restarted.
           version = "v1.8.0";
         };
@@ -61,7 +55,7 @@ let
           dnsChallenge = {
             provider = "cloudflare";
           };
-          email = "home@michael-graversen.dk"; # REPLACE THIS WITH YOUR EMAIL
+          email = "home@michael-graversen.dk";
           storage = "/letsencrypt/acme.json";
           caServer = "https://acme-v02.api.letsencrypt.org/directory";
         };
@@ -107,7 +101,7 @@ let
       };
 
       routers = {
-        # Discovery must reach Stalwart without a Pangolin login or path rewrite.
+
         stalwart-discovery-redirect = {
           rule = stalwartDiscoveryRule;
           service = "stalwart-discovery";
@@ -130,9 +124,8 @@ let
           };
         };
 
-        # HTTP to HTTPS redirect router
         main-app-router-redirect = {
-          rule = "Host(`tunnel.mgrlab.dk`)"; # REPLACE THIS WITH YOUR DOMAIN
+          rule = "Host(`tunnel.mgrlab.dk`)";
           service = "next-service";
           entryPoints = [ "web" ];
           middlewares = [ "redirect-to-https" ];
@@ -140,7 +133,7 @@ let
 
         # Next.js router (handles everything except API and WebSocket paths)
         next-router = {
-          rule = "Host(`tunnel.mgrlab.dk`) && !PathPrefix(`/api/v1`)"; # REPLACE THIS WITH YOUR DOMAIN
+          rule = "Host(`tunnel.mgrlab.dk`) && !PathPrefix(`/api/v1`)";
           service = "next-service";
           entryPoints = [ "websecure" ];
           tls = {
@@ -156,7 +149,7 @@ let
 
         # API router (handles /api/v1 paths)
         api-router = {
-          rule = "Host(`tunnel.mgrlab.dk`) && PathPrefix(`/api/v1`)"; # REPLACE THIS WITH YOUR DOMAIN
+          rule = "Host(`tunnel.mgrlab.dk`) && PathPrefix(`/api/v1`)";
           service = "api-service";
           entryPoints = [ "websecure" ];
           tls = {
@@ -166,7 +159,7 @@ let
 
         # WebSocket router
         ws-router = {
-          rule = "Host(`tunnel.mgrlab.dk`)"; # REPLACE THIS WITH YOUR DOMAIN
+          rule = "Host(`tunnel.mgrlab.dk`)";
           service = "api-service";
           entryPoints = [ "websecure" ];
           tls = {
@@ -185,7 +178,7 @@ let
         next-service = {
           loadBalancer = {
             servers = [
-              { url = "http://pangolin:3002"; } # Next.js server
+              { url = "http://pangolin:3002"; }
             ];
           };
         };
@@ -241,10 +234,7 @@ let
     gerbil = {
       start_port = 51820;
       base_endpoint = "tunnel.mgrlab.dk";
-      # use_subdomain was removed from the config schema in newer Pangolin
-      # (silently ignored); subdomain routing is now unconditional.
-      # block_size / site_block_size / subnet_group are kept at their current
-      # values on purpose so existing site/client IP allocations don't shift.
+
       block_size = 24;
       site_block_size = 30;
       subnet_group = "100.89.137.0/20";
@@ -262,19 +252,16 @@ let
       disable_signup_without_invite = true;
       disable_user_create_org = true;
       allow_raw_resources = true;
-      # allow_base_domain_resources no longer exists in the config schema and is ignored.
+
     };
   };
 in
 {
   virtualisation.oci-containers.compose.tunnel = {
     enable = true;
-    # Dual-stack the bridge so the published Gerbil/Traefik ports
-    # (80/443 TCP and QUIC, 51820/21820 WireGuard) also accept inbound
-    # IPv6: netavark only installs the IPv6 DNAT rules for published
-    # ports when the network itself has IPv6 enabled. The existing
+
     # tunnel-default network must be recreated for this to take effect
-    # (restart podman-compose-tunnel-root.target after switching).
+
     networks.default = {
       ipv6 = true;
     };
@@ -289,17 +276,9 @@ in
           "/containers/pangolin/config:/app/config"
           "${config.sops.templates.PANGOLIN_CONFIG.path}:/app/config/config.yml:rw"
         ];
-        # healthcheck = {
-        #   cmd = [
-        #     "CMD"
-        #     "curl"
-        #     "-f"
+
         #     "http://localhost:3001/api/v1/"
-        #   ];
-        #   interval = "3s";
-        #   timeout = "3s";
-        #   retries = 5;
-        # };
+
       };
       gerbil = {
         image = "ghcr.io/fosrl/gerbil:1.6.0";
@@ -322,15 +301,13 @@ in
               internal = 51820;
               protocol = "udp";
             };
-            # Gerbil >= 1.4 relay / NAT hole-punch UDP port (pangolin
-            # gerbil.clients_start_port, default 21820). Without this, clients
-            # on restricted networks can't relay through the server.
+
             wireguardRelay = {
               host = 21820;
               internal = 21820;
               protocol = "udp";
             };
-            # QUIC/http3 for the traefik entrypoints (traefik shares gerbil's netns)
+
             traefikHttpsQuic = {
               host = 443;
               internal = 443;
@@ -342,8 +319,7 @@ in
         dependsOn = [ "pangolin" ];
         commands = [
           # Gerbil >= 1.5: --remoteConfig takes the API base URL; gerbil appends
-          # /gerbil/get-config and /gerbil/receive-bandwidth itself (old deep
-          # URLs are still normalized, but use the canonical form).
+
           # --reportBandwidthTo is deprecated and ignored in gerbil >= 1.5.
           "--reachableAt=http://gerbil:3004"
           "--generateAndSaveKeyTo=/var/config/key"
@@ -359,7 +335,7 @@ in
       };
       traefik = {
         # Pangolin >= 1.25 requires traefik >= 3.6 for all load balancing
-        # options to work; v3.7.19 is the latest stable v3 line (v3.8 is RC).
+
         image = "docker.io/traefik:v3.7.19";
         networking = {
           networks = [ "container:gerbil" ];
@@ -372,7 +348,7 @@ in
           "${traefikDynamicConfig}:/etc/traefik/dynamic_config.yml:ro"
           "/containers/pangolin/config/letsencrypt:/letsencrypt"
 
-          "/var/run/podman/podman.sock:/var/run/docker.sock:ro" # to discover other containers with label configs
+          "/var/run/podman/podman.sock:/var/run/docker.sock:ro"
         ];
         environment = {
           CF_API_EMAIL = "home@michael-graversen.dk";

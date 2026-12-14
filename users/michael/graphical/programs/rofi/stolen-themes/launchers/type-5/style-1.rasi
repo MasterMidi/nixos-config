@@ -1,13 +1,5 @@
-/**
- *
- * Author : Aditya Shakya (adi1090x)
- * Github : @adi1090x
- * 
- * Rofi Theme File
- * Rofi Version: 1.7.3
- **/
 
-/*****----- Configuration -----*****/
+
 configuration {
 	modi:                       "drun";
     show-icons:                 false;
@@ -15,14 +7,12 @@ configuration {
 	drun-display-format:        ">>      {name} [<span weight='light' size='small'><i>({generic})</i></span>]";
 }
 
-/*****----- Global Properties -----*****/
 * {
     font:                        "Grape Nuts 14";
 }
 
-/*****----- Main Window -----*****/
 window {
-    /* properties for window widget */
+    
     transparency:                "real";
     location:                    center;
     anchor:                      center;
@@ -31,7 +21,7 @@ window {
     x-offset:                    0px;
     y-offset:                    0px;
 
-    /* properties for all widgets */
+    
     enabled:                     true;
     margin:                      0px;
     padding:                     0px;
@@ -42,7 +32,6 @@ window {
     background-image:            url("~/.config/rofi/images/paper.png", none);
 }
 
-/*****----- Main Box -----*****/
 mainbox {
     enabled:                     true;
     spacing:                     8px;
@@ -55,7 +44,6 @@ mainbox {
     children:                    [ "inputbar", "listview" ];
 }
 
-/*****----- Inputbar -----*****/
 inputbar {
     enabled:                     true;
     spacing:                     0px;
@@ -105,7 +93,6 @@ num-rows {
     text-color:                  inherit;
 }
 
-/*****----- Listview -----*****/
 listview {
     enabled:                     true;
     columns:                     1;
@@ -135,7 +122,6 @@ scrollbar {
     background-color:            transparent;
 }
 
-/*****----- Elements -----*****/
 element {
     enabled:                     true;
     spacing:                     0px;
@@ -175,7 +161,6 @@ element-text {
     horizontal-align:            0.0;
 }
 
-/*****----- Message -----*****/
 error-message {
     padding:                     20px;
     border:                      0px solid;

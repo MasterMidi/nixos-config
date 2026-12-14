@@ -1,4 +1,4 @@
-{pkgs, ... }:
+{ pkgs, ... }:
 {
   imports = [
     ./bashmount.nix
@@ -8,7 +8,7 @@
   ];
 
   home.sessionVariables = {
-    # Setup XDG
+
     XDG_CACHE_HOME = "$HOME/.cache";
     XDG_CONFIG_HOME = "$HOME/.config";
     XDG_DATA_HOME = "$HOME/.local/share";
@@ -23,9 +23,8 @@
     XDG_PICTURES_DIR = "$HOME/Pictures";
     XDG_VIDEOS_DIR = "$HOME/Videos";
 
-    # Misc values
     EDITOR = "nano";
   };
 
-  home.packages = with pkgs; [gh];
+  home.packages = with pkgs; [ gh ];
 }

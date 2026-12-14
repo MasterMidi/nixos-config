@@ -9,7 +9,7 @@ let
   # ssh_enabled + reachable_externally; sub1 belongs to Longhorn and has SSH
   # disabled). The sub-account is chrooted into its own home directory, so
   # repository paths are relative to it. SSH/SFTP runs on port 23 and
-  # authenticates with a dedicated key in OpenSSH format, installed on the
+
   # sub-account via `install-ssh-key`. Public key:
   # ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK6ckaamET/BKcu0Erzq8EqODm2aNW/gUclRZ25ZqHSX aether-restic-storagebox
   storageboxAlias = "hetzner-storagebox";
@@ -29,7 +29,7 @@ let
       "--keep-weekly 4"
       "--keep-monthly 6"
     ];
-    # Verify a random 2% of the repository data after every backup run.
+
     checkOpts = [ "--read-data-subset=2%" ];
     timerConfig = {
       Persistent = true;
@@ -39,7 +39,7 @@ let
 in
 {
   # restic's sftp backend shells out to ssh(1); the backup services run as
-  # root, so the system-wide client config below is what gets picked up.
+
   programs.ssh.hosts.${storageboxAlias} = {
     order = 100;
     hostname = "u560578-sub2.your-storagebox.de";
@@ -48,7 +48,7 @@ in
     identityFile = sshKeyFile;
     identitiesOnly = true;
     # The Storage Box drops idle SFTP connections; keep them alive through
-    # long scans of mostly-unchanged data.
+
     serverAliveInterval = 60;
     serverAliveCountMax = 240;
   };
@@ -112,15 +112,13 @@ in
 
     stalwart = common // {
       # RocksDB under db/ is crash-safe (WAL), so a file-level snapshot of the
-      # running service recovers to a consistent state, like after a crash.
-      # stalwart-migrate holds the migration state directory that any later
-      # rollback needs; it stays backed up while the v0.16 fallback is only
+
       # in restic history (plans/stalwart-v1-migration.md, Phase 4).
       paths = [
         "/var/lib/stalwart"
         "/var/lib/stalwart-migrate"
       ];
-      # Rebuilt from the nix store on every start / by the migration tool.
+
       exclude = [
         "/var/lib/stalwart/webui"
         "/var/lib/stalwart/cache"

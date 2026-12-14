@@ -131,21 +131,17 @@ in
       )
     );
 
-    # ot-ctl can be used to query the router instance
     environment.systemPackages = [ cfg.package ];
 
-    # Make sure we have ipv6 support, and that forwarding is enabled
     networking.enableIPv6 = true;
     boot.kernel.sysctl = {
       "net.ipv4.conf.all.forwarding" = 1;
       "net.ipv6.conf.all.forwarding" = 1;
 
-      # Make sure we accept IPv6 router advertisements from the local network interface
       "net.ipv6.conf.${cfg.backboneInterface}.accept_ra" = 2;
       "net.ipv6.conf.${cfg.backboneInterface}.accept_ra_rt_info_max_plen" = 64;
     };
 
-    # OTBR needs to publish its addresses via avahi
     services.avahi = {
       enable = true;
       settings.publish = {
@@ -157,9 +153,9 @@ in
 
     # Synchronize the services with the unit files defined in the source pacakge
     systemd.services = {
-      # Sync with: src/agent/otbr-agent.service.in
+
       # Manually added otbr-firewall calls because they are handled inside platform-specific scripts
-      # The agent keeps its local state in /var/lib/thread
+
       otbr-agent = {
         description = "OpenThread Border Router Agent";
         wantedBy = [ "multi-user.target" ];
@@ -217,7 +213,6 @@ in
         ];
       };
 
-      # Sync with: src/web/otbr-web.service.in
       otbr-web = lib.mkIf cfg.web.enable {
         description = "OpenThread Border Router Web Interface";
         after = [ "otbr-agent.service" ];

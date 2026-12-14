@@ -8,8 +8,7 @@
     let
       lenovo-power-menu = pkgs.writeShellApplication {
         name = "lenovo-power-menu";
-        # We declare gum and coreutils as runtime dependencies.
-        # They are available strictly to this script without polluting the global system PATH.
+
         runtimeInputs = [
           pkgs.gum
           pkgs.coreutils
@@ -100,10 +99,8 @@
       users.groups.acpi = { };
       users.users.michael.extraGroups = [ "acpi" ];
 
-      # The procfs interface is recreated at boot, so restore group access after loading modules.
       systemd.tmpfiles.rules = [ "Z /proc/acpi/call 0660 root acpi - -" ];
 
-      # Add our packaged script to the system environment
       environment.systemPackages = [
         lenovo-power-menu
       ];

@@ -28,7 +28,6 @@ let
             # Use the appropriate runtime (e.g., nvidia)
             runtimeClassName = if name == "nvidia" then "nvidia" else null;
 
-            # Ensure pods only land on nodes with this hardware
             nodeSelector."${nodeLabel}" = "true";
 
             containers = lib.mkNamedList {
@@ -54,13 +53,12 @@ let
       };
     };
 
-  # Common Env Vars mapped from a typical Immich .env
   commonEnv = lib.mkNamedList {
     DB_HOSTNAME.value = "${app}-postgres";
     DB_USERNAME.value = "postgres";
     DB_DATABASE_NAME.value = "immich";
     REDIS_HOSTNAME.value = "${app}-redis";
-    # Ensure this secret is created in your cluster!
+
     DB_PASSWORD.valueFrom.secretKeyRef = {
       name = "immich-secrets";
       key = "DB_PASSWORD";
@@ -93,7 +91,7 @@ in
       spec = {
         accessModes = [ "ReadWriteOnce" ];
         storageClassName = "longhorn";
-        resources.requests.storage = "50Gi"; # Adjust based on your photo library size
+        resources.requests.storage = "50Gi";
       };
     };
 
@@ -136,14 +134,14 @@ in
           };
         };
         selector.app = "${app}-postgres";
-        clusterIP = "None"; # Headless service
+        clusterIP = "None";
       };
     };
 
     Deployment."${app}-postgres" = {
       spec = {
         replicas = 1;
-        strategy.type = "Recreate"; # Mandatory for RWO volumes
+        strategy.type = "Recreate";
         selector.matchLabels.app = "${app}-postgres";
         template = {
           metadata.labels.app = "${app}-postgres";
@@ -182,9 +180,6 @@ in
       };
     };
 
-    # ==========================================
-    # 4. Immich Machine Learning
-    # ==========================================
     Service."${app}-machine-learning" = {
       spec = {
         ports = lib.mkNamedList {
@@ -201,12 +196,9 @@ in
       name = "nvidia";
       imageType = "cuda";
       resourceName = "nvidia.com/gpu";
-      nodeLabel = "nvidia.com/gpu.present"; # Or your specific K3s label
+      nodeLabel = "nvidia.com/gpu.present";
     };
 
-    # ==========================================
-    # 5. Immich Server (Main App)
-    # ==========================================
     Service."${app}-server" = {
       spec = {
         ports = lib.mkNamedList {

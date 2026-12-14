@@ -31,8 +31,7 @@
   };
 
   sops.templates.AURA_CONFIG = {
-    # owner = config.users.users.michael.name;
-    # group = config.users.groups.users.name;
+
     restartUnits = [
       config.virtualisation.oci-containers.compose.mediaserver.containers.aura.unitName
     ];

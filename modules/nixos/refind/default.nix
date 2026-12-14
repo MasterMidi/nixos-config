@@ -1,6 +1,5 @@
 # https://gist.github.com/betaboon/97abed457de8be43f89e7ca49d33d58d
-# TODO: resize background image to resolution (if provided)
-# TODO: add limit to number of entries
+
 {
   config,
   lib,
@@ -17,23 +16,19 @@ let
 
   installPath = "${efi.efiSysMountPoint}/efi/refind";
 
-  # Function to convert structured settings into extraConfig strings
   settingsToConfig =
     settings:
     concatStringsSep "\n" (mapAttrsToList (name: value: "${name} ${toString value}") settings);
 
-  # Function to handle includes separately
   includesToConfig =
     includes: concatStringsSep "\n" (map (include: "include ${toString include}") includes);
 
-  # Assuming theme provides a 'theme.conf' at its root
   defaultThemeInclude = if theme != null then [ "themes/${theme.pname}/theme.conf" ] else [ ];
 
-  # Function to assemble extraConfig with newlines between sections
   assembleExtraConfig =
     parts:
     let
-      filteredParts = filter (part: part != "") parts; # Remove empty parts
+      filteredParts = filter (part: part != "") parts;
     in
     concatStringsSep "\n" filteredParts;
 
@@ -65,7 +60,6 @@ let
 
     timeout = if config.boot.loader.timeout != null then config.boot.loader.timeout else "";
 
-    # Merge settings and includes into extraConfig
     extraConfig = assembleExtraConfig [
       (includesToConfig (cfg.include ++ defaultThemeInclude))
       (settingsToConfig cfg.settings)
@@ -146,7 +140,6 @@ in
       }
     ];
 
-    # Configuration that uses the theme
     environment.systemPackages = [ pkgs.refind ] ++ lib.optional (theme != null) theme;
 
     boot.loader.grub.enable = mkDefault false;
@@ -166,7 +159,7 @@ in
 
       activationScripts.copyTheme = {
         text = "${copyThemeScript}/bin/copy-refind-theme";
-        # deps = {"mount-boot"}; # Ensure /boot is mounted before copying
+
       };
     };
 

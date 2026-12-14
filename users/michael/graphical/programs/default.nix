@@ -2,16 +2,16 @@
 {
   imports = [
     ./discord
-    # ./mpv
+
     ./nautilus
     ./rofi
     ./waybar
     ./wlogout
     ./firefox.nix
-    # ./hyprlock.nix
+
     ./kitty.nix
     ./spotify.nix
-    # ./thunderbird.nix
+
     ./zathura.nix
     ./cliphist.nix
     ./mako.nix

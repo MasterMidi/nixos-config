@@ -27,7 +27,7 @@
         ./home-assistant.nix
         ./ncps.nix
 
-        ../../profiles/common.nix
+        self.nixosModules.common
         self.nixosModules.fw-updates
         self.nixosModules.avahi
         self.nixosModules.nix
@@ -35,6 +35,12 @@
 
         ../../users/root/common.nix
         ../../users/michael/server
+
+        {
+          home-manager.users.michael.imports = [
+            self.homeModules.k8s-cluster-administration
+          ];
+        }
       ];
     };
 

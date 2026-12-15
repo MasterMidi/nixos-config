@@ -1,7 +1,7 @@
 { ... }:
 {
   flake.nixosModules.facter =
-    { config,... }:
+    { config, ... }:
     {
       hardware.facter = {
         reportPath = ./. + "/reports/${config.networking.hostName}-facter.json";

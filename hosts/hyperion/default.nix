@@ -13,9 +13,9 @@
         self.nixosModules.zed
         ./configuration.nix
 
-        ../../profiles/common.nix
+        self.nixosModules.common
 
-        ../../profiles/k3s/kubectl.nix
+        self.nixosModules.k8s-cluster-administration
         self.nixosModules.nix-interactive-machine
         self.nixosModules.sops
 

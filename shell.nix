@@ -9,6 +9,7 @@
         devshell = {
           name = "nixos-config";
           packages = with pkgs; [
+            jujutsu
             nixfmt
             nixfmt-tree
             nerdfix
@@ -99,6 +100,16 @@
         };
 
         commands = lib.mapAttrsToList (name: value: value // { name = name; }) {
+          lint-nix = {
+            category = "nixos";
+            help = "lint a jj revision with statix without rewriting it";
+            command = ''
+              if [ "$#" -eq 0 ]; then
+                set -- -r @
+              fi
+              exec jj run --ignore-changes --root "$@" -- ${lib.getExe pkgs.statix} check
+            '';
+          };
           dply = {
             category = "deploy";
             help = "deploy to remote server";

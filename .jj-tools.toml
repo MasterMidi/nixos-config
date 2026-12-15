@@ -1,0 +1,6 @@
+#:schema https://docs.jj-vcs.dev/latest/config-schema.json
+# Opt in with jj --config-file .jj-tools.toml from the repository root.
+
+[fix.tools.nixfmt]
+command = ["nixfmt", "--filename=$path"]
+patterns = ["glob:'**/*.nix'"]

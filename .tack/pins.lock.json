@@ -208,17 +208,22 @@
     "lastModified": 1796541329,
     "public": true,
     "patched": {
-      "path": "/nix/store/nyx38s60mj7y6rqx5q3x6wdw91pdpbiy-source",
-      "narHash": "sha256-mQipoZ9TQo7DPO6nfPEsbnO4N+jW2Upefg0rtrrUnyg=",
+      "path": "/nix/store/vacpaz5yspvbsdn53bszfcxdvm905brm-source",
+      "narHash": "sha256-gXcp/s9F2Jd8rqxrVTqb0ih426m+tzfV4JzTLurixMg=",
       "lastModified": 1796541329,
       "patches": [
         {
           "source": "patches/nixpkgs/tuxedo-master.patch",
           "file": "patches/nixpkgs/tuxedo-master.patch",
           "sha256": "8723a8a71548c1b0bbcdd2ba57bb4c8785f53c1fde8983eac1902508813ef270"
+        },
+        {
+          "source": "patches/nixpkgs/displaylink-fetch.patch",
+          "file": "patches/nixpkgs/displaylink-fetch.patch",
+          "sha256": "61c22e16d22c28acbefc9e0ec255d48a19b8966edcf9608afb03451bf5e38f07"
         }
       ],
-      "diff": "2c6a7beb35a79f816656024a91c2700ca6293d5d8c797b648f4612b4df25e151"
+      "diff": "5e94e6a9a6073d844fe7b093ba822af5106f833d80ee554d743e346e10764a1a"
     }
   },
   "rust-overlay": {

@@ -101,6 +101,11 @@ Update its revision, source hash, and Cargo hash together, then run
 release has the required features, run
 `tack patch rm nixpkgs patches/nixpkgs/tuxedo-master.patch`.
 
+`.tack/patches/nixpkgs/displaylink-fetch.patch` replaces DisplayLink's manual
+store import with a hash-pinned Synaptics download. Refresh its URL and hash
+together when nixpkgs bumps the driver. See README.md for the EULA and the
+local-build cache warning.
+
 ## Common Workflows
 
 - Test changes: `git add -A && nixos-rebuild dry-build --flake .#<hostname>`

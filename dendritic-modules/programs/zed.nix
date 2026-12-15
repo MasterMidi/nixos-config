@@ -13,6 +13,7 @@
       };
 
       environment.systemPackages = with pkgs; [
+        nixd # Zed's Nix extension looks for it on the local or remote host's PATH.
         nodejs
       ];
 

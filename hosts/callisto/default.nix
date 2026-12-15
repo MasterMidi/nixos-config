@@ -24,7 +24,7 @@
           ];
         }
 
-        ../../profiles/common.nix
+        self.nixosModules.common
         self.nixosModules.nix
         self.nixosModules.sops
 

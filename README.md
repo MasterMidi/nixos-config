@@ -137,7 +137,6 @@ dply <machine-name>
 ├── hosts/<hostname>/      # Per-host configs (astronomy names)
 ├── dendritic-modules/     # Shared nixos + home-manager modules
 ├── modules/nixos/         # Custom NixOS modules
-├── profiles/              # Reusable profile modules
 ├── users/                 # Home-manager configs
 ├── pkgs/                  # Custom packages
 ├── secrets/               # Shared SOPS secrets (per-host under hosts/<h>/secrets)

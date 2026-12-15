@@ -31,7 +31,8 @@
         ./system.nix
         ./user-interface.nix
 
-        ../../profiles/common.nix
+        self.nixosModules.common
+        self.nixosModules.k8s-cluster-administration
         self.nixosModules.fw-updates
         self.nixosModules.avahi
         self.nixosModules.nix-interactive-machine

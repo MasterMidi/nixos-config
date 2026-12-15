@@ -37,10 +37,11 @@
         ./system.nix
         ./virtualization.nix
 
-        ../../profiles/common.nix
+        self.nixosModules.common
+        self.nixosModules.k8s-cluster-administration
         self.nixosModules.fw-updates
         self.nixosModules.avahi
-        ../../profiles/monitor-control.nix
+        self.nixosModules.monitor-control
         self.nixosModules.nix-interactive-machine
         self.nixosModules.sops
         self.nixosModules.bluetooth

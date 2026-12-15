@@ -34,7 +34,6 @@ verify the target, explain the issue and ask the user to handle cleanup manually
 ├── dendritic-modules/ # shared nixos + home-manager modules
 ├── modules/nixos/      # custom NixOS modules
 ├── pkgs/              # custom packages
-├── profiles/          # reusable profile modules
 ├── users/             # home-manager configs
 ├── secrets/           # shared SOPS secrets; hosts/<h>/secrets/ per host
 ├── infra/             # terranix/OpenTofu

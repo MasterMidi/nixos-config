@@ -169,13 +169,34 @@ provider-generated IDs — those stay in sops and OpenTofu state.
 
 The development shell includes various tools for working with NixOS configurations:
 
-- **nixpkgs-fmt** - Nix code formatter
+- **nixfmt** - Nix code formatter (`nix fmt` formats the tree)
 - **statix** - Linting and anti-pattern detection
 - **nix-output-monitor (nom)** - Better build output
 - **nix-tree** - Visualize nix store
 - **deploy-rs** - Deployment tool
 - **sops** - Secret management
 - **nixos-generators** - Generate various system images **(deprecated: see `hosts/pyxis` for the nixpkgs-native live-ISO pattern)**
+
+### Jujutsu merges and checks
+
+With the Home Manager Jujutsu config active, `jj new main feature` starts a
+merge change described as `Merge feature into main`. The first parent is the
+destination; additional parents appear in order. Parent names prefer local
+bookmarks, then remote bookmarks, then short change IDs. Single-parent changes
+still start without a description, and `jj new -m ...` overrides the template.
+
+From the repository root in `nix develop`:
+
+```sh
+# Format changed Nix files in the working-copy change and any descendants.
+jj --config-file .jj-tools.toml fix -s @
+
+# Lint Nix files in the working-copy revision without rewriting changes.
+lint-nix
+
+# Or lint a different revision.
+lint-nix -r main
+```
 
 ### Available Commands
 

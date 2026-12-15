@@ -31,6 +31,8 @@
             self.homeModules.devenv
             self.homeModules.tuxedo
             self.homeModules.zed
+            self.homeModules.mistral-vibe
+            self.homeModules.agent-skills
           ];
         }
       ];

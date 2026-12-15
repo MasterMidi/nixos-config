@@ -142,7 +142,7 @@ dply <machine-name>
 ├── pkgs/                  # Custom packages
 ├── secrets/               # Shared SOPS secrets (per-host under hosts/<h>/secrets)
 ├── infra/                 # Terranix/OpenTofu
-├── k8s/                   # Kubernetes manifests (easykubenix)
+├── k8s/                   # easykubenix flake outputs (default.nix) and cluster config (cluster.nix)
 └── scripts/               # Utility scripts
 ```
 

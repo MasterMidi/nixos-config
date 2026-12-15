@@ -38,7 +38,7 @@ verify the target, explain the issue and ask the user to handle cleanup manually
 ├── users/             # home-manager configs
 ├── secrets/           # shared SOPS secrets; hosts/<h>/secrets/ per host
 ├── infra/             # terranix/OpenTofu
-├── k8s/               # kubernetes manifests
+├── k8s/               # easykubenix flake outputs (default.nix) and cluster config (cluster.nix)
 └── .tack/pins.toml    # flake input pins (see below)
 ```
 

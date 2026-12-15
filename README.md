@@ -85,6 +85,12 @@ nixos-rebuild build --flake .#daniel
 nixos-rebuild build --flake .#nova
 ```
 
+Meridian's DisplayLink package fetches its pinned installer directly from
+Synaptics. Review and accept the [DisplayLink EULA](https://www.synaptics.com/products/displaylink-usb-graphics-software-ubuntu-63)
+before building. For a local-only build, disable the fleet cache upload hook
+before building or deploying this configuration: the hook normally uploads
+locally built paths and their dependencies.
+
 ### Applying a Configuration
 
 To switch to a new configuration:

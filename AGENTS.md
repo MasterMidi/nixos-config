@@ -9,6 +9,15 @@ For version-control work in a Jujutsu checkout, load the repository's OpenCode
 list` and pass its name explicitly when forgetting or removing it. If you can't
 verify the target, explain the issue and ask the user to handle cleanup manually.
 
+## Global Personal Layer
+
+My personal global agent instructions live at `~/.config/agents/AGENTS.md`,
+deployed from this repo by home-manager
+(`users/michael/common/programs/agents/`) — edit them there, never in
+place. Bridge symlinks expose the same file to OpenCode, Zed and Mistral
+Vibe. Cross-project memory lives in `~/.config/agents/memory/` (index:
+`MEMORY.md`, one file per topic). This file wins when the two conflict.
+
 ## Critical Rules (Never Break These)
 
 1. **Formatting**: `pkgs.nixfmt` only (`nixfmt-rfc-style` is an alias for it).
@@ -44,6 +53,21 @@ verify the target, explain the issue and ask the user to handle cleanup manually
 Naming: files `lowercase-with-hyphens.nix`, nix vars/options `camelCase`, env
 vars/secrets `SCREAMING_SNAKE_CASE`, entry points `default.nix`. Hosts use
 astronomy names.
+
+## Context Routing
+
+Load only what the task needs: read the "Read first" files, skip the rest.
+Area READMEs are the second context layer; keep them short and current.
+
+| Task type | Read first | Skip | Tools |
+|---|---|---|---|
+| k8s service change | `k8s/README.md`, `k8s/cluster.nix`, `k8s/<service>.nix`, `inventory/data/domains.nix` (its FQDN) | `hosts/*`, `infra/*` | NixOS MCP (unstable) |
+| host config change | `hosts/README.md`, `hosts/<host>/` (and its README if present), `inventory/data/hosts.nix` | `k8s/*`, `infra/*` | NixOS MCP |
+| user / home-manager change | `users/README.md`, the relevant profile under `users/` | `k8s/*`, `infra/*` | NixOS MCP |
+| new service end-to-end | this file, `plans/README.md`, `k8s/README.md` | — | NixOS MCP |
+| infra / terranix | `infra/README.md`, `plans/README.md` | `k8s/*`, `hosts/*` | tofu (dev shell) |
+| secrets | the "New secrets" workflow above, the scope's `secrets.sops.yaml` | — | sops, usops |
+| flake inputs / pinning | the "Flake inputs (tack)" section above | everything else | tack |
 
 ## Fleet inventory (`inventory/`, exposed as `flake.inventory`)
 
@@ -116,6 +140,25 @@ local-build cache warning.
 - Dev shell: `nix develop` (provides nixfmt, statix, sops, deploy-rs, `dply`,
   `evl`, `usops`)
 
+## Task Workspaces (staged work)
+
+For any task bigger than a trivial fix:
+
+1. Create a jj workspace next to the main checkout:
+   `jj workspace add ../nixos-<task>` (never inside it).
+2. Copy the stage folders from `plans/_template/task/` into the workspace.
+3. Run stages in order (01-plan, 02-implement, 03-verify). Each stage's
+   CONTEXT.md names what to read, what to do, where to write `output.md`,
+   and where to STOP for review.
+4. A stage is not done until the human approves its output.
+5. When the task ships: write learnings back (repo facts here or in
+   `decisions/`; cross-project lessons to global memory), then
+   `jj workspace forget <name>` and clean up.
+
+Note for Mistral Vibe: a workspace outside the repo is outside the trusted
+folder, so this AGENTS.md is not auto-loaded there. Run
+`vibe --add-dir <main-checkout>` or read this file explicitly at stage 01.
+
 ## Module Pattern
 
 Standard custom-module shape: `options.<path>` with `lib.mkOption` /
@@ -126,3 +169,12 @@ Hosts opt into Tuxedo by importing `self.homeModules.tuxedo`. Configure it
 through `programs.tuxedo.settings`: Home Manager links the generated TOML into
 `$XDG_CONFIG_HOME/tuxedo/config.toml`, so in-app settings cannot be saved.
 Back up or move an existing config before the first activation.
+
+## Memory and Decisions
+
+After a task ships, write durable lessons back. Rule of thumb: if the lesson
+would still matter in a different project, it goes to global memory
+(`~/.config/agents/memory/`); if it only matters here, it goes into this file
+or a dated note in `decisions/` — e.g. `decisions/2026-12-stalwart-v1.md`,
+recording *why* a change was made (create the folder with the first note).
+Never write secrets, tokens, keys or private IPs to either location.

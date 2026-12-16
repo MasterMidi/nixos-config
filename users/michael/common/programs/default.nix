@@ -1,6 +1,7 @@
 { pkgs, ... }:
 {
   imports = [
+    ./agents
     ./bashmount.nix
     ./fzf.nix
     ./lazygit.nix

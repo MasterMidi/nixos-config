@@ -4,5 +4,4 @@
 - move secrets in with the flake-parts module that uses it?
 - investigate the alternative rust implementation of the user switching for nixos. Was it related to the circus CI project? or the notashelf guy?
 - migrate pangolin to native nixos modules
-- add global agents config to always use jujutsu and never direct git commands (only through jj git ...)
 - add local secret scanner for repo, to prevent secret pushes

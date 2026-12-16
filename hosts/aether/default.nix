@@ -28,8 +28,8 @@
         self.nixosModules.nix
         self.nixosModules.sops
 
-        ../../users/root/common.nix
-        ../../users/michael/server
+        self.nixosModules.users-root
+        self.nixosModules.users-michael-server
       ];
     };
   };

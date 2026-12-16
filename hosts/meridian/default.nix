@@ -42,8 +42,8 @@
         self.nixosModules.sound-wh-1000xm3
         self.nixosModules.boot-splash-screen
 
-        ../../users/root/common.nix
-        ../../users/michael/meridian
+        self.nixosModules.users-root
+        self.nixosModules.users-michael-meridian
         {
           home-manager.users.michael.imports = [
             self.homeModules.git

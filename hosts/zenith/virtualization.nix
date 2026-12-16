@@ -1,6 +1,6 @@
 { self, ... }:
 {
-  imports = [ self.modules.nixos.vfio ];
+  imports = [ self.nixosModules.vfio ];
   # Enable the KVM hypervisor
   boot.kernelModules = [ "kvm-amd" ];
   boot.extraModprobeConfig = "options kvm_amd nested=1";

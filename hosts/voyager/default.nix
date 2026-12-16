@@ -15,7 +15,7 @@
         ./configuration.nix
         ./system.nix
 
-        self.modules.nixos.openthread-border-router
+        self.nixosModules.openthread-border-router
         inputs.nixos-raspberrypi.nixosModules.sd-image
 
         {
@@ -86,8 +86,8 @@
         self.nixosModules.nix
         self.nixosModules.sops
 
-        ../../users/root/common.nix
-        ../../users/michael/server
+        self.nixosModules.users-root
+        self.nixosModules.users-michael-server
       ];
     };
   };

@@ -13,7 +13,8 @@ verify the target, explain the issue and ask the user to handle cleanup manually
 
 My personal global agent instructions live at `~/.config/agents/AGENTS.md`,
 deployed from this repo by home-manager
-(`users/michael/common/programs/agents/`) — edit them there, never in
+(`dendritic-modules/users/_src/michael/common/programs/agents/`) — edit them
+there, never in
 place. Bridge symlinks expose the same file to OpenCode, Zed and Mistral
 Vibe. Cross-project memory lives in `~/.config/agents/memory/` (index:
 `MEMORY.md`, one file per topic). This file wins when the two conflict.
@@ -40,10 +41,13 @@ Vibe. Cross-project memory lives in `~/.config/agents/memory/` (index:
 ├── flake.nix          # flake entry, defines all hosts
 ├── inventory/         # fleet inventory: shared global state (see below)
 ├── hosts/<hostname>/  # per-host configs (meridian, zenith, andromeda, aether, hyperion, voyager, pyxis, callisto)
-├── dendritic-modules/ # shared nixos + home-manager modules
-├── modules/nixos/      # custom NixOS modules
-├── pkgs/              # custom packages
-├── users/             # home-manager configs
+├── dendritic-modules/ # ALL shared aspects: nixos + home-manager modules, user
+│                      # profiles, custom packages. Loaded by import-tree; every
+│                      # .nix file is a flake-parts module setting
+│                      # flake.nixosModules.<name> / flake.homeModules.<name>.
+│                      # Paths containing a `/_` segment (e.g. `_src/`, `_vfio/`)
+│                      # are ignored by import-tree and hold plain NixOS/HM
+│                      # module bodies or package defs referenced by an aspect.
 ├── secrets/           # shared SOPS secrets; hosts/<h>/secrets/ per host
 ├── infra/             # terranix/OpenTofu
 ├── k8s/               # easykubenix flake outputs (default.nix) and cluster config (cluster.nix)
@@ -63,7 +67,7 @@ Area READMEs are the second context layer; keep them short and current.
 |---|---|---|---|
 | k8s service change | `k8s/README.md`, `k8s/cluster.nix`, `k8s/<service>.nix`, `inventory/data/domains.nix` (its FQDN) | `hosts/*`, `infra/*` | NixOS MCP (unstable) |
 | host config change | `hosts/README.md`, `hosts/<host>/` (and its README if present), `inventory/data/hosts.nix` | `k8s/*`, `infra/*` | NixOS MCP |
-| user / home-manager change | `users/README.md`, the relevant profile under `users/` | `k8s/*`, `infra/*` | NixOS MCP |
+| user / home-manager change | `dendritic-modules/users/README.md`, the relevant `users-*` aspect under `dendritic-modules/users/` | `k8s/*`, `infra/*` | NixOS MCP |
 | new service end-to-end | this file, `plans/README.md`, `k8s/README.md` | — | NixOS MCP |
 | infra / terranix | `infra/README.md`, `plans/README.md` | `k8s/*`, `hosts/*` | tofu (dev shell) |
 | secrets | the "New secrets" workflow above, the scope's `secrets.sops.yaml` | — | sops, usops |
@@ -162,8 +166,12 @@ folder, so this AGENTS.md is not auto-loaded there. Run
 ## Module Pattern
 
 Standard custom-module shape: `options.<path>` with `lib.mkOption` /
-`lib.mkEnableOption`, then `config = lib.mkIf cfg.enable { ... }`. Register
-new modules in the module directory's `default.nix`.
+`lib.mkEnableOption`, then `config = lib.mkIf cfg.enable { ... }`. Add new
+aspects as a `<name>.nix` flake-parts module under `dendritic-modules/` setting
+`flake.nixosModules.<name>` (or `flake.homeModules.<name>`); import-tree picks
+it up automatically — no registry to update. Multi-file bodies live in a
+`_`-prefixed sibling directory (ignored by import-tree) referenced by the
+aspect file. Hosts opt in by importing `self.nixosModules.<name>`.
 
 Hosts opt into Tuxedo by importing `self.homeModules.tuxedo`. Configure it
 through `programs.tuxedo.settings`: Home Manager links the generated TOML into

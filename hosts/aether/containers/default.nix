@@ -1,8 +1,8 @@
 { pkgs, self, ... }:
 {
   imports = [
-    self.modules.nixos.compose
-    self.modules.nixos.podman-auto-update
+    self.nixosModules.compose
+    self.nixosModules.podman-auto-update
     ./pangolin
 
     ./vaultwarden.nix

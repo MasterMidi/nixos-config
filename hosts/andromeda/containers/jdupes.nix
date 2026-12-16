@@ -4,7 +4,7 @@ let
   timer = inventory.lib.systemd.slotTimer "jdupes-media";
 in
 {
-  imports = [ self.modules.nixos.jdupes ];
+  imports = [ self.nixosModules.jdupes ];
   services.jdupes = {
     enable = true;
     jobs.torrent-deduplication = {

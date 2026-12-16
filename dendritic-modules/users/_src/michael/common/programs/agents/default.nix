@@ -9,7 +9,7 @@ let
   # The live memory directory lives in the repo checkout so runtime writes
   # are versioned by jj and survive across machines. This requires the
   # checkout to exist at /etc/nixos on every host applying this module.
-  repoMemory = "/etc/nixos/users/michael/common/programs/agents/memory";
+  repoMemory = "/etc/nixos/dendritic-modules/users/_src/michael/common/programs/agents/memory";
 in
 {
   # Static, store-managed canonical file (edits happen in this repo)

@@ -13,6 +13,7 @@
       };
       modules = [
         self.nixosModules.k8s-longhorn
+        self.nixosModules.k8s-cluster-administration
         self.nixosModules.k3s-node-server
         self.nixosModules.k3s-gpu-nvidia-andromeda
         self.nixosModules.tailscale
@@ -33,8 +34,8 @@
         self.nixosModules.nix
         self.nixosModules.sops
 
-        ../../users/root/common.nix
-        ../../users/michael/server
+        self.nixosModules.users-root
+        self.nixosModules.users-michael-server
 
         {
           home-manager.users.michael.imports = [

@@ -22,17 +22,17 @@
         self.nixosModules.thunderbird
         self.nixosModules.gaze-zenith
         self.nixosModules.storagebox-manual
-        self.modules.nixos.llama-cpp-router
+        self.nixosModules.llama-cpp-router
 
         ./services
         ./configuration.nix
         ./development.nix
-        ./gaming.nix
+        self.nixosModules.gaming
         ./graphical.nix
         ./hardware.nix
         self.nixosModules.facter
         ./secrets
-        ./security.nix
+        self.nixosModules.security
         ./sound.nix
         ./system.nix
         ./virtualization.nix
@@ -49,8 +49,8 @@
         self.nixosModules.sound-wh-1000xm3
         self.nixosModules.boot-splash-screen
 
-        ../../users/root/common.nix
-        ../../users/michael/zenith
+        self.nixosModules.users-root
+        self.nixosModules.users-michael-zenith
         {
           home-manager.users.michael.imports = [
             self.homeModules.git

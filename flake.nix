@@ -28,8 +28,6 @@
         ./k8s
         ./inventory/default.nix
 
-        ./modules/nixos
-
         ./hosts/meridian
         ./hosts/andromeda
         ./hosts/aether # Hetzner vps
@@ -47,15 +45,5 @@
         "x86_64-linux"
         "aarch64-linux"
       ];
-
-      perSystem =
-        { pkgs, ... }:
-        {
-          packages.openthread-border-router = pkgs.callPackage ./pkgs/openthread-border-router { };
-        };
-
-      flake.overlays.default = final: prev: {
-        openthread-border-router = prev.callPackage ./pkgs/openthread-border-router { };
-      };
     };
 }

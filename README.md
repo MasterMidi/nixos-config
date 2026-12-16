@@ -135,10 +135,10 @@ dply <machine-name>
 │   ├── lib.nix            #   Pure helpers: parse/compare + systemd/cron formats
 │   └── default.nix        #   lib.evalModules merge; throws once; exposes flake.inventory
 ├── hosts/<hostname>/      # Per-host configs (astronomy names)
-├── dendritic-modules/     # Shared nixos + home-manager modules
-├── modules/nixos/         # Custom NixOS modules
-├── users/                 # Home-manager configs
-├── pkgs/                  # Custom packages
+├── dendritic-modules/     # All shared aspects: nixos + home-manager modules,
+│                          # user profiles (users/) and custom packages, loaded
+│                          # by import-tree; `_`-prefixed paths are ignored and
+│                          # hold plain module/package bodies for an aspect
 ├── secrets/               # Shared SOPS secrets (per-host under hosts/<h>/secrets)
 ├── infra/                 # Terranix/OpenTofu
 ├── k8s/                   # easykubenix flake outputs (default.nix) and cluster config (cluster.nix)

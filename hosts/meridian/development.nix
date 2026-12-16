@@ -1,7 +1,7 @@
 { self, ... }:
 {
   imports = [
-    self.modules.nixos.development
+    self.nixosModules.development
   ];
 
   development = {

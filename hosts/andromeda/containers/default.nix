@@ -1,7 +1,7 @@
 { pkgs, self, ... }:
 {
   imports = [
-    self.modules.nixos.compose
+    self.nixosModules.compose
 
     ./newt.nix
 

@@ -19,8 +19,8 @@
         self.nixosModules.nix-interactive-machine
         self.nixosModules.sops
 
-        ../../users/root/common.nix
-        ../../users/michael/common
+        self.nixosModules.users-root
+        self.nixosModules.users-michael-common
         {
           home-manager.users.michael.imports = [
             self.homeModules.git-hyperion

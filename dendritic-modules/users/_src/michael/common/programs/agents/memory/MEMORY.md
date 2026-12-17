@@ -7,3 +7,4 @@ Never store secrets, tokens, keys or private IPs here.
 Notes:
 
 - [GitHub issue change descriptions](github-issue-change-descriptions.md) — prefix change subjects with the GitHub issue number.
+- [.NET 8 Source Link in Git worktrees](dotnet8-relative-worktrees.md) — work around the unsupported `relativeworktrees` extension for local builds.

@@ -3,6 +3,7 @@
   flake.overlays.default = final: prev: {
     modern-web-guidance = prev.callPackage ./modern-web-guidance { };
     playwright-cli = prev.callPackage ./playwright-cli { };
+    longhorn-cli = prev.callPackage ./longhorn-cli { };
   };
 
   perSystem =
@@ -10,6 +11,7 @@
     {
       packages.modern-web-guidance = pkgs.callPackage ./modern-web-guidance { };
       packages.playwright-cli = pkgs.callPackage ./playwright-cli { };
+      packages.longhorn-cli = pkgs.callPackage ./longhorn-cli { };
     };
 
   flake.homeModules.agent-skills =
@@ -21,12 +23,10 @@
           commit-message.source = ./commit-message;
         };
 
-        # Both packages ship their skill under share/skills/: playwright-cli
-        # the copy bundled in its playwright-core, modern-web-guidance the
-        # official npm distribution of the skill.
         packages = [
           self.packages.${pkgs.system}.modern-web-guidance
           self.packages.${pkgs.system}.playwright-cli
+          self.packages.${pkgs.system}.longhorn-cli
         ];
       };
 
@@ -34,9 +34,11 @@
         # modern-web-guidance shells out to `npx modern-web-guidance@latest`,
         # so its hosts need Node.js (>= 22) on PATH.
         pkgs.nodejs
-        # playwright-cli is packaged in this flake with nixpkgs-provided
-        # browsers wired in; the skill shells out to the binary.
         self.packages.${pkgs.system}.playwright-cli
+        # longhorn-cli is packaged in this flake; the skill shells out to
+        # longhornctl, which needs a cluster-admin kubeconfig (provided by
+        # homeModules.k8s-cluster-administration).
+        self.packages.${pkgs.system}.longhorn-cli
       ];
     };
 }

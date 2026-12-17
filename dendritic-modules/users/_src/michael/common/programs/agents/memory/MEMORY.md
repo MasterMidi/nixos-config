@@ -6,4 +6,4 @@ Never store secrets, tokens, keys or private IPs here.
 
 Notes:
 
-- (none yet — agents add files here as durable lessons are learned)
+- [GitHub issue change descriptions](github-issue-change-descriptions.md) — prefix change subjects with the GitHub issue number.

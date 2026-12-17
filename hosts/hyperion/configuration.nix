@@ -2,6 +2,11 @@
 {
   networking.hostName = "hyperion";
 
+  # WSL terminals never create a logind session, so without lingering the
+  # user manager — and /run/user/1000 — never starts, and anything using
+  # $XDG_RUNTIME_DIR (devenv shells, user services) fails with EACCES.
+  users.users.michael.linger = true;
+
   # NixOS-WSL has no xdg-open integration; xdg-open falls back to $BROWSER
   environment.sessionVariables.BROWSER = lib.getExe pkgs.wsl-open;
 

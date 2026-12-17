@@ -27,5 +27,8 @@
     EDITOR = "nano";
   };
 
-  home.packages = with pkgs; [ gh ];
+  home.packages = with pkgs; [
+    gh
+    wl-clipboard
+  ];
 }

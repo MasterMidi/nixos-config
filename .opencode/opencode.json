@@ -12,7 +12,7 @@
 		"servers": {
 			"nixos": {
 				"type": "local",
-				"command": ["nix", "run", "github:utensils/mcp-nixos/v3.1.1", "--"],
+				"command": ["mcp-nixos"],
 				"protocol": "legacy"
 			}
 		}

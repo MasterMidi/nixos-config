@@ -4,6 +4,7 @@
     modern-web-guidance = prev.callPackage ./modern-web-guidance { };
     playwright-cli = prev.callPackage ./playwright-cli { };
     longhorn-cli = prev.callPackage ./longhorn-cli { };
+    egm = prev.callPackage ./egm { };
   };
 
   perSystem =
@@ -12,6 +13,7 @@
       packages.modern-web-guidance = pkgs.callPackage ./modern-web-guidance { };
       packages.playwright-cli = pkgs.callPackage ./playwright-cli { };
       packages.longhorn-cli = pkgs.callPackage ./longhorn-cli { };
+      packages.egm = pkgs.callPackage ./egm { };
     };
 
   flake.homeModules.agent-skills =
@@ -27,6 +29,14 @@
           self.packages.${pkgs.system}.modern-web-guidance
           self.packages.${pkgs.system}.playwright-cli
           self.packages.${pkgs.system}.longhorn-cli
+        ];
+
+        # egm ships its skills beside the agents/, resources/, and docs/
+        # they resolve via ../../ at run time, so the bundle's skills/
+        # directory is installed as-is rather than reshaped into
+        # share/skills.
+        bundles = [
+          "${self.packages.${pkgs.system}.egm}/skills"
         ];
       };
 

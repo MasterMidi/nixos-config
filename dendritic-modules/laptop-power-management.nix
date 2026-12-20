@@ -19,7 +19,12 @@
       };
 
       powerManagement.enable = true;
+      # PPD owns the cpufreq governor on this machine (amd-pstate-epp only
+      # offers performance/powersave), so powerManagement.cpuFreqGovernor is
+      # deliberately not set: it would spawn a boot service fighting PPD.
       services.power-profiles-daemon.enable = true;
+
+      power-profile-autoswitch.enable = true;
 
       services.logind.settings.Login = {
         HandleLidSwitch = "suspend-then-hibernate";
@@ -32,8 +37,6 @@
 
         HibernateDelaySec = 3600;
       };
-
-      powerManagement.cpuFreqGovernor = "schedutil";
 
       services.auto-cpufreq = {
         enable = false;

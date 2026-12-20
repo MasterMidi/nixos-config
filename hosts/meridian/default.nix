@@ -16,6 +16,7 @@
         self.nixosModules.pangolin-client
 
         self.nixosModules.laptop-power-management
+        self.nixosModules.power-profile-autoswitch
         self.nixosModules.lenovo-yoga-7-14ARH7-power-management
         self.nixosModules.zed
         self.nixosModules.thunderbird

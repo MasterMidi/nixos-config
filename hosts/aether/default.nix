@@ -13,6 +13,7 @@
       };
       modules = [
         inputs.srvos.nixosModules.server
+        inputs.laya-mta-mailtag.nixosModules.default
         self.nixosModules.tailscale
         self.nixosModules.netbird-client
         self.nixosModules.netbird-server

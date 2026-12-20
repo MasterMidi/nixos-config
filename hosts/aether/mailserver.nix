@@ -122,10 +122,71 @@ let
           localIps."0".localIp = "${inventory.hosts.aether.public.ipv4}";
         };
       })
+      (upsert "MtaHook" [ "url" ] {
+        laya = {
+          url = "http://127.0.0.1:8211/";
+          stages."data" = true;
+          # Mail must flow when the tagger is down: skip the hook on error
+          # instead of tempfailing the message.
+          tempFailOnError = false;
+          timeout = 10000;
+        };
+      })
     ]
   );
 in
 {
+  services.laya-mta-mailtag.enable = true;
+
+  systemd.services.llama-laya = {
+    description = "llama.cpp server for the Laya decision model (/v1/systemone API)";
+    after = [ "network.target" ];
+    wantedBy = [ "multi-user.target" ];
+
+    serviceConfig = {
+      ExecStart = "${lib.getExe' pkgs.llama-cpp "llama-server"} --model ${
+        pkgs.fetchurl {
+          url = "https://huggingface.co/ggml-org/Laya-GGUF/resolve/main/Laya-Q8_0.gguf";
+          hash = "sha256-rGpR/Xp5B7yd1h6F9+a5ifV6Y14iMqjwNF9cUcpss+o=";
+        }
+      } --host 127.0.0.1 --port 8210";
+      Restart = "on-failure";
+      RestartSec = "5s";
+
+      DynamicUser = true;
+      NoNewPrivileges = true;
+      PrivateTmp = true;
+      PrivateDevices = true;
+      ProtectSystem = "strict";
+      ProtectHome = true;
+      ProtectClock = true;
+      ProtectControlGroups = true;
+      ProtectKernelLogs = true;
+      ProtectKernelModules = true;
+      ProtectKernelTunables = true;
+      ProtectHostname = true;
+      ProtectProc = "invisible";
+      ProcSubset = "pid";
+      RemoveIPC = true;
+      RestrictAddressFamilies = [
+        "AF_INET"
+        "AF_INET6"
+        "AF_UNIX"
+      ];
+      RestrictNamespaces = true;
+      RestrictRealtime = true;
+      RestrictSUIDSGID = true;
+      SystemCallArchitectures = "native";
+      SystemCallFilter = [
+        "@system-service"
+        "~@privileged"
+      ];
+      LockPersonality = true;
+      MemoryDenyWriteExecute = true;
+      UMask = "0077";
+    };
+  };
+
   # Manually reproduce the nixpkgs service: services.stalwart still targets
 
   users.groups.${group} = {

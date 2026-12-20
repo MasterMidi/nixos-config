@@ -64,6 +64,10 @@ patches = ["https://github.com/nix-community/home-manager/pull/10134.diff", "pat
 [inputs.import-tree]
 url = "gh:vic/import-tree"
 
+[inputs.laya-mta-mailtag]
+url = "git+https://codeberg.org/FernWarden/laya-mta-mailtag?rev=138473877d3565d778f67e13d541f3c35f30a5fc"
+follows = { rust-overlay = "rust-overlay" }
+
 [inputs.ncro]
 url = "gh:manic-systems/ncro"
 

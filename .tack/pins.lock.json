@@ -11,6 +11,7 @@
     "gaze": "github:GunduLabs/gaze",
     "home-manager": "github:nix-community/home-manager",
     "import-tree": "github:vic/import-tree",
+    "laya-mta-mailtag": "git+https://codeberg.org/FernWarden/laya-mta-mailtag?rev=138473877d3565d778f67e13d541f3c35f30a5fc",
     "ncro": "github:manic-systems/ncro",
     "nix-colors": "github:misterio77/nix-colors",
     "nix-gaming": "github:fufexan/nix-gaming",
@@ -136,6 +137,14 @@
     "rev": "eb1b52eaecc57f7c136d07ae8a93e724dfecac46",
     "narHash": "sha256-ljEMTXP/rH0tOvDzc9gzwww6KcHRPRnEHzd9lK48V7s=",
     "lastModified": 1788467110
+  },
+  "laya-mta-mailtag": {
+    "type": "git",
+    "url": "https://codeberg.org/FernWarden/laya-mta-mailtag",
+    "ref": "HEAD",
+    "rev": "138473877d3565d778f67e13d541f3c35f30a5fc",
+    "narHash": "sha256-5i1qfxfnXdGjiEEw57Y4ulxFF9Ssw1wAWlOqexC9jwE=",
+    "lastModified": 1797792203
   },
   "ncro": {
     "type": "github",

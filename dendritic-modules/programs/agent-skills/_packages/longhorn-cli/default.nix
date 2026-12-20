@@ -70,7 +70,7 @@ buildGoModule {
 
     file="''${1:-$PWD/default.nix}"
     grep -q 'pname = "longhorn-cli"' "$file" || {
-      echo "usage: nix run .#longhorn-cli.updateScript -- <dendritic-modules/programs/agent-skills/longhorn-cli/default.nix>" >&2
+      echo "usage: nix run .#longhorn-cli.updateScript -- <dendritic-modules/programs/agent-skills/_packages/longhorn-cli/default.nix>" >&2
       exit 1
     }
     command -v nix >/dev/null || {

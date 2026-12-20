@@ -173,6 +173,11 @@ it up automatically — no registry to update. Multi-file bodies live in a
 `_`-prefixed sibling directory (ignored by import-tree) referenced by the
 aspect file. Hosts opt in by importing `self.nixosModules.<name>`.
 
+Private submodules used by one dendritic module live in
+`dendritic-modules/<name>/_modules/` and are imported explicitly by their
+parent. `import-tree` ignores `/_` paths, so do not register these files as
+independent flake modules.
+
 Hosts opt into Tuxedo by importing `self.homeModules.tuxedo`. Configure it
 through `programs.tuxedo.settings`: Home Manager links the generated TOML into
 `$XDG_CONFIG_HOME/tuxedo/config.toml`, so in-app settings cannot be saved.

@@ -58,6 +58,7 @@
       imports = [
         inputs.determinate.nixosModules.default
         inputs.ncro.nixosModules.ncro
+        ./nix/_modules/ncps-upload.nix
       ];
 
       documentation = {
@@ -115,19 +116,16 @@
 
               "discard-references";
 
-          # Determinate Nixd writes `extra-experimental-features = cnsa flakes
-          # nix-command provenance` into /etc/nix/nix.conf. ncps 0.10.1 on
-          # andromeda rejects narinfo uploads containing the Provenance key
-          # (HTTP 500 "unknown key Provenance"), so we override
-          # extra-experimental-features here — nix.custom.conf is !include'd
-          # last, so this replaces determinate-nixd's list — to drop
-          # `provenance`. The assertion below forces re-evaluation when ncps
-          # is bumped past 0.10.1.
-          extra-experimental-features = [
-            "cnsa"
-            "flakes"
-            "nix-command"
-          ];
+          # NOTE: Determinate Nixd force-enables `cnsa` and `provenance` in the
+          # `extra-experimental-features` line it writes into /etc/nix/nix.conf
+          # *after* the `!include nix.custom.conf`, so they cannot be dropped
+          # from the NixOS side — this list is merged, never replaced. That is
+          # fine for the fleet cache: ncps (0.10.1) rejects narinfo uploads
+          # containing the `Provenance` key, and
+          # dendritic-modules/nix/_modules/ncps-upload.nix works around it by
+          # running the upload client with an isolated NIX_CONF_DIR that has
+          # `provenance` disabled (the key is rendered by the client process,
+          # not the daemon). The daemon still records provenance locally.
 
           # ncro must be the *only* substituter to be fully effective; it
           # proxies the upstreams configured in services.ncro below.
@@ -186,14 +184,6 @@
         dates = "weekly";
       };
 
-      # Auto-push every locally-built path to the fleet cache (ncps on
-
-      nix.settings.post-build-hook = toString (
-        pkgs.writeShellScript "ncps-push" ''
-          ${config.nix.package}/bin/nix copy --to http://andromeda:8501/upload $OUT_PATHS || true
-        ''
-      );
-
       # 100 is the default for user slices and 500 is systemd-coredumpd@
 
       systemd.services.nix-daemon.serviceConfig.OOMScoreAdjust = 250;
@@ -205,11 +195,11 @@
             ncps has moved past 0.10.1 (nixpkgs now provides ${pkgs.ncps.version}).
             ncps 0.10.1 on andromeda rejects narinfo uploads containing the
             "Provenance" key (HTTP 500 "unknown key Provenance"), which is why
-            the `provenance` experimental feature is stripped from
-            extra-experimental-features above. Re-evaluate whether
-            ${pkgs.ncps.version} supports the Provenance narinfo key — if it
-            does, re-enable `provenance` by removing the
-            extra-experimental-features override and this assertion.
+            dendritic-modules/nix/_modules/ncps-upload.nix runs the upload
+            client with an isolated NIX_CONF_DIR that has the `provenance`
+            experimental feature disabled. Re-evaluate whether ${pkgs.ncps.version}
+            accepts the Provenance narinfo key — if it does, drop the isolated
+            config in ncps-upload.nix and this assertion.
           '';
         }
       ];

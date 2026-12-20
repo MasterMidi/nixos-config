@@ -1,19 +1,19 @@
 { self, ... }:
 {
   flake.overlays.default = final: prev: {
-    modern-web-guidance = prev.callPackage ./modern-web-guidance { };
-    playwright-cli = prev.callPackage ./playwright-cli { };
-    longhorn-cli = prev.callPackage ./longhorn-cli { };
-    egm = prev.callPackage ./egm { };
+    modern-web-guidance = prev.callPackage ./_packages/modern-web-guidance { };
+    playwright-cli = prev.callPackage ./_packages/playwright-cli { };
+    longhorn-cli = prev.callPackage ./_packages/longhorn-cli { };
+    egm = prev.callPackage ./_packages/egm { };
   };
 
   perSystem =
     { pkgs, ... }:
     {
-      packages.modern-web-guidance = pkgs.callPackage ./modern-web-guidance { };
-      packages.playwright-cli = pkgs.callPackage ./playwright-cli { };
-      packages.longhorn-cli = pkgs.callPackage ./longhorn-cli { };
-      packages.egm = pkgs.callPackage ./egm { };
+      packages.modern-web-guidance = pkgs.callPackage ./_packages/modern-web-guidance { };
+      packages.playwright-cli = pkgs.callPackage ./_packages/playwright-cli { };
+      packages.longhorn-cli = pkgs.callPackage ./_packages/longhorn-cli { };
+      packages.egm = pkgs.callPackage ./_packages/egm { };
     };
 
   flake.homeModules.agent-skills =

@@ -1,35 +1,7 @@
 { self, ... }:
 {
   flake.homeModules.opencode =
-    { pkgs, config, ... }:
-    let
-
-      # nixpkgs wrapper, so point it at an interpreter that has Vibe's
-      # site-packages on PYTHONPATH. OPENCODE_VIBE_PYTHON must be in the
-
-      vibePython = pkgs.writeShellScriptBin "vibe-python" ''
-        export PYTHONPATH="${pkgs.mistral-vibe}/${pkgs.python3.sitePackages}:${
-          pkgs.lib.concatStringsSep ":" (
-            map (p: "${p}/${pkgs.python3.sitePackages}") pkgs.mistral-vibe.dependencies
-          )
-        }''${PYTHONPATH:+:$PYTHONPATH}"
-        exec ${pkgs.python3}/bin/python3 "$@"
-      '';
-      opencodePackage =
-        if (config.programs.mistral-vibe.enable or false) then
-          pkgs.symlinkJoin {
-            name = "opencode-with-vibe-env";
-
-            meta.mainProgram = "opencode";
-            paths = [ pkgs.opencode ];
-            nativeBuildInputs = [ pkgs.makeWrapper ];
-            postBuild = ''
-              wrapProgram $out/bin/opencode --set OPENCODE_VIBE_PYTHON "${vibePython}/bin/vibe-python"
-            '';
-          }
-        else
-          pkgs.opencode;
-    in
+    { pkgs, ... }:
     {
       home.packages = [
         # Waiting for #554904 (https://github.com/NixOS/nixpkgs/pull/554904)
@@ -55,26 +27,25 @@
       ];
 
       programs.opencode = {
-        package = opencodePackage;
+        package = pkgs.opencode;
         enable = true;
 
         extraPackages = [
           pkgs.nodejs
           pkgs.mcp-nixos
         ];
-        skills.modern-web-guidance = "${pkgs.fetchurl {
-          url = "https://raw.githubusercontent.com/GoogleChrome/modern-web-guidance/9eb7c2884b645e85d6da1731fcaa96f5146f01a6/skills/modern-web-guidance/SKILL.md";
-          hash = "sha256-XCLySx14b0nzNWBvf8qo27H61zsVzI+RngUGAXCa0fk=";
-        }}";
         settings = {
           plugins = [
             "@slkiser/opencode-quota@6.0.0"
 
-            # vibe CLI. Requires mistral-vibe 3.1.x (checked at the version
-            # boundary upstream). Pin = v0.1.6.
-            "github:itsSivvis/opencode-mistral-vibe#75b9b2a15d5c92ddb4b0441a9a316ee035b4e763"
+            # Mistral Vibe as an OpenCode provider over the official vibe-acp
+            # ACP runtime (PVLPM/opencode-vibe-agent). Resolves vibe-acp from
+            # PATH; requires mistral-vibe >= 3.2.2. toolMode defaults to
+            # "opencode": every tool call is one of OpenCode's, bridged into
+            # Vibe's loop.
+            "opencode-vibe-agent@0.5.1"
           ];
-          model = "mistral/zai-glm-5-3";
+          model = "vibe-agent/mistral-5-0-flash";
           default_agent = "learn";
           providers = {
 
@@ -111,7 +82,6 @@
             title.model = "mistral/zai-glm-5-3-flash";
             explore.model = "mistral/zai-glm-5-3-flash";
             general.model = "mistral/zai-glm-5-3";
-            qwen4.model = "zenith/qwen4";
           };
         };
 

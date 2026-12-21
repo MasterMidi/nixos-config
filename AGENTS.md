@@ -151,9 +151,11 @@ For any task bigger than a trivial fix:
 1. Create a jj workspace next to the main checkout:
    `jj workspace add ../nixos-<task>` (never inside it).
 2. Copy the stage folders from `plans/_template/task/` into the workspace.
-3. Run stages in order (01-plan, 02-implement, 03-verify). Each stage's
-   CONTEXT.md names what to read, what to do, where to write `output.md`,
-   and where to STOP for review.
+3. Run stages in order (00-brainstorm, 01-plan, 02-implement, 03-verify).
+   Each stage's CONTEXT.md names what to read, what to do, where to write
+   `output.md`, and where to STOP for review. 00-brainstorm runs the EGM
+   brainstorm skill (`/egm-brainstorm`) on the raw concept and produces
+   `concepts_brief.md`; trivial fixes may skip it.
 4. A stage is not done until the human approves its output.
 5. When the task ships: write learnings back (repo facts here or in
    `decisions/`; cross-project lessons to global memory), then

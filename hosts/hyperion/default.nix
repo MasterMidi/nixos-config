@@ -10,6 +10,7 @@
         inputs.nixos-wsl.nixosModules.default
         self.nixosModules.tailscale
         self.nixosModules.netbird-client
+        self.nixosModules.remote-builders
         self.nixosModules.zed
         ./configuration.nix
 

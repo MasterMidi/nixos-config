@@ -12,7 +12,8 @@
         inherit inputs self;
       };
       modules = [
-        self.nixosModules.nix-builder
+        self.nixosModules.remote-builders
+        self.nixosModules.nix-builder-server
 
         self.nixosModules.hyprland
         self.nixosModules.tailscale
@@ -78,24 +79,5 @@
       path = config.deploy.lib.x86_64-linux.activate.nixos self.nixosConfigurations.zenith;
       remoteBuild = true;
     };
-  };
-
-  builder.zenith = {
-    hostName = "zenith";
-    system = "x86_64-linux";
-    systems = [
-      "x86_64-linux"
-      "aarch64-linux"
-    ];
-    maxJobs = 8;
-    speedFactor = 3;
-    supportedFeatures = [
-      "nixos-test"
-      "benchmark"
-      "big-parallel"
-      "kvm"
-    ];
-    # IMPORTANT: The SSH host key of the builder machine itself
-    hostPublicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI...<zenith-host-key-here>";
   };
 }

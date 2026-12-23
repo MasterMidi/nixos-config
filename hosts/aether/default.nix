@@ -17,6 +17,7 @@
         self.nixosModules.tailscale
         self.nixosModules.netbird-client
         self.nixosModules.netbird-server
+        self.nixosModules.remote-builders
 
         ./configuration.nix
         ./containers

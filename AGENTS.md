@@ -85,6 +85,15 @@ OpenTofu outputs** — those stay in sops and tofu state.
 - Terranix modules: `inventory` (via `extraArgs.inventory` in infra/default.nix).
 - easykubenix modules: `inventory` (via `specialArgs.inventory` in flake.nix).
 
+Remote builder definitions live in `inventory.builders`, using the same
+data/schema/assertion triple as the other namespaces. Hosts opt in as consumers
+by importing `self.nixosModules.remote-builders`; builder hosts also import
+`self.nixosModules.nix-builder-server` to provision the builder user,
+trusted-users and binfmt emulation. Consumers decrypt the shared private key
+from `secrets/nix-builder.sops.yaml` to `/root/.ssh/nix-builder-key`; builder
+hosts authorize the matching public key for `nix-builder`. Rotate the keypair
+by updating the SOPS file and server module together.
+
 Heavy/deferrable jobs (backups, dedup, mass IO) run inside
 `inventory.maintenance.windows.nightly` (22:00–06:00) — either as a named
 slot in `inventory.maintenance.slots` (planned, long-running, staggered)

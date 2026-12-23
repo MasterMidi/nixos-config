@@ -18,7 +18,8 @@
         self.nixosModules.k3s-gpu-nvidia-andromeda
         self.nixosModules.tailscale
         self.nixosModules.netbird-client
-        self.nixosModules.nix-builder
+        self.nixosModules.remote-builders
+        self.nixosModules.nix-builder-server
 
         ./configuration.nix
         ./containers

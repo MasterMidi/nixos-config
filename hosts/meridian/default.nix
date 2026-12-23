@@ -14,6 +14,7 @@
         self.nixosModules.tailscale
         self.nixosModules.netbird-client
         self.nixosModules.pangolin-client
+        self.nixosModules.remote-builders
 
         self.nixosModules.laptop-power-management
         self.nixosModules.power-profile-autoswitch

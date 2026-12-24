@@ -206,7 +206,11 @@
     };
 
   flake.nixosModules.nix-interactive-machine =
-    { ... }:
+    {
+      config,
+      pkgs,
+      ...
+    }:
     {
       imports = [ self.nixosModules.nix ];
       nix = {
@@ -215,5 +219,29 @@
         daemonIOSchedClass = "idle";
         daemonIOSchedPriority = 7;
       };
+
+      # tack, the flake-input pin manager (see .tack/pins.toml) — until now
+      # only in the repo devshell; interactive machines get it system-wide.
+      environment.systemPackages = [ pkgs.tack ];
+
+      # GitHub token for tack, which authenticates with GITHUB_TOKEN/GH_TOKEN.
+      # Rendered from secrets/github-token.sops.yaml, encrypted to michael and
+      # the interactive hosts only (see .sops.yaml). Put the real token in with
+      # `sops secrets/github-token.sops.yaml`, e.g. from `gh auth token`.
+      sops.secrets.GH_TOKEN = {
+        sopsFile = ../secrets/github-token.sops.yaml;
+        group = "users";
+        mode = "0440";
+      };
+
+      # Export GH_TOKEN when a shell starts (login shells via /etc/profile,
+      # interactive bash via /etc/bashrc). The token is read from the sops
+      # secret at runtime, so only its path is baked into the store.
+      environment.shellInit = ''
+        if [ -r ${config.sops.secrets.GH_TOKEN.path} ]; then
+          GH_TOKEN="$(cat ${config.sops.secrets.GH_TOKEN.path})"
+          export GH_TOKEN
+        fi
+      '';
     };
 }

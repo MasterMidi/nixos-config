@@ -66,6 +66,15 @@ creation_rules:
           - *michael
           - *hyperion
 
+  # GitHub token for tack (interactive machines + admin only)
+  - path_regex: secrets/github-token\.sops\.yaml$
+    key_groups:
+      - age:
+          - *michael
+          - *meridian
+          - *zenith
+          - *hyperion
+
   # Shared Secets (All Hosts + Admin)
   - path_regex: secrets\/.*\.(yml|yaml|json|env|ini|conf)$
     key_groups:

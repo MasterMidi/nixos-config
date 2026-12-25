@@ -8,7 +8,8 @@
     "severity": "critical|high|medium|low|info",
     "scope": "affected host(s) / repo / cluster",
     "title": "short title",
-    "status": "open|closed \u2014 fix-agents should only work on open findings",
+    "status": "open|closed|accepted \u2014 fix passes work only on open findings; closed/accepted carry a status_note (date + reason)",
+    "status_note": "date + reason/disposition; present on closed and accepted findings (added in the 2026-12-25 triage)",
     "source_report": "repo-relative path of the subagent report with full evidence",
     "source_line": "line number in source_report where the finding starts",
     "body_excerpt": "first 600 chars of the finding body (evidence summary)",
@@ -29,6 +30,11 @@
       "hygiene": 18,
       "k8s": 26,
       "network": 14
+    },
+    "by_status": {
+      "open": 82,
+      "accepted": 10,
+      "closed": 9
     }
   },
   "findings": [
@@ -86,11 +92,12 @@
       "severity": "critical",
       "scope": "repo",
       "title": "The repository remote `git@github.com:MasterMidi/nixos.git` resolves to a **public** GitHub repo: `curl -sL https://github.com/MasterMidi/nixos` \u2192 HTTP 200 at `https://github.com/MasterMidi/nixos-config`. All committed secrets above (NC-01/02/03/05) are therefore publicly exposed. Recommendation: rotate ALL secrets found in history immediately, then make repo private or purge history. Status: open.",
-      "status": "open",
+      "status": "closed",
       "source_report": "reports/nixos-config.md",
       "source_line": 19,
       "body_excerpt": "- **NC-06 \u00b7 critical \u00b7 repo** \u2014 The repository remote `git@github.com:MasterMidi/nixos.git` resolves to a **public** GitHub repo: `curl -sL https://github.com/MasterMidi/nixos` \u2192 HTTP 200 at `https://github.com/MasterMidi/nixos-config`. All committed secrets above (NC-01/02/03/05) are therefore publicly exposed. Recommendation: rotate ALL secrets found in history immediately, then make repo private or purge history. Status: open.",
-      "recommendation": "rotate ALL secrets found in history immediately, then make repo private or purge history. Status: open."
+      "recommendation": "rotate ALL secrets found in history immediately, then make repo private or purge history. Status: open.",
+      "status_note": "closed 2026-12-25 (triage): not a finding \u2014 public repo is intentional per user constraint; supersedes audit.md's make-repo-private recommendation."
     },
     {
       "id": "NC-10",
@@ -278,11 +285,12 @@
       "severity": "high",
       "scope": "fleet \u2014 aether, andromeda, meridian, zenith, hyperion import `self.nixosModules.tailscale` (hosts/*/default.ni",
       "title": "tailscale0 is a trusted interface fleet-wide: declared firewall ports are bypassed on the tailnet",
-      "status": "open",
+      "status": "accepted",
       "source_report": "reports/network.md",
       "source_line": 116,
       "body_excerpt": "- Scope: fleet \u2014 aether, andromeda, meridian, zenith, hyperion import `self.nixosModules.tailscale` (hosts/*/default.nix: aether:17, andromeda:19, hyperion:11, meridian:14, zenith:19).\n- Evidence: `dendritic-modules/services/tailscale.nix` sets `networking.firewall.trustedInterfaces = [ \"tailscale0\" ]`. Runtime: meridian ruleset `-A nixos-fw -i tailscale0 -j nixos-fw-accept` (iptables-meridian-nixos-fw.txt); tailnet full scans show every listening socket reachable and non-listening ports return RST \"closed\" instead of firewall \"filtered\" on aether/andromeda/zenith/meridian-peer-scan. Raw: nmap",
-      "recommendation": "remove `trustedInterfaces = [ \"tailscale0\" ]` from dendritic-modules/services/tailscale.nix; declare per-host `networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ ... ]` with only needed ports (verify option name before applying); re-audit tailnet-reachable services afterwards."
+      "recommendation": "remove `trustedInterfaces = [ \"tailscale0\" ]` from dendritic-modules/services/tailscale.nix; declare per-host `networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ ... ]` with only needed ports (verify option name before applying); re-audit tailnet-reachable services afterwards.",
+      "status_note": "accepted 2026-12-25 (triage): tailnet trusted by design; per-host ports / headscale ACLs declined by user."
     },
     {
       "id": "NET-02",
@@ -302,11 +310,12 @@
       "severity": "medium",
       "scope": "fleet",
       "title": "No rootkit scanner available in nixpkgs (chkrootkit/rkhunter removed)",
-      "status": "open",
+      "status": "accepted",
       "source_report": "reports/compromise-check.md",
       "source_line": 19,
       "body_excerpt": "",
-      "recommendation": null
+      "recommendation": null,
+      "status_note": "accepted 2026-12-25 (triage) with compensating controls: no rootkit scanner in nixpkgs; lynis done, FIM + periodic nix store verify tracked under HY-15 ongoing hygiene."
     },
     {
       "id": "CC-16",
@@ -482,11 +491,12 @@
       "severity": "medium",
       "scope": "repo+andromeda",
       "title": "OAuth client IDs as plaintext literals: `hosts/andromeda/containers/open-webui.nix:17`, `hosts/andromeda/containers/karakeep.nix:28`, `penpot.nix:115` (`PENPOT_OIDC_CLIENT_ID`). Client IDs are not confidential per OAuth 2.0, but consistency with secrets handling is recommended. Evidence: gitleaks worktree scan, rule `generic-api-key`. Status: open.",
-      "status": "open",
+      "status": "accepted",
       "source_report": "reports/nixos-config.md",
       "source_line": 17,
       "body_excerpt": "- **NC-04 \u00b7 medium \u00b7 repo+andromeda** \u2014 OAuth client IDs as plaintext literals: `hosts/andromeda/containers/open-webui.nix:17`, `hosts/andromeda/containers/karakeep.nix:28`, `penpot.nix:115` (`PENPOT_OIDC_CLIENT_ID`). Client IDs are not confidential per OAuth 2.0, but consistency with secrets handling is recommended. Evidence: gitleaks worktree scan, rule `generic-api-key`. Status: open.",
-      "recommendation": null
+      "recommendation": null,
+      "status_note": "accepted 2026-12-25 (triage): OIDC client IDs are public by design."
     },
     {
       "id": "NC-07",
@@ -506,11 +516,12 @@
       "severity": "medium",
       "scope": "repo+andromeda",
       "title": "`hosts/andromeda/containers/karakeep.nix:31` `OAUTH_ALLOW_DANGEROUS_EMAIL_ACCOUNT_LINKING = \"true\"` (with `DISABLE_PASSWORD_AUTH=\"true\"` at :26): account linking by unverified email allows account takeover if the OIDC provider permits unverified emails. Recommendation: set to \"false\" and enforce verified emails at the provider (verify option name before applying). Status: open.",
-      "status": "open",
+      "status": "accepted",
       "source_report": "reports/nixos-config.md",
       "source_line": 32,
       "body_excerpt": "- **NC-13 \u00b7 medium \u00b7 repo+andromeda** \u2014 `hosts/andromeda/containers/karakeep.nix:31` `OAUTH_ALLOW_DANGEROUS_EMAIL_ACCOUNT_LINKING = \"true\"` (with `DISABLE_PASSWORD_AUTH=\"true\"` at :26): account linking by unverified email allows account takeover if the OIDC provider permits unverified emails. Recommendation: set to \"false\" and enforce verified emails at the provider (verify option name before applying). Status: open.\n",
-      "recommendation": "set to \"false\" and enforce verified emails at the provider (verify option name before applying). Status: open."
+      "recommendation": "set to \"false\" and enforce verified emails at the provider (verify option name before applying). Status: open.",
+      "status_note": "accepted 2026-12-25 (triage): karakeep no longer used and holds nothing of value; user will remove it later."
     },
     {
       "id": "NC-15",
@@ -542,11 +553,12 @@
       "severity": "medium",
       "scope": "repo (cross-area)",
       "title": "Audit raw outputs are being written **inside the repo tree** (`docs/security/2026-12-25/reports/raw/`), which lives in a repo whose remote is public (NC-06). gitleaks flagged another area's raw file `docs/security/2026-12-25/reports/raw/k8s/pods-all.json` (rule `generic-api-key`) \u2014 pod specs dumped to a file inside the repo may contain secret values. Recommendation: keep audit raw outputs outside the repo or ensure `docs/security/` is never committed/pushed; verify before any `jj git push`. Status: open.",
-      "status": "open",
+      "status": "closed",
       "source_report": "reports/nixos-config.md",
       "source_line": 61,
       "body_excerpt": "- **NC-24 \u00b7 medium \u00b7 repo (cross-area)** \u2014 Audit raw outputs are being written **inside the repo tree** (`docs/security/2026-12-25/reports/raw/`), which lives in a repo whose remote is public (NC-06). gitleaks flagged another area's raw file `docs/security/2026-12-25/reports/raw/k8s/pods-all.json` (rule `generic-api-key`) \u2014 pod specs dumped to a file inside the repo may contain secret values. Recommendation: keep audit raw outputs outside the repo or ensure `docs/security/` is never committed/pushed; verify before any `jj git push`. Status: open.\n",
-      "recommendation": "keep audit raw outputs outside the repo or ensure `docs/security/` is never committed/pushed; verify before any `jj git push`. Status: open."
+      "recommendation": "keep audit raw outputs outside the repo or ensure `docs/security/` is never committed/pushed; verify before any `jj git push`. Status: open.",
+      "status_note": "closed 2026-12-25 (triage): mitigated \u2014 artifact policy verified (reports/raw/ gitignored, raw.tar.gz.sops committed)."
     },
     {
       "id": "NET-04",
@@ -806,11 +818,12 @@
       "severity": "low",
       "scope": "fleet builders",
       "title": "One shared nix-builder SSH keypair fleet-wide: private key lives in `secrets/nix-builder.sops.yaml` (encrypted, NC-08) and is deployed to `/root/.ssh/nix-builder-key` (mode 0400) on every host importing `remote-builders` \u2014 aether, andromeda, hyperion, meridian, zenith (`dendritic-modules/remote-builders.nix:27-33`); the matching public key is hardcoded in `dendritic-modules/nix-builder-server.nix:13-15` and grants the `nix-builder` user (a `nix.settings.trusted-users` entry, `:18`) SSH access on zenith and andromeda. Compromise of any one host yields trusted-builder access to the others. knownHosts are pinned via inventory (`remote-builders.nix:35-37`, positive). Observation during audit: a nix build attempted `ssh-ng://nix-builder@zenith` and was disconnected (\"Too many authentication failures\"), falling back to andromeda \u2014 verify key deployment/ssh agent offering on zenith. Recommendation: consider per-host builder keys. Status: open.",
-      "status": "open",
+      "status": "accepted",
       "source_report": "reports/nixos-config.md",
       "source_line": 44,
       "body_excerpt": "- **NC-19 \u00b7 low \u00b7 fleet builders** \u2014 One shared nix-builder SSH keypair fleet-wide: private key lives in `secrets/nix-builder.sops.yaml` (encrypted, NC-08) and is deployed to `/root/.ssh/nix-builder-key` (mode 0400) on every host importing `remote-builders` \u2014 aether, andromeda, hyperion, meridian, zenith (`dendritic-modules/remote-builders.nix:27-33`); the matching public key is hardcoded in `dendritic-modules/nix-builder-server.nix:13-15` and grants the `nix-builder` user (a `nix.settings.trusted-users` entry, `:18`) SSH access on zenith and andromeda. Compromise of any one host yields truste",
-      "recommendation": "consider per-host builder keys. Status: open."
+      "recommendation": "consider per-host builder keys. Status: open.",
+      "status_note": "accepted 2026-12-25 (triage): shared fleet nix-builder key kept; trust implication to be documented; only the zenith 'Too many authentication failures' issue will be fixed."
     },
     {
       "id": "NC-20",
@@ -926,11 +939,12 @@
       "severity": "info",
       "scope": "meridian",
       "title": "Android SDK emulator (avd s21) running with qemu/netsimd listeners on 0.0.0.0",
-      "status": "open",
+      "status": "accepted",
       "source_report": "reports/compromise-check.md",
       "source_line": 26,
       "body_excerpt": "\n- **Evidence**: `ss -tulpn` shows `netsimd` (pid 620597) and `qemu-system-x86_64 -avd s21` (pid 620466) from\n  `/nix/store/...-android-sdk-emulator-37.4.2/...`, started by michael 2026-12-23 22:59, listening on multiple\n  `0.0.0.0` UDP ports and `[::1]:5554/5555/8554` etc. (raw: `ss-tulpn.txt`, `unknown-processes.txt`).\n- User dev tooling (Android emulator for \"s21\"), not declared in the host config; exposes emulator ports on all interfaces.\n- **Recommendation**: none required if intentional; be aware emulator consoles (5554/5555) are unauthenticated by default.\n",
-      "recommendation": "none required if intentional; be aware emulator consoles (5554/5555) are unauthenticated by default."
+      "recommendation": "none required if intentional; be aware emulator consoles (5554/5555) are unauthenticated by default.",
+      "status_note": "accepted 2026-12-25 (triage): Android emulator is intentional dev tooling; 0.0.0.0 binds left as-is."
     },
     {
       "id": "CC-09",
@@ -962,11 +976,12 @@
       "severity": "info",
       "scope": "fleet (aether, andromeda, zenith)",
       "title": "Historical SSH logins from offline hosts hyperion / hyperion-1",
-      "status": "open",
+      "status": "closed",
       "source_report": "reports/compromise-check.md",
       "source_line": 30,
       "body_excerpt": "\n- **Evidence**: `last -F` on **aether**: `michael pts/0 100.84.135.4 Fri Sep 18 11:25:29 2026`;\n  on **andromeda**: `michael pts/0 100.104.178.97 Thu Dec 17 13:35` (sshd Accepted aggregate confirms);\n  on **zenith**: `michael pts/0 100.104.178.97` dec 9 (\u00d72) and dec 17 (raw: `partB-logs.txt` /\n  `sshd-aggregates.txt` per host).\n- `100.84.135.4` = **hyperion**, `100.104.178.97` = **hyperion-1** \u2014 both listed in scope.md as\n  offline/unmanaged (tailscale: hyperion last seen 63d ago, hyperion-1 4d ago). All logins used the declared\n  fleet key as `michael`. All other logins on all hosts are from",
-      "recommendation": "confirm hyperion/hyperion-1 were authorized fleet members at the time; review tailnet ACLs and remove decommissioned hosts from trust stores (tailnet ACLs + `authorized_keys.d`)."
+      "recommendation": "confirm hyperion/hyperion-1 were authorized fleet members at the time; review tailnet ACLs and remove decommissioned hosts from trust stores (tailnet ACLs + `authorized_keys.d`).",
+      "status_note": "closed 2026-12-25 (triage): expected history \u2014 hyperion/hyperion-1 are the user's work laptop (WSL), not always online but should retain access; logins used the declared fleet key."
     },
     {
       "id": "CC-14",
@@ -1034,11 +1049,12 @@
       "severity": "info",
       "scope": "fleet",
       "title": "Vulnix CVE exposure per host (counts + top-10 in host sections); name-match false-positive caveat; aether scan needed workaround",
-      "status": "open",
+      "status": "accepted",
       "source_report": "reports/hygiene.md",
       "source_line": 29,
       "body_excerpt": "- **Scope:** fleet\n- **Evidence:** `reports/raw/hygiene/<host>/vulnix.json` (command: `nix shell nixpkgs#vulnix -c vulnix --system /run/current-system --json -c /tmp/vulnix-cache [-m http://127.0.0.1:8877/]`; aether via `-R --from-file` workaround, see not-run notes). Counts (distinct CVEs by max CVSSv3 base score; pkg-CVE pairs in parentheses):\n  - meridian: 139 packages, **665 CVEs** (1009 pairs): 44 critical / 230 high / 316 medium / 75 low\n  - andromeda: 101 packages, **325 CVEs** (425 pairs): 22 critical / 112 high / 165 medium / 26 low\n  - zenith: 141 packages, **684 CVEs** (1047 pairs):",
-      "recommendation": "triage the critical/high lists per host (real candidates: `glibc-2.42` CVE-2026-5450, `brotli-1.2.1` CVE-2026-111497, `cargo` CVE-2026-58521/14363, `firefox/thunderbird-161` CVE-2026-147xxx on zenith); update the nixpkgs pin fleet-wide and rebuild; maintain a vulnix whitelist for verified false positives."
+      "recommendation": "triage the critical/high lists per host (real candidates: `glibc-2.42` CVE-2026-5450, `brotli-1.2.1` CVE-2026-111497, `cargo` CVE-2026-58521/14363, `firefox/thunderbird-161` CVE-2026-147xxx on zenith); update the nixpkgs pin fleet-wide and rebuild; maintain a vulnix whitelist for verified false positives.",
+      "status_note": "accepted 2026-12-25 (triage): ongoing hygiene track \u2014 vulnix CVE counts (name-match false-positive caveat) tracked in the maintenance routine."
     },
     {
       "id": "HY-15",
@@ -1046,11 +1062,12 @@
       "severity": "info",
       "scope": "fleet",
       "title": "Lynis hardening indices 60\u201363 with recurring suggestions (auditd, FIM, central logging, malware scanner)",
-      "status": "open",
+      "status": "accepted",
       "source_report": "reports/hygiene.md",
       "source_line": 30,
       "body_excerpt": "- **Scope:** fleet\n- **Evidence:** `reports/raw/hygiene/<host>/lynis-report.dat` + `lynis.log`:\n  - meridian: hardening index **63**, 1 warning (AUTH-9208, see HY-07), 28 suggestions\n  - andromeda: hardening index **62**, 0 warnings, 28 suggestions\n  - zenith: hardening index **62**, 1 warning (AUTH-9208, see HY-07), 26 suggestions\n  - aether: hardening index **60**, 0 warnings, 29 suggestions (incl. BOOT-5122 GRUB password, HTTP-6710/6714 nginx)\n  - Recurring suggestions: enable `auditd` (ACCT-9628), file-integrity tool (FINT-4350), external log host (LOGG-2154), malware scanner (HRDN-7230), ",
-      "recommendation": "prioritize auditd + central logging on aether (internet-facing), then FIM; review per-host suggestion lists in the raw report files."
+      "recommendation": "prioritize auditd + central logging on aether (internet-facing), then FIM; review per-host suggestion lists in the raw report files.",
+      "status_note": "accepted 2026-12-25 (triage): ongoing hygiene track \u2014 lynis suggestions (auditd, FIM, central logging) folded into a later hardening pass."
     },
     {
       "id": "HY-16",
@@ -1058,11 +1075,12 @@
       "severity": "info",
       "scope": "repo/fleet",
       "title": "chkrootkit/rkhunter unavailable in nixpkgs (removed upstream) \u2014 rootkit-scan gap",
-      "status": "open",
+      "status": "accepted",
       "source_report": "reports/hygiene.md",
       "source_line": 31,
       "body_excerpt": "- **Scope:** repo/fleet\n- **Evidence:** scope.md known gap: `chkrootkit` and `rkhunter` are removed from nixpkgs (unmaintained upstream); not attempted per scope rules.\n- **Recommendation:** compensate with lynis (done), file-integrity monitoring (HY-15) and periodic `nix store verify`/`nix-store --verify` checks; revisit if a maintained rootkit scanner re-enters nixpkgs.\n",
-      "recommendation": "compensate with lynis (done), file-integrity monitoring (HY-15) and periodic `nix store verify`/`nix-store --verify` checks; revisit if a maintained rootkit scanner re-enters nixpkgs."
+      "recommendation": "compensate with lynis (done), file-integrity monitoring (HY-15) and periodic `nix store verify`/`nix-store --verify` checks; revisit if a maintained rootkit scanner re-enters nixpkgs.",
+      "status_note": "accepted 2026-12-25 (triage): rootkit-scan gap compensated per CC-01 (lynis, FIM, nix store verify); revisit if a maintained scanner re-enters nixpkgs."
     },
     {
       "id": "HY-17",
@@ -1118,11 +1136,12 @@
       "severity": "info",
       "scope": "repo",
       "title": "Inactive modules `obsidian-livesync.nix`, `subgen.nix` not imported by cluster.nix",
-      "status": "open",
+      "status": "accepted",
       "source_report": "reports/k8s.md",
       "source_line": 96,
       "body_excerpt": "- Evidence: `/etc/nixos/k8s/cluster.nix` imports list (raw: repo file) omits `obsidian-livesync.nix` and `subgen.nix`; no matching running workloads (raw: `deployments-all.txt`, `workloads-other.txt`). Runtime and repo are consistent (nothing undeclared running from these), but the modules reference secrets (obsidian couchdb admin/cookie secrets) and would deploy into `default`/`media-stack` if enabled.\n- Recommendation: either import+deploy deliberately or delete the dead modules to avoid accidental activation. Status: open.\n",
-      "recommendation": "either import+deploy deliberately or delete the dead modules to avoid accidental activation. Status: open."
+      "recommendation": "either import+deploy deliberately or delete the dead modules to avoid accidental activation. Status: open.",
+      "status_note": "accepted 2026-12-25 (triage): dead modules left in place; removal was not selected during triage (flagged for user confirmation)."
     },
     {
       "id": "K8-18",
@@ -1142,11 +1161,12 @@
       "severity": "info",
       "scope": "node",
       "title": "kube-bench false positives documented (verified secure)",
-      "status": "open",
+      "status": "closed",
       "source_report": "reports/k8s.md",
       "source_line": 135,
       "body_excerpt": "- Evidence: benchmark FAILs that manual verification showed are k3s-layout artifacts, not real gaps: 1.2.14 ServiceAccount admission plugin (enabled by default internally; not listed in k3s flag line), 1.2.29 etcd-cafile (k3s uses kine/SQLite, no etcd), 4.2.1 anonymous-auth (config `anonymous.enabled: false`), 4.2.2 authorization-mode (`mode: Webhook`), 4.2.3 client-ca-file (set in `00-k3s-defaults.conf`), 4.2.4 read-only-port (`--read-only-port=0` on CLI; no :10255 listener), 4.2.10 tls-cert-file (set in config). Raw: `kubelet-line.txt`, `apiserver-line.txt`, ssh grep of `/mnt/ssd/k3s/agent/e",
-      "recommendation": "when re-running kube-bench on k3s/NixOS, expect these; use the patched-cfg method (bounded journal reads) described above. Status: open."
+      "recommendation": "when re-running kube-bench on k3s/NixOS, expect these; use the patched-cfg method (bounded journal reads) described above. Status: open.",
+      "status_note": "closed 2026-12-25 (triage): informational \u2014 kube-bench FAILs manually verified as k3s-layout false positives."
     },
     {
       "id": "K8-26",
@@ -1154,11 +1174,12 @@
       "severity": "info",
       "scope": "node",
       "title": "Positive observations (controls verified working)",
-      "status": "open",
+      "status": "closed",
       "source_report": "reports/k8s.md",
       "source_line": 139,
       "body_excerpt": "- Evidence: `/etc/rancher/k3s/k3s.yaml` 600 root:root; `/var/lib/rancher/k3s/server` and `/mnt/ssd/k3s/server` 700 root (node/agent tokens inside, incl. symlinked `/mnt/ssd/k3s/server/token`); all `*.key` files 600; `containerd.sock` 660 root:root; `kine.sock` 600; apiserver `--anonymous-auth=false`, `--authorization-mode=Node,RBAC`, `--profiling=false`, strong TLS cipher suites, `--bind-address=127.0.0.1`; kubelet `anonymous.enabled: false`, `authorization.mode: Webhook`, `readOnlyPort: 0`; no etcd ports listening; repo `k8s/secrets.yaml` is SOPS-encrypted (ENC[AES256_GCM] values only); no `k",
-      "recommendation": "keep these invariants; add them to repo validation. Status: open."
+      "recommendation": "keep these invariants; add them to repo validation. Status: open.",
+      "status_note": "closed 2026-12-25 (triage): informational \u2014 positive observations; controls verified working."
     },
     {
       "id": "NC-08",
@@ -1166,11 +1187,12 @@
       "severity": "info",
       "scope": "repo",
       "title": "Positive: all 10 secret-bearing files report `{\"encrypted\":true}` via `sops filestatus` (no decryption performed): `secrets/{github-token,nix-builder,thunderbird}.sops.yaml`, `hosts/{aether,meridian,zenith}/secrets/secrets.sops.yaml`, `hosts/andromeda/secrets/{secrets.yaml,attic.env}`, `infra/secrets/secrets.sops.yaml`, `k8s/secrets.yaml`. A single root `.sops.yaml` covers all scopes via `creation_rules` path_regex (incl. catch-all `.*\\.(yml|yaml|json|env|ini|conf)$`). No `AGE-SECRET-KEY` / `PRIVATE KEY` / `keys.txt` material found in the working tree (path-only grep). Status: open (informational).",
-      "status": "open",
+      "status": "closed",
       "source_report": "reports/nixos-config.md",
       "source_line": 24,
       "body_excerpt": "- **NC-08 \u00b7 info \u00b7 repo** \u2014 Positive: all 10 secret-bearing files report `{\"encrypted\":true}` via `sops filestatus` (no decryption performed): `secrets/{github-token,nix-builder,thunderbird}.sops.yaml`, `hosts/{aether,meridian,zenith}/secrets/secrets.sops.yaml`, `hosts/andromeda/secrets/{secrets.yaml,attic.env}`, `infra/secrets/secrets.sops.yaml`, `k8s/secrets.yaml`. A single root `.sops.yaml` covers all scopes via `creation_rules` path_regex (incl. catch-all `.*\\.(yml|yaml|json|env|ini|conf)$`). No `AGE-SECRET-KEY` / `PRIVATE KEY` / `keys.txt` material found in the working tree (path-only gre",
-      "recommendation": null
+      "recommendation": null,
+      "status_note": "closed 2026-12-25 (triage): informational \u2014 all 10 secret-bearing files SOPS-encrypted; no key material in working tree."
     },
     {
       "id": "NC-17",
@@ -1178,11 +1200,12 @@
       "severity": "info",
       "scope": "aether",
       "title": "Declared binds look reasonable: headscale listens on 127.0.0.1 only (`hosts/aether/containers/headscale.nix:37-39`); mail ports 25/465/587/993 intentionally open (`hosts/aether/mailserver.nix:211-216`); Stalwart admin 4848 opened only on the `podman1` bridge interface (`mailserver.nix:218`); netbird management behind nginx with `trustedHTTPProxies` (`dendritic-modules/services/netbird.nix:88`). No `0.0.0.0` binds found in declared aether config; internet exposure is via the pangolin/gerbil reverse proxy. Runtime port-scan correlation is owned by the network-audit area. Status: open (informational).",
-      "status": "open",
+      "status": "closed",
       "source_report": "reports/nixos-config.md",
       "source_line": 39,
       "body_excerpt": "- **NC-17 \u00b7 info \u00b7 aether** \u2014 Declared binds look reasonable: headscale listens on 127.0.0.1 only (`hosts/aether/containers/headscale.nix:37-39`); mail ports 25/465/587/993 intentionally open (`hosts/aether/mailserver.nix:211-216`); Stalwart admin 4848 opened only on the `podman1` bridge interface (`mailserver.nix:218`); netbird management behind nginx with `trustedHTTPProxies` (`dendritic-modules/services/netbird.nix:88`). No `0.0.0.0` binds found in declared aether config; internet exposure is via the pangolin/gerbil reverse proxy. Runtime port-scan correlation is owned by the network-audit ",
-      "recommendation": null
+      "recommendation": null,
+      "status_note": "closed 2026-12-25 (triage): informational \u2014 declared aether binds verified reasonable."
     },
     {
       "id": "NC-22",
@@ -1202,11 +1225,12 @@
       "severity": "info",
       "scope": "repo",
       "title": "IaC scanners found nothing to scan in-repo: `trivy config 0.77.0` on `/etc/nixos/infra`, `/etc/nixos/infra/.terranix`, `/etc/nixos/k8s` \u2192 0 results each (raw `trivy-infra.json`, `trivy-infra__terranix.json`, `trivy-k8s.json`); `checkov 3.4.14 --framework terraform` on `infra/.terranix` \u2192 `resource_count: 0` (raw `checkov-terranix-results.json`). Reasons: `infra/` and `k8s/` are pure Nix (terranix/easykubenix sources, no rendered .tf/YAML in repo); the generated `config.tf.json` files are dangling `/nix/store` symlinks (NC-21); tfstate files are not scanned by either tool. Recommendation: render manifests (`nix build .#k8s-manifests`) and generated tofu JSON to a temp dir and scan those in CI. Status: open.",
-      "status": "open",
+      "status": "closed",
       "source_report": "reports/nixos-config.md",
       "source_line": 60,
       "body_excerpt": "- **NC-23 \u00b7 info \u00b7 repo** \u2014 IaC scanners found nothing to scan in-repo: `trivy config 0.77.0` on `/etc/nixos/infra`, `/etc/nixos/infra/.terranix`, `/etc/nixos/k8s` \u2192 0 results each (raw `trivy-infra.json`, `trivy-infra__terranix.json`, `trivy-k8s.json`); `checkov 3.4.14 --framework terraform` on `infra/.terranix` \u2192 `resource_count: 0` (raw `checkov-terranix-results.json`). Reasons: `infra/` and `k8s/` are pure Nix (terranix/easykubenix sources, no rendered .tf/YAML in repo); the generated `config.tf.json` files are dangling `/nix/store` symlinks (NC-21); tfstate files are not scanned by either",
-      "recommendation": "render manifests (`nix build .#k8s-manifests`) and generated tofu JSON to a temp dir and scan those in CI. Status: open."
+      "recommendation": "render manifests (`nix build .#k8s-manifests`) and generated tofu JSON to a temp dir and scan those in CI. Status: open.",
+      "status_note": "closed 2026-12-25 (triage): informational \u2014 nothing to scan in-repo (pure Nix sources). Follow-up: scan rendered manifests in CI via easykubenix output to the local result/ dir."
     },
     {
       "id": "NET-05",

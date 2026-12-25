@@ -88,6 +88,12 @@ creation_rules:
           - *pisces
           - *hyperion
 
+  # Security-audit raw archives (admin only)
+  - path_regex: docs\/security\/.*\.tar\.gz\.sops$
+    key_groups:
+      - age:
+          - *michael
+
   # Catch-all Random Secrets
   - path_regex: .*\.(yml|yaml|json|env|ini|conf)$
     key_groups:

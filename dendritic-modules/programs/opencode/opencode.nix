@@ -37,15 +37,7 @@
         settings = {
           plugins = [
             "@slkiser/opencode-quota@6.0.0"
-
-            # Mistral Vibe as an OpenCode provider over the official vibe-acp
-            # ACP runtime (PVLPM/opencode-vibe-agent). Resolves vibe-acp from
-            # PATH; requires mistral-vibe >= 3.2.2. toolMode defaults to
-            # "opencode": every tool call is one of OpenCode's, bridged into
-            # Vibe's loop.
-            "opencode-vibe-agent@0.5.1"
           ];
-          model = "vibe-agent/mistral-5-0-flash";
           default_agent = "learn";
           providers = {
 

@@ -32,9 +32,9 @@
       "network": 14
     },
     "by_status": {
-      "open": 82,
+      "open": 81,
       "accepted": 10,
-      "closed": 9
+      "closed": 10
     }
   },
   "findings": [
@@ -105,11 +105,12 @@
       "severity": "critical",
       "scope": "repo+k8s (andromeda k3s cluster)",
       "title": "easykubenix `Secret ... stringData` blocks with **literal secret values** committed in the current working tree (bypassing the encrypted `k8s/secrets.yaml`). Detected by key-name pattern scan; gitleaks did not flag most of these. Affected (file:line \u2192 key, value length): `k8s/bitmagnet.nix:20` AIRVPN_WIREGUARD_PRIVATE_KEY (45), `k8s/bitmagnet.nix:21` AIRVPN_WIREGUARD_PRESHARED_KEY (47), `k8s/bitmagnet.nix:22` POSTGRES_PASSWORD (41), `k8s/bitmagnet.nix:23` TMDB_API_KEY (26); `k8s/dawarich.nix:94` OIDC_CLIENT_SECRET (41), `:95` POSTGRES_PASSWORD (40), `:96` SECRET_KEY_BASE (38); `k8s/immich.nix:78` DB_PASSWORD (38); `k8s/lldap.nix:12` LLDAP_JWT_SECRET (30); `k8s/longhorn.nix:43` CIFS_PASSWORD (54); `k8s/newt.nix:6` NEWT_SECRET (18 \u2014 Pangolin tunnel client secret); `k8s/obsidian-livesync.nix:6` cookieAuthSecret (58), `:7` adminPassword (54), plus adminUsername/erlangCookie literals; `k8s/paperless.nix:52` OIDC provider `secret` (46), `:93` PAPERLESS_SECRET_KEY (34), `:94` POSTGRES_PASSWORD (41); `k8s/pocketid.nix:12` ENCRYPTION_KEY (37 \u2014 PocketID is the fleet OIDC provider); `k8s/qui.nix:9` QUI_OIDC_CLIENT_SECRET (36); `k8s/recyclarr.nix:10` radarr_api_key (28), `:11` sonarr_api_key (28); `k8s/spoolman.nix:62` POSTGRES_PASSWORD (40); `k8s/trek.nix:14` ENCRYPTION_KEY (33), `:15` OIDC_CLIENT_SECRET (37). Evidence: pattern scan script (lengths/keys only, no values printed); cross-ref `k8s/secrets.yaml` is sops-encrypted (NC-08) yet unused by these modules. Recommendation: move every value into `k8s/secrets.yaml` (sops) and reference via secretKeyRef/existingSecret; rotate all of them (repo is public, NC-06). Status: open.",
-      "status": "open",
+      "status": "closed",
       "source_report": "reports/nixos-config.md",
       "source_line": 29,
       "body_excerpt": "- **NC-10 \u00b7 critical \u00b7 repo+k8s (andromeda k3s cluster)** \u2014 easykubenix `Secret ... stringData` blocks with **literal secret values** committed in the current working tree (bypassing the encrypted `k8s/secrets.yaml`). Detected by key-name pattern scan; gitleaks did not flag most of these. Affected (file:line \u2192 key, value length): `k8s/bitmagnet.nix:20` AIRVPN_WIREGUARD_PRIVATE_KEY (45), `k8s/bitmagnet.nix:21` AIRVPN_WIREGUARD_PRESHARED_KEY (47), `k8s/bitmagnet.nix:22` POSTGRES_PASSWORD (41), `k8s/bitmagnet.nix:23` TMDB_API_KEY (26); `k8s/dawarich.nix:94` OIDC_CLIENT_SECRET (41), `:95` POSTGRES",
-      "recommendation": "move every value into `k8s/secrets.yaml` (sops) and reference via secretKeyRef/existingSecret; rotate all of them (repo is public, NC-06). Status: open."
+      "recommendation": "move every value into `k8s/secrets.yaml` (sops) and reference via secretKeyRef/existingSecret; rotate all of them (repo is public, NC-06). Status: open.",
+      "status_note": "2026-12-25 - closed as not-a-finding by security-patch pass 1: comprehensive scan of k8s/*.nix shows every secret-looking assignment is a kluctl template {{ secrets.<key> }} rendered at deploy time from the sops-encrypted k8s/secrets.yaml (wired via k8s/cluster.nix:36 kluctl.deployment.vars); 0 literal secret values; all referenced keys present in secrets.yaml. The audit pattern-scan measured template-string lengths as value lengths (e.g. {{ secrets.newt }} = 18 = reported length). Evidence: docs/security/2026-12-25/investigations/nc-10-verification.md. Runbook impact: NC-10 values need no repo-exposure rotation (RB-2e)."
     },
     {
       "id": "NC-12",

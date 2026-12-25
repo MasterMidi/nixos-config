@@ -23,9 +23,11 @@ Vibe. Cross-project memory lives in `~/.config/agents/memory/` (index:
 
 1. **Formatting**: `pkgs.nixfmt` only (`nixfmt-rfc-style` is an alias for it).
 2. **Indentation**: tabs (size 2) per `.editorconfig`.
-3. **Testing**: always `git add -A && nixos-rebuild dry-build --flake .#<hostname>`
-   before applying changes. `git add` is required — flakes only see git-tracked
-   files; untracked files are silently ignored.
+3. **Testing**: always run a jj command first (e.g. `jj st`) — jj snapshots the
+   working copy on every command, which is what tracks new files; flakes only
+   see git-tracked files and untracked files are silently ignored — then
+   `nixos-rebuild dry-build --flake .#<hostname>` before applying changes.
+   Never `git add` in this colocated repo; jj owns the working copy.
 4. **Secrets**: never commit plaintext secrets — SOPS with age encryption only.
 5. **Verify with the NixOS MCP server** (channel `"unstable"`) before using any
    package name or NixOS/Home Manager option. Never guess names; on a rename/alias
@@ -71,7 +73,8 @@ Area READMEs are the second context layer; keep them short and current.
 | new service end-to-end | this file, `plans/README.md`, `k8s/README.md` | — | NixOS MCP |
 | infra / terranix | `infra/README.md`, `plans/README.md` | `k8s/*`, `hosts/*` | tofu (dev shell) |
 | secrets | the "New secrets" workflow above, the scope's `secrets.sops.yaml` | — | sops, usops |
-| security audit | the `security-audit` skill (`dendritic-modules/programs/agent-skills/security-audit/`, manually invoked only); output `docs/security/<YYYY-MM-DD>/` — plaintext `reports/raw/` gitignored + sops-encrypted archive committed, pack/restore with the skill's `scripts/archive-raw.sh` / `scripts/decrypt-raw.sh` | — | NixOS MCP (unstable) for fix verification |
+| security audit | the `security-audit` skill (`dendritic-modules/programs/agent-skills/security-audit/`, manually invoked only) — multi-target: detects what is audited (code repo, NixOS config, k8s cluster, IaC, reachable hosts) and dispatches only the relevant area agents (`agents/`); shared method knowledge in `assets/reference/`; output `docs/security/<YYYY-MM-DD>/` — plaintext `reports/raw/` gitignored, sops-encrypted archive committed when the repo uses sops (otherwise local-only), pack/restore with the skill's `scripts/archive-raw.sh` / `scripts/decrypt-raw.sh` | — | NixOS MCP (unstable) for NixOS fix verification |
+| security patch / fix pass | the `security-patch` skill (`dendritic-modules/programs/agent-skills/security-patch/`, manually invoked only); takes a previous audit dir (`docs/security/<YYYY-MM-DD>/`) as starting context, runs the triage walkthrough if `triage.md` is missing, then plan → execute (one pass per jj change, human approval before every apply) → verify → close; templates in its `assets/` | — | NixOS MCP (unstable) for option verification |
 | flake inputs / pinning | the "Flake inputs (tack)" section above | everything else | tack |
 
 ## Fleet inventory (`inventory/`, exposed as `flake.inventory`)
@@ -145,7 +148,8 @@ local-build cache warning.
 
 ## Common Workflows
 
-- Test changes: `git add -A && nixos-rebuild dry-build --flake .#<hostname>`
+- Test changes: `jj st && nixos-rebuild dry-build --flake .#<hostname>` (the
+  `jj st` snapshots the working copy so new files are visible to the flake)
 - Apply locally: `sudo nixos-rebuild switch --flake .#<hostname>`
 - Deploy remote: `dply .#<hostname>`; rollback with
   `ssh <hostname> sudo nixos-rebuild switch --rollback`

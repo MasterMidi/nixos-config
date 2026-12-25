@@ -19,16 +19,20 @@ Finding object:
 
 | Field | Type | Meaning |
 |---|---|---|
-| `id` | string | stable ID, `<area>-NN` (CC/HY/NET/NC/K8) — never reuse across audits; reference it in fixes and status updates |
-| `area` | string | subagent area that produced it: `compromise-check`, `hygiene`, `network`, `nixos-config`, `k8s` |
+| `id` | string | stable ID, `<area>-NN` (CC/HY/NET/NC/K8/SC/CR/SM/IA/SE/DE) — never reuse across audits; reference it in fixes and status updates |
+| `area` | string | subagent area that produced it: `compromise-check`, `hygiene`, `network`, `nixos-config`, `k8s`, `code-scan`, `code-review-changes`, `surface-map`, `iac-scan`, `secrets`, `dependencies` |
 | `severity` | string | `critical` \| `high` \| `medium` \| `low` \| `info` |
-| `scope` | string | affected host(s), `repo`, `cluster`, `fleet`, LAN, … |
+| `scope` | string | affected target(s): host(s), `repo`, `cluster`, `fleet`, LAN, a folder, ... |
 | `title` | string | short title |
 | `status` | string | `open` \| `closed` \| `accepted` — fix passes work only on `open`; `accepted` needs a reason note; never delete findings |
 | `source_report` | string | repo-relative path of the area report holding full evidence, e.g. `reports/hygiene.md` |
 | `source_line` | int | line number in `source_report` where the finding starts |
 | `body_excerpt` | string | first ~600 chars of the finding body (evidence summary) |
-| `recommendation` | string \| null | concrete fix text when the subagent provided one; NixOS option names in it are **unverified** until checked with the NixOS MCP server (channel `unstable`) |
+| `recommendation` | string \| null | concrete fix text when the subagent provided one; option/tool/setting names in it are **unverified** until checked against the appropriate authority (NixOS MCP for NixOS options, provider docs for cloud/IaC, ...) |
+| `cwe` | string \| null | closest CWE entry (`CWE-<n>`) — code areas and IaC findings, from `assets/reference/sinks.md` / the check catalog |
+| `verification` | string \| null | code areas only: `supported` \| `conditional` \| `needs_deployment_check` \| `rejected` (with reason), per `assets/reference/verification.md` |
+| `causality` | string \| null | change reviews (`code-review-changes`) only: `introduced` \| `worsened` \| `pre_existing` |
+| `check_id` | string \| null | IaC findings only: the catalog check ID (e.g. `AWS-NET-01`, `K8S-POD-02`) from `assets/reference/iac-checks.md` |
 
 Conventions:
 

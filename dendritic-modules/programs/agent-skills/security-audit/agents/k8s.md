@@ -28,8 +28,9 @@ SKILL.md. Record `not run: <tool> — <reason>`.
    — counts per namespace/type; flag unusual patterns.
 5. **NetworkPolicies:** `kubectl get networkpolicy -A` — absence in a
    multi-workload cluster is a finding (flat east-west network).
-6. **Node-level via SSH:** kube-bench (resolve store path via `nix build
-   nixpkgs#kube-bench --no-link --print-out-paths`; use a k3s benchmark config
+6. **Node-level via SSH:** kube-bench (on NixOS resolve the store path via
+   `nix build nixpkgs#kube-bench --no-link --print-out-paths`; elsewhere use a
+   preinstalled kube-bench — install nothing; use a k3s benchmark config
    if the package ships one, else the default CIS benchmark with k3s path
    caveats, or manual checks: `/etc/rancher/k3s/k3s.yaml` perms (expect 600),
    `systemctl status k3s`, `/var/lib/rancher` perms, containerd socket). Full
@@ -45,6 +46,6 @@ SKILL.md. Record `not run: <tool> — <reason>`.
 
 - Report: `<output-dir>/reports/k8s.md` (incremental); raw under
   `<output-dir>/reports/raw/k8s/`.
-- Findings `K8-NN` per SKILL.md hard rule 9; positive observations (controls
+- Findings `K8-NN` per SKILL.md hard rule 12; positive observations (controls
   verified working) as `info`.
 - Final message: one short paragraph — paths, counts by severity, not-run list.

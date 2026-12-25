@@ -10,19 +10,22 @@ SKILL.md. Never print secret values; never decrypt anything. Record
 
 ## Mission (priority order)
 
-1. **Secrets scanning (gitleaks):** `nix shell nixpkgs#gitleaks -c gitleaks
-   detect --source <repo> --log-opts=--all` (full history) and `gitleaks dir
-   <repo>` (working tree) — use `--redact` if supported, otherwise redact
-   manually. Report findings as file path + commit + rule ID + fingerprint
-   ONLY, never the value. Raw JSON to `reports/raw/nixos-config/`.
+1. **Secrets scanning — delegated:** generic secrets scanning (gitleaks
+   history/working-tree, committed env files, client-exposed secrets) is the
+   `secrets` area's job (`agents/secrets.md`) — do not duplicate it here.
+   This area covers only NixOS-specific secret handling (steps 2 and 4c).
+   If no `secrets` area is running (e.g. sequential in-context mode), run
+   `agents/secrets.md`'s mission here and report under `SE-NN` IDs.
 2. **SOPS hygiene:** list secret-bearing files per scope; check each scope has
    a `.sops.yaml`; `sops filestatus <file>` (does NOT decrypt) to confirm
    encryption; grep for age key material / plaintext key files (patterns:
    `AGE-SECRET-KEY`, `PRIVATE KEY`, `keys.txt`) — flag by path only.
-3. **IaC scanning:** `trivy config` and `checkov` on the infra/k8s dirs
-   (background process for checkov). Pure-Nix sources (terranix/easykubenix)
-   are not scannable — record that and recommend scanning rendered manifests
-   in CI; check for committed tfstate/state files with credentials (tracked
+3. **IaC scanning — mostly delegated:** generic IaC hardening review
+   (Terraform/k8s manifests, `trivy config`/`checkov`) is the `iac-scan`
+   area's job (`agents/iac-scan.md`) — do not duplicate it here. Keep only
+   the NixOS-specific concerns: pure-Nix sources (terranix/easykubenix) are
+   not scannable — record that and recommend scanning rendered manifests in
+   CI; check for committed tfstate/state files with credentials (tracked
    despite .gitignore is a critical finding).
 4. **Config security review** (reading task; every finding needs a file:line
    reference):
@@ -50,7 +53,7 @@ SKILL.md. Never print secret values; never decrypt anything. Record
 
 - Report: `<output-dir>/reports/nixos-config.md` (incremental), grouped by
   focus area; raw under `<output-dir>/reports/raw/nixos-config/`.
-- Findings `NC-NN` per SKILL.md hard rule 9. Plaintext secrets in a repo whose
+- Findings `NC-NN` per SKILL.md hard rule 12. Plaintext secrets in a repo whose
   remote is public are **critical** — verify remote visibility yourself
   (e.g. `curl -s -o /dev/null -w '%{http_code}' https://github.com/<org>/<repo>`)
   before claiming it.

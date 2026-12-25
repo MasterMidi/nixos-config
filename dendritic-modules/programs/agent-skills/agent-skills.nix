@@ -25,6 +25,7 @@
           no-comments.source = ./no-comments;
           commit-message.source = ./commit-message;
           security-audit.source = ./security-audit;
+          security-patch.source = ./security-patch;
         };
 
         packages = [

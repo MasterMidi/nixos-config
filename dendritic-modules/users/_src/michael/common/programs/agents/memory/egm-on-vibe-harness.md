@@ -42,3 +42,10 @@ Lessons from running `egm-brainstorm` + `egm-draft` (2026-12-23) and `egm-review
 - Post-application residual sweeps catch missed scopes (three ArrowBack mentions outside the original edit list) — sweep for stale phrases AND review-ID leakage before presenting each diff.
 - Mid-loop custom author conventions (e.g. a new header-field label) need a follow-up gate showing concrete renderings as options — "call it X" stays ambiguous until the exact line is visible.
 - Flag-but-don't-act observations (doc-convention tensions) at the diff gate; the author vetoes or ignores them there. Record all gate decisions in a scratchpad checklist after every gate.
+
+## Parallel subagent scans (verified 2026-12-25, security-audit fleet run)
+
+- 5 parallel children running long scans (lynis/vulnix/nmap/kube-bench over SSH) works well; have each child write its report incrementally — partial work survived when turns died.
+- Transient model errors (ReadError, "Temporary failure in name resolution") kill child turns at random; retry via `tools.agents.send_message` telling the child to continue from files that already exist (recovered 4 failed turns). Children do not inherit instructions — keep missions self-contained and point them at a shared scope file first.
+- Long commands inside children: `tools.process.start` + `tools.process.output`; children must stop their processes before finishing (verified 0 left running).
+- Independent decisions can be bundled into one `ask_user_question` call with several questions (one per decision) — the EGM one-question-per-turn rule is an EGM convention, not a harness limit.

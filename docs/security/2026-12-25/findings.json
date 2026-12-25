@@ -32,9 +32,9 @@
       "network": 14
     },
     "by_status": {
-      "open": 81,
+      "open": 80,
       "accepted": 10,
-      "closed": 10
+      "closed": 11
     }
   },
   "findings": [
@@ -84,7 +84,8 @@
       "source_report": "reports/nixos-config.md",
       "source_line": 18,
       "body_excerpt": "- **NC-05 \u00b7 critical \u00b7 repo+infra** \u2014 OpenTofu/Terraform state files with credentials are **git-tracked despite `.gitignore` containing `infra/.terranix/`**: `infra/.terranix/hcloud-storage-box/terraform.tfstate` contains `username` + `password` attribute fields (Hetzner Storage Box credentials; gitleaks rule `generic-api-key` fingerprint `...terraform.tfstate:generic-api-key:128`); `infra/.terranix/cloudflare-dns/terraform.tfstate{,.backup}` and `infra/.terranix/hcloud-aether/terraform.tfstate` also tracked. `git log --all -- infra/.terranix` shows multiple commits (e.g. `b7236a4c` \"relock to",
-      "recommendation": "`git rm --cached` all of `infra/.terranix/`, purge from history, migrate state to encrypted remote backend, rotate storage-box credentials. Status: open."
+      "recommendation": "`git rm --cached` all of `infra/.terranix/`, purge from history, migrate state to encrypted remote backend, rotate storage-box credentials. Status: open.",
+      "status_note": "2026-12-25 - pass 2 untracked all 13 tracked infra/.terranix files incl. the cloudflare-dns and hcloud-aether tfstates (files remain on disk, now ignored). Remaining: tfstate relocation outside the repo (RB-3), Storage Box credential rotation (RB-2d), history purge (RB-1). Note: the hcloud-storage-box tfstate named in the finding is disk-only and was already ignored, not tracked."
     },
     {
       "id": "NC-06",
@@ -509,7 +510,8 @@
       "source_report": "reports/nixos-config.md",
       "source_line": 20,
       "body_excerpt": "- **NC-07 \u00b7 medium \u00b7 repo** \u2014 jj conflict artifact files (`.jjconflict-side-0/`, `.jjconflict-side-1/`) are committed to git history and contain copies of secrets (penpot.nix). Evidence: gitleaks history scan log. Recommendation: add `.jjconflict-side-*` to `.gitignore`/jj templates, purge from history. Status: open.\n",
-      "recommendation": "add `.jjconflict-side-*` to `.gitignore`/jj templates, purge from history. Status: open."
+      "recommendation": "add `.jjconflict-side-*` to `.gitignore`/jj templates, purge from history. Status: open.",
+      "status_note": "2026-12-25 - pass 2 added the preventive ignore rule (.jjconflict-* in .gitignore); no .jjconflict-* files are tracked in the current working copy. The finding itself is history-bound: committed .jjconflict-side-*/base-* copies with secret material remain in git history until the RB-1 history purge. Stays open until RB-1."
     },
     {
       "id": "NC-13",
@@ -844,11 +846,12 @@
       "severity": "low",
       "scope": "repo",
       "title": "All confirmed tracked via `jj file list`: (a) stray stage dirs `00-brainstorm/`, `01-plan/`, `02-implement/`, `03-verify/` (CONTEXT.md/output.md files) at repo root; (b) `flake.lock` at root \u2014 a 70-byte stub (`{\"nodes\":{\"root\":{}},...}`) that contradicts `AGENTS.md:130` (\"Inputs are pinned in `.tack/pins.toml` \u2014 there is no `flake.lock`\"); (c) broken `/nix/store` symlinks committed under `infra/.terranix/` (3\u00d7 `config.tf.json`, `.terraform/providers/...` provider binaries \u2014 all dangling after GC); (d) committed `.jjconflict-side-*`/`.jjconflict-base-*` artifacts (see NC-07). Recommendation: remove stage dirs and stub flake.lock from tracking, add `.jjconflict-*` and `infra/.terranix/` to ignore rules, purge tfstate (NC-05). Status: open.",
-      "status": "open",
+      "status": "closed",
       "source_report": "reports/nixos-config.md",
       "source_line": 52,
       "body_excerpt": "- **NC-21 \u00b7 low \u00b7 repo** \u2014 All confirmed tracked via `jj file list`: (a) stray stage dirs `00-brainstorm/`, `01-plan/`, `02-implement/`, `03-verify/` (CONTEXT.md/output.md files) at repo root; (b) `flake.lock` at root \u2014 a 70-byte stub (`{\"nodes\":{\"root\":{}},...}`) that contradicts `AGENTS.md:130` (\"Inputs are pinned in `.tack/pins.toml` \u2014 there is no `flake.lock`\"); (c) broken `/nix/store` symlinks committed under `infra/.terranix/` (3\u00d7 `config.tf.json`, `.terraform/providers/...` provider binaries \u2014 all dangling after GC); (d) committed `.jjconflict-side-*`/`.jjconflict-base-*` artifacts (see",
-      "recommendation": "remove stage dirs and stub flake.lock from tracking, add `.jjconflict-*` and `infra/.terranix/` to ignore rules, purge tfstate (NC-05). Status: open."
+      "recommendation": "remove stage dirs and stub flake.lock from tracking, add `.jjconflict-*` and `infra/.terranix/` to ignore rules, purge tfstate (NC-05). Status: open.",
+      "status_note": "2026-12-25 - closed by security-patch pass 2: untracked the 8 stage-dir files, the stub flake.lock and all 13 tracked infra/.terranix files (jj file untrack; files remain on disk); .gitignore now ignores .jjconflict-*, /flake.lock and the root stage dirs. Verified: jj file list shows 0 matches; nixos-rebuild dry-build .#meridian rc=0. History remnants (tfstate, jjconflict copies) are handled under NC-12 via runbook RB-1."
     },
     {
       "id": "NET-03",

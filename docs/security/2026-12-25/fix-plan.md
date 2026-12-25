@@ -79,7 +79,7 @@ evidence is re-derived at pass time (decrypt via the security-audit skill's
 | # | Pass | Findings | Owner | Pre-flight gates | Verification | Rollback | Status |
 |---|------|----------|-------|------------------|--------------|----------|--------|
 | 1 | NC-10 investigation & closure | NC-10 | agent (read-only + bookkeeping) | none | evidence file + re-scan output in audit dir | finding re-openable | verified-closed |
-| 2 | Untrack junk + ignore rules | NC-21, NC-07 (ignore part), NC-05 (untrack part) | agent | files stay on disk | `jj file list` clean; dry-build evals | `jj file track` / `jj abandon` | pending |
+| 2 | Untrack junk + ignore rules | NC-21, NC-07 (ignore part), NC-05 (untrack part) | agent | files stay on disk | `jj file list` clean; dry-build evals | `jj file track` / `jj abandon` | verified-closed |
 | 3 | Sops file renames (incl. approved flag (a): `k8s/secrets.yaml`) | NC-09 + flag (a) | agent | — | dry-build `.#andromeda`; sops decrypt-to-null check | rename back / `jj abandon` | pending |
 | 4 | Sops migration of host literals (incl. approved flag (b): longhorn CIFS_USERNAME) | NC-01, NC-02, NC-03, NC-11 + flag (b) | agent | pass 3 done; values via scripted `sops set`, gate diff redacted | dry-build `.#aether` + `.#andromeda`; pattern re-scan = 0 literals; gitleaks re-scan | `jj abandon`; deployed: `nixos-rebuild switch --rollback` | pending |
 | RB-1 | History purge + force-push | NC-12, NC-07/02/05 (history parts) | human | passes 2–4 landed | gitleaks history re-scan clean | pre-purge bundle backup | pending |
@@ -135,6 +135,12 @@ deferred by the human.
   disk).
 - **Note:** on-disk relocation of tfstate outside the repo = RB-3 (human),
   not this pass.
+- **Status:** verified-closed 2026-12-25 — 22 paths untracked (8 stage
+  files, stub `flake.lock`, 13 `infra/.terranix` files; all remain on
+  disk); `.gitignore` ignores `.jjconflict-*`, `/flake.lock`, root stage
+  dirs. Verified: `jj file list` 0 matches; dry-build `.#meridian` rc=0;
+  toplevel drvPath evals. NC-21 closed; NC-07/NC-05 open with progress
+  notes (RB-1/RB-3/RB-2d).
 
 ### Pass 3 — sops file renames (NC-09 + approved flag (a))
 - **Files:** `hosts/andromeda/secrets/secrets.yaml` → `secrets.sops.yaml`;
@@ -232,5 +238,14 @@ later phases.)
   non-secrets, 0 missing key refs); evidence written to
   `docs/security/2026-12-25/investigations/nc-10-verification.md`; NC-10
   closed in `findings.json` with status_note + evidence path
-  (by_status: 81 open / 10 accepted / 10 closed). Change pending commit
+  (by_status: 81 open / 10 accepted / 10 closed). Committed as
+  673f7a094c47 (docs(security): close NC-10 as not-a-finding).
+- 2026-12-25 — pass 2 (untrack junk + ignore rules): `.gitignore` gained
+  `.jjconflict-*`, `/flake.lock` and root stage-dir ignores; 22 paths
+  untracked via `jj file untrack` (8 stage files, stub `flake.lock`, 13
+  `infra/.terranix` files; all remain on disk). Verified: `jj file list`
+  0 matches; `nixos-rebuild dry-build .#meridian` rc=0; toplevel drvPath
+  evals. NC-21 closed; NC-07/NC-05 stay open with progress notes
+  (history purge RB-1, tfstate relocation RB-3, rotation RB-2d).
+  by_status: 80 open / 10 accepted / 11 closed. Change pending commit
   approval.

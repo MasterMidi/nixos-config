@@ -3,3 +3,15 @@ home/programs/rofi/stolen-themes/*
 .direnv/*
 infra/.terranix/
 docs/security/*/reports/raw/
+
+# jj conflict artifacts must never be committed (NC-07)
+.jjconflict-*
+
+# inputs are pinned via .tack/pins.toml + pins.lock.json; no tracked flake.lock (NC-21)
+/flake.lock
+
+# stray task-stage dirs at repo root must not be tracked (NC-21)
+/00-brainstorm/
+/01-plan/
+/02-implement/
+/03-verify/

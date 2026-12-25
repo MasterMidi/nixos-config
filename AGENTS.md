@@ -71,6 +71,7 @@ Area READMEs are the second context layer; keep them short and current.
 | new service end-to-end | this file, `plans/README.md`, `k8s/README.md` | — | NixOS MCP |
 | infra / terranix | `infra/README.md`, `plans/README.md` | `k8s/*`, `hosts/*` | tofu (dev shell) |
 | secrets | the "New secrets" workflow above, the scope's `secrets.sops.yaml` | — | sops, usops |
+| security audit | the `security-audit` skill (`dendritic-modules/programs/agent-skills/security-audit/`, manually invoked only); output `docs/security/<YYYY-MM-DD>/` — plaintext `reports/raw/` gitignored + sops-encrypted archive committed, pack/restore with the skill's `scripts/archive-raw.sh` / `scripts/decrypt-raw.sh` | — | NixOS MCP (unstable) for fix verification |
 | flake inputs / pinning | the "Flake inputs (tack)" section above | everything else | tack |
 
 ## Fleet inventory (`inventory/`, exposed as `flake.inventory`)

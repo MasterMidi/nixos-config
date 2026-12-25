@@ -24,6 +24,7 @@
           agent-memory.source = ./agent-memory;
           no-comments.source = ./no-comments;
           commit-message.source = ./commit-message;
+          security-audit.source = ./security-audit;
         };
 
         packages = [

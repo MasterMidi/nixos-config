@@ -33,7 +33,7 @@
   kubernetes.resources.none.Namespace.media-stack = { };
   kluctl.deployment.vars = [
     {
-      file = ./secrets.yaml;
+      file = ./secrets.sops.yaml;
       targetPath = "secrets";
     }
   ];

@@ -1,6 +1,6 @@
 { ... }:
 let
-  sopsFile = ./kubeconfig-andromeda.yaml;
+  sopsFile = ./kubeconfig-andromeda.sops.yaml;
 in
 {
   flake.nixosModules.k8s-cluster-administration =

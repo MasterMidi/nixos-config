@@ -7,7 +7,7 @@
       sops = {
 
         # sops.defaultSopsFile = "/root/.sops/secrets/example.yaml";
-        # defaultSopsFile = ./secrets.yaml;
+        # defaultSopsFile = ./secrets.sops.yaml;
         age = {
           # This will automatically import SSH keys as age keys
           sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
@@ -18,7 +18,7 @@
         };
 
         secrets.TAILSCALE_KEY = {
-          sopsFile = ./secrets.yaml;
+          sopsFile = ./secrets.sops.yaml;
         };
       };
     };

@@ -34,7 +34,7 @@
     description = "Password of the restic Storage Box sub-account.";
   };
 
-  # Same value as hetzner_storage_box_543132_sub1_password in k8s/secrets.yaml
+  # Same value as hetzner_storage_box_543132_sub1_password in k8s/secrets.sops.yaml
   # (used there for the Longhorn backup target credentials).
   variable.storage_box_longhorn_subaccount_password = {
     type = "string";

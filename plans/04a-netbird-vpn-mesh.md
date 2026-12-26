@@ -286,7 +286,7 @@ values or place plaintext secrets in Nix expressions.
 
 After the server is running, create a reusable setup key in NetBird and add
 `NETBIRD_SETUP_KEY` to the shared encrypted SOPS file at
-`dendritic-modules/secrets/secrets.yaml`. Ensure it is encrypted for every host
+`dendritic-modules/secrets/secrets.sops.yaml`. Ensure it is encrypted for every host
 importing the NetBird client.
 
 Then enable automated client enrollment:

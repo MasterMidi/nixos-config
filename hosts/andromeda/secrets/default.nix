@@ -1,7 +1,7 @@
 { config, ... }:
 {
   sops = {
-    defaultSopsFile = ./secrets.yaml;
+    defaultSopsFile = ./secrets.sops.yaml;
     secrets = {
       SONARR_API_KEY = {
 
@@ -110,7 +110,7 @@
       ATTIC_SECRET_BASE64 = {
 
         format = "dotenv";
-        sopsFile = ./attic.env;
+        sopsFile = ./attic.sops.env;
       };
       NCPS_SECRET_KEY = {
         owner = "ncps";

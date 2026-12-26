@@ -32,9 +32,9 @@
       "network": 14
     },
     "by_status": {
-      "open": 80,
+      "open": 79,
       "accepted": 10,
-      "closed": 11
+      "closed": 12
     }
   },
   "findings": [
@@ -797,11 +797,12 @@
       "severity": "low",
       "scope": "repo",
       "title": "Naming inconsistency: `hosts/andromeda/secrets/secrets.yaml` and `attic.env` lack the `.sops.` suffix used elsewhere; both are encrypted, but the inconsistent naming risks future plaintext commits. Recommendation: rename to `*.sops.yaml`/`*.sops.env` convention. Status: open.",
-      "status": "open",
+      "status": "closed",
       "source_report": "reports/nixos-config.md",
       "source_line": 25,
       "body_excerpt": "- **NC-09 \u00b7 low \u00b7 repo** \u2014 Naming inconsistency: `hosts/andromeda/secrets/secrets.yaml` and `attic.env` lack the `.sops.` suffix used elsewhere; both are encrypted, but the inconsistent naming risks future plaintext commits. Recommendation: rename to `*.sops.yaml`/`*.sops.env` convention. Status: open.\n",
-      "recommendation": "rename to `*.sops.yaml`/`*.sops.env` convention. Status: open."
+      "recommendation": "rename to `*.sops.yaml`/`*.sops.env` convention. Status: open.",
+      "status_note": "2026-12-25 - closed by security-patch pass 3: renamed hosts/andromeda/secrets/secrets.yaml -> secrets.sops.yaml and attic.env -> attic.sops.env (references updated in hosts/andromeda/secrets/default.nix), plus approved plan flag (a): k8s/secrets.yaml -> k8s/secrets.sops.yaml (references updated in k8s/cluster.nix, k8s/README.md, infra/README.md, infra/hcloud-storage-box.nix). Gate-approved extension in the same pass: dendritic-modules/secrets/secrets.yaml -> secrets.sops.yaml, dendritic-modules/secrets/kubeconfig-andromeda.yaml -> kubeconfig-andromeda.sops.yaml, dendritic-modules/users/_src/michael/common/secrets/secrets.yaml -> secrets.sops.yaml (references updated in dendritic-modules/secrets/secrets.nix, kubeconfig-andromeda.nix, users/_src/michael/common/default.nix, plans/04a-netbird-vpn-mesh.md). Verified: all six renamed files still sops-decrypt (rc=0, no values printed), .sops.yaml creation_rules match the new names with unchanged key coverage (host/k8s rules for the first three; the shared unanchored secrets/.* rule for the dendritic-modules three, same rule as before the rename), no stale references to old names, nixos-rebuild dry-build rc=0 for .#meridian, .#andromeda, .#aether, nix build .#k8s-manifests rc=0."
     },
     {
       "id": "NC-16",

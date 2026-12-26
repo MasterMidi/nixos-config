@@ -80,7 +80,7 @@ evidence is re-derived at pass time (decrypt via the security-audit skill's
 |---|------|----------|-------|------------------|--------------|----------|--------|
 | 1 | NC-10 investigation & closure | NC-10 | agent (read-only + bookkeeping) | none | evidence file + re-scan output in audit dir | finding re-openable | verified-closed |
 | 2 | Untrack junk + ignore rules | NC-21, NC-07 (ignore part), NC-05 (untrack part) | agent | files stay on disk | `jj file list` clean; dry-build evals | `jj file track` / `jj abandon` | verified-closed |
-| 3 | Sops file renames (incl. approved flag (a): `k8s/secrets.yaml`) | NC-09 + flag (a) | agent | — | dry-build `.#andromeda`; sops decrypt-to-null check | rename back / `jj abandon` | pending |
+| 3 | Sops file renames (incl. approved flag (a): `k8s/secrets.yaml`) | NC-09 + flag (a) | agent | — | dry-build `.#andromeda`; sops decrypt-to-null check | rename back / `jj abandon` | verified-closed (commit pending approval) |
 | 4 | Sops migration of host literals (incl. approved flag (b): longhorn CIFS_USERNAME) | NC-01, NC-02, NC-03, NC-11 + flag (b) | agent | pass 3 done; values via scripted `sops set`, gate diff redacted | dry-build `.#aether` + `.#andromeda`; pattern re-scan = 0 literals; gitleaks re-scan | `jj abandon`; deployed: `nixos-rebuild switch --rollback` | pending |
 | RB-1 | History purge + force-push | NC-12, NC-07/02/05 (history parts) | human | passes 2–4 landed | gitleaks history re-scan clean | pre-purge bundle backup | pending |
 | RB-2 | Secret rotation (tiered) | NC-01/02/03/11, NC-12 history-only, NC-05 | human | pass 4 landed (sops refs in place) | provider-side confirm + login tests | n/a | pending |
@@ -161,6 +161,35 @@ deferred by the human.
 - **Rollback:** rename back / `jj abandon`.
 - **Dependencies:** before pass 4 (migration writes new keys into the renamed
   files).
+- **Status:** verified-closed 2026-12-25 — renamed
+  `hosts/andromeda/secrets/secrets.yaml` → `secrets.sops.yaml`,
+  `hosts/andromeda/secrets/attic.env` → `attic.sops.env`, and (flag a)
+  `k8s/secrets.yaml` → `k8s/secrets.sops.yaml`; references updated in
+  `hosts/andromeda/secrets/default.nix` (defaultSopsFile + attic sopsFile),
+  `k8s/cluster.nix:36`, `k8s/README.md:10`, `infra/README.md:63`,
+  `infra/hcloud-storage-box.nix:37`. `.sops.yaml` creation_rules needed no
+  change (all host/k8s rules match `\.(yml|yaml|json|env|ini|conf)$`).
+  Verified: all three renamed files `sops -d` rc=0 (no values printed); no
+  stale references to old names; `nixos-rebuild dry-build .#andromeda` rc=0;
+  `nix build .#k8s-manifests` rc=0. NC-09 closed in `findings.json`
+  (by_status: 79 open / 10 accepted / 12 closed). **Gate-approved extension**
+  (same pass, user chose "Approve + extend renames"): also renamed
+  `dendritic-modules/secrets/secrets.yaml` → `secrets.sops.yaml`,
+  `dendritic-modules/secrets/kubeconfig-andromeda.yaml` →
+  `kubeconfig-andromeda.sops.yaml`,
+  `dendritic-modules/users/_src/michael/common/secrets/secrets.yaml` →
+  `secrets.sops.yaml`; references updated in
+  `dendritic-modules/secrets/secrets.nix` (incl. commented defaultSopsFile),
+  `dendritic-modules/secrets/kubeconfig-andromeda.nix`,
+  `dendritic-modules/users/_src/michael/common/default.nix` (3×),
+  `plans/04a-netbird-vpn-mesh.md:289`. The
+  `dendritic-modules/k8s/cluster-adm.nix:9` `generate "kubeconfig-andromeda.yaml"`
+  is a rendered store-file name, not a source reference — deliberately left.
+  Creation-rule note: the three dendritic-modules files match the shared
+  unanchored `secrets/.*` rule (any path containing `secrets/`), the same rule
+  as before the rename — key coverage unchanged. Extension verified: sops
+  decrypt rc=0 ×3, no stale references, dry-build rc=0 for `.#meridian`,
+  `.#andromeda`, `.#aether`. Change pending commit approval.
 
 ### Pass 4 — sops migration of host literals (+ approved flag (b))
 - **Findings:** NC-01 (headscale OIDC client_secret), NC-02 (penpot
@@ -247,5 +276,13 @@ later phases.)
   0 matches; `nixos-rebuild dry-build .#meridian` rc=0; toplevel drvPath
   evals. NC-21 closed; NC-07/NC-05 stay open with progress notes
   (history purge RB-1, tfstate relocation RB-3, rotation RB-2d).
-  by_status: 80 open / 10 accepted / 11 closed. Change pending commit
-  approval.
+  by_status: 80 open / 10 accepted / 11 closed. Committed as
+  yywvwmprmmxl (docs(security): untrack junk, add ignore rules).
+- 2026-12-25 — pass 3 (sops file renames, NC-09 + flag a + gate-approved
+  extension): six renames + reference updates as detailed above; all
+  verifications green (sops decrypt rc=0 ×6, creation_rules match with
+  unchanged key coverage, dry-build `.#meridian`/`.#andromeda`/`.#aether`
+  rc=0, `nix build .#k8s-manifests` rc=0). NC-09 closed; by_status: 79 open /
+  10 accepted / 12 closed. Committed as the pass-3 change
+  (docs(security): rename sops files to .sops.* convention); commit id
+  recorded in the next progress entry.

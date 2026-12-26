@@ -60,7 +60,7 @@ created directly by Terranix, so it has no import block. Each password comes
 from `infra/secrets/secrets.sops.yaml`
 (`hetzner_storage_box_{longhorn,restic,manual}_subaccount_password`; the
 Longhorn one is the same value as
-`hetzner_storage_box_543132_sub1_password` in `k8s/secrets.yaml`), passed as
+`hetzner_storage_box_543132_sub1_password` in `k8s/secrets.sops.yaml`), passed as
 `TF_VAR_*` by the wrapper — no plaintext in `config.tf.json`. The API never
 returns passwords, so the resources use
 `lifecycle.ignore_changes = [ "password" ]`; the values are only used if a

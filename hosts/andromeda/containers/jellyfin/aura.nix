@@ -45,7 +45,7 @@
       MediaServer = {
         Type = "Jellyfin";
         URL = "http://jellyfin:8096";
-        Token = "***removed***";
+        Token = "<removed-2026-12-25-security-patch>";
         Libraries = [
           "Anime"
           "Movies"
@@ -54,7 +54,7 @@
           "Animated Movies"
         ];
       };
-      TMDB.APIKey = "***removed***";
+      TMDB.APIKey = "<removed-2026-12-25-security-patch>";
       Mediux = {
         APIKey = ""; # TODO: https://mediux-team.github.io/AURA/config#apikey-1
         DownloadQuality = "original";

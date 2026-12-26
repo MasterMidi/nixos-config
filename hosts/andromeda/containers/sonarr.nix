@@ -47,7 +47,6 @@ in
 
           "kuma.sonarr.http.name=Sonarr"
           "kuma.sonarr.http.url=https://${inventory.domains.services.sonarr.fqdn}/ping"
-          "***removed***"
         ];
       };
     };

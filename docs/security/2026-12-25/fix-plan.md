@@ -81,7 +81,7 @@ evidence is re-derived at pass time (decrypt via the security-audit skill's
 | 1 | NC-10 investigation & closure | NC-10 | agent (read-only + bookkeeping) | none | evidence file + re-scan output in audit dir | finding re-openable | verified-closed |
 | 2 | Untrack junk + ignore rules | NC-21, NC-07 (ignore part), NC-05 (untrack part) | agent | files stay on disk | `jj file list` clean; dry-build evals | `jj file track` / `jj abandon` | verified-closed |
 | 3 | Sops file renames (incl. approved flag (a): `k8s/secrets.yaml`) | NC-09 + flag (a) | agent | — | dry-build `.#andromeda`; sops decrypt-to-null check | rename back / `jj abandon` | verified-closed (commit pending approval) |
-| 4 | Sops migration of host literals (incl. approved flag (b): longhorn CIFS_USERNAME) | NC-01, NC-02, NC-03, NC-11 + flag (b) | agent | pass 3 done; values via scripted `sops set`, gate diff redacted | dry-build `.#aether` + `.#andromeda`; pattern re-scan = 0 literals; gitleaks re-scan | `jj abandon`; deployed: `nixos-rebuild switch --rollback` | pending |
+| 4 | Neuter plaintext literals in dead files (RE-PLANNED at gate; flag (b) moot) | NC-01, NC-02, NC-03, NC-11 | agent | — | literal re-scan = 0; gitleaks re-scan (only accepted NC-04 client IDs remain); dry-build smoke | `jj abandon` | verified-closed (commit pending approval) |
 | RB-1 | History purge + force-push | NC-12, NC-07/02/05 (history parts) | human | passes 2–4 landed | gitleaks history re-scan clean | pre-purge bundle backup | pending |
 | RB-2 | Secret rotation (tiered) | NC-01/02/03/11, NC-12 history-only, NC-05 | human | pass 4 landed (sops refs in place) | provider-side confirm + login tests | n/a | pending |
 | RB-3 | tfstate relocation + Storage Box rotation | NC-05 | human | pass 2 landed | `tofu plan` from new location | move back | pending |
@@ -191,42 +191,60 @@ deferred by the human.
   decrypt rc=0 ×3, no stale references, dry-build rc=0 for `.#meridian`,
   `.#andromeda`, `.#aether`. Change pending commit approval.
 
-### Pass 4 — sops migration of host literals (+ approved flag (b))
-- **Findings:** NC-01 (headscale OIDC client_secret), NC-02 (penpot
-  SECRET_KEY + OIDC client secret), NC-03 (aura TMDB API key), NC-11 (aura
-  Mediux token, penpot SMTP password + weak DB password, sonarr CF-Access
-  pair, mealie weak DB password ×2); flag (b): `k8s/longhorn.nix:42`
-  CIFS_USERNAME literal → template key.
-- **Files:** `hosts/aether/containers/headscale.nix`,
-  `hosts/aether/secrets/secrets.sops.yaml`,
-  `hosts/aether/secrets/default.nix`; `hosts/andromeda/containers/`
-  `{penpot.nix, jellyfin/aura.nix, sonarr.nix, mealie.nix}`,
-  `hosts/andromeda/secrets/secrets.sops.yaml` (post-rename),
-  `hosts/andromeda/secrets/default.nix`; `k8s/longhorn.nix` +
-  `k8s/secrets.sops.yaml` (flag b).
-- **Method:** follow existing in-repo patterns
-  (`config.sops.secrets.<NAME>.path`, `config.sops.placeholder.<NAME>`,
-  `secrets.env.<NAME>.path`; dotenv format where already used). New keys added
-  to the sops files via scripted `sops set` — **no secret values in chat,
-  diffs, or reports**; the gate diff is shown with literal values redacted.
-  Option names: only patterns already used in-repo; anything new verified via
-  NixOS MCP (channel `unstable`) at fix time.
-- **Special checks at pass time:** (a) NC-03 aura TMDB key vs existing
-  `TMDB_API_KEY` sops value — compare SHA-256 hashes only, reuse the existing
-  secret if identical; (b) weak/default DB passwords (mealie, penpot) migrate
-  as-is now; rotation (RB-2) replaces them with strong values; (c) flag (b)
-  (approved): add a `hetzner_storage_box_543132_sub1_username` (or similar)
-  key to `k8s/secrets.sops.yaml` and template the `CIFS_USERNAME` literal.
-- **Dry-run:** `jj st && nixos-rebuild dry-build --flake .#aether` and
-  `.#andromeda`.
-- **Apply:** only after human approval (redacted diff + dry-build output).
-- **Verification:** dry-builds succeed; re-run the literal-pattern scan over
-  `hosts/` — zero literals for migrated keys; `gitleaks dir --redact`
-  re-scan clean for these files.
-- **Rollback:** `jj abandon` (working-tree literals restorable; history still
-  contains them until RB-1); deployed hosts:
-  `nixos-rebuild switch --rollback`.
-- **Dependencies:** pass 3; blocks RB-2 (rotation needs sops refs in place).
+### Pass 4 — neuter plaintext literals in dead files (RE-PLANNED at gate)
+- **Re-plan trigger (investigation, 2026-12-25):** every literal-bearing file
+  named by NC-01/02/03/11 is dead code — unimported, never evaluated; the
+  services do not run from them. andromeda podman runs only
+  `mediaserver-newt` + `mediaserver-searxng`; aether runs
+  pangolin/gerbil/vaultwarden/traefik. Git history shows the deliberate
+  pattern (`e5f88df1` "disable migrated andromeda containers", `5b4b52b5`
+  "migrate paperless to kubernetes"): files kept, imports dropped during the
+  k8s migration. Live files scan clean; no dead-file value is shared with a
+  live service (aura TMDB literal ≠ k8s `tmdb_api_key` by SHA-256; the
+  CF-Access client id appears only in dead `sonarr.nix`; no live references
+  to any PENPOT_/MEALIE_/AURA_/HEADSCALE_ key names).
+- **Discoveries:** (a) flag (b) is moot — longhorn's `CIFS_USERNAME`
+  "61-char literal" is exactly the `${inventory...username}` interpolation
+  expression (same source-string-length false positive as NC-10);
+  inventory-sourced username, password already templated — no diff.
+  (b) aura `Mediux.APIKey` is an empty string — nothing to migrate
+  (NC-11's "Mediux Token" was the Jellyfin `MediaServer.Token`).
+  (c) mealie.nix has an `OPENAI_API_KEY` literal (21 chars) the audit
+  missed — also dead code. (d) headscale.nix is doubly dead: unimported AND
+  broken (restartUnits references `compose.mediaserver` while the container
+  is declared under `compose.tunnel`; no template mount in volumes).
+- **Gate decision (2026-12-25):** user chose option A — neuter in place.
+  Options presented: A neuter literals with a marked placeholder (chosen),
+  B delete the 5 dead files, C original sops migration (rejected:
+  unverifiable — files never eval'd; would deploy unused secret material to
+  live hosts).
+- **Execution:** literals replaced with
+  `"<removed-2026-12-25-security-patch>"` via a value-agnostic script
+  (key-name match + count assertions; no secret values printed or
+  transited): headscale.nix `client_secret` (1); penpot.nix
+  `POSTGRES_PASSWORD`, `PENPOT_SECRET_KEY`, `PENPOT_DATABASE_PASSWORD`,
+  `PENPOT_OIDC_CLIENT_SECRET`, `PENPOT_SMTP_PASSWORD` (5); aura.nix
+  `MediaServer.Token`, `TMDB.APIKey` (2); mealie.nix `POSTGRES_PASSWORD` ×2
+  + `OPENAI_API_KEY` (3); sonarr.nix dead `kuma.bazarr.http.headers`
+  CF-Access label line REMOVED (sat on the wrong container — no matching
+  `kuma.bazarr.http.url` label anywhere; autokuma consumes static podman
+  labels, so no sops placeholder was possible). Non-secrets deliberately
+  left: OAuth client IDs (NC-04, accepted), boolean flags, key paths, empty
+  Mediux.APIKey.
+- **Verification:** literal pattern re-scan over `hosts/` = 0 secret
+  literals (only benign param names/booleans/client IDs remain);
+  `gitleaks dir hosts/ --redact` = 2 findings, both `OAUTH_CLIENT_ID` in
+  dead files = NC-04 (accepted at triage) — all NC-01/02/03/11 fingerprints
+  cleared; dry-build `.#andromeda` rc=0 (smoke; dead files are not eval'd).
+  No secret values were handled during the pass.
+- **Rollback:** `jj abandon` (literals restorable from the parent change;
+  history still contains them until RB-1).
+- **Findings status:** NC-01/02/03/11 stay OPEN with progress notes —
+  working tree clean, but values remain in git history (RB-1) and were
+  publicly exposed; rotation (RB-2) for dead services = revoke/delete
+  provider-side (PocketID clients for headscale/penpot, TMDB key, CF Access
+  service token, SMTP creds); DB passwords die with the services.
+- **Status:** verified-closed 2026-12-25, commit pending approval.
 
 ## Human runbook checklist
 
@@ -237,8 +255,8 @@ here and in `findings.json` `status_note`.
 | # | Step | Findings | Detail (what, where, order) | Verify after | Done (date) |
 |---|------|----------|------------------------------|--------------|-------------|
 | RB-1 | History purge + force-push | NC-12, NC-07, NC-02/05 history | `git filter-repo` removing: `.jjconflict-*` paths, `infra/.terranix/`, `k8s/media-stack/{cross-seed,linkwarden}.yaml`, `k8s/linkwarden.nix`, old-layout paths (`machines/`, `hosts/servers/nova/`, `hosts/david/`), and historical versions of the literal-bearing host files; then force-push + collaborator notice. Agent re-derives the exact path list at execution time (fresh `gitleaks git` run or decrypt of `raw.tar.gz.sops`) after passes 2–4 land; planning-time mapping in discovery 3. Take a pre-purge bundle backup first. | `gitleaks git` history re-scan = 0 findings | — |
-| RB-2a | Rotate OIDC client secrets (PocketID) | NC-01, NC-02 + history: dawarich, trek | Rotate at the PocketID provider: headscale, penpot, dawarich, trek client secrets; update sops values. Priority 1 per triage. | login tests per app | — |
-| RB-2b | Rotate app secrets (working-tree literals) | NC-02, NC-03, NC-11 | penpot SECRET_KEY + SMTP + DB password (strong value), aura TMDB + Mediux token, sonarr CF-Access pair, mealie DB password (strong). | app health checks | — |
+| RB-2a | Rotate OIDC client secrets (PocketID) | NC-01, NC-02 + history: dawarich, trek | PocketID provider side (pass-4 rescope): headscale + penpot clients belong to dead services — DELETE those clients at the provider; dawarich + trek are live k8s apps — rotate their client secrets and update the `k8s/secrets.sops.yaml` values. Priority 1 per triage. | login tests for dawarich/trek; headscale/penpot clients confirmed gone | — |
+| RB-2b | Rotate app secrets (working-tree literals) | NC-02, NC-03, NC-11 | Pass-4 rescope: all values belong to dead services — revoke/delete provider-side, no sops updates needed: penpot SECRET_KEY + SMTP creds (simply.com) + DB password (dies with service), aura TMDB key (revoke at TMDB; verified not shared with live k8s tmdb_api_key) + Jellyfin token (dead aura instance), sonarr CF-Access service token (revoke at Cloudflare Zero Trust), mealie DB password + OPENAI_API_KEY (die with service). | provider-side confirm | — |
 | RB-2c | Rotate history-only exposures | NC-12 | k8s cluster-admin key (`cluster-adm.nix`), GitHub PAT, Cloudflare API key, linkwarden/cross-seed values (or retire if services are gone), `hosts/david` recyclarr. | re-scan + provider confirm | — |
 | RB-2d | Rotate Storage Box credentials | NC-05 | Hetzner Storage Box main + subaccount passwords (tfstate exposure); update tfvars/sops + `k8s/secrets.yaml` longhorn CIFS key. | restic/longhorn backup test | — |
 | RB-2e | Not required (evidence-based) | NC-10 | bitmagnet AirVPN WG keys, pocketid encryption key, qui/immich/lldap/paperless/spoolman/obsidian/newt values: templates then and now, absent from repo history — no repo-exposure rotation needed. Re-confirm against a fresh history scan at execution time. | — | — |
@@ -283,6 +301,19 @@ later phases.)
   verifications green (sops decrypt rc=0 ×6, creation_rules match with
   unchanged key coverage, dry-build `.#meridian`/`.#andromeda`/`.#aether`
   rc=0, `nix build .#k8s-manifests` rc=0). NC-09 closed; by_status: 79 open /
-  10 accepted / 12 closed. Committed as the pass-3 change
-  (docs(security): rename sops files to .sops.* convention); commit id
-  recorded in the next progress entry.
+  10 accepted / 12 closed. Committed as a05935107773
+  (docs(security): rename sops files to .sops.* convention).
+- 2026-12-25 — pass 4 RE-PLANNED at gate: investigation showed all
+  literal-bearing files are dead code (unimported since the k8s migration;
+  services run on k8s or nowhere; live files clean; no value shared with a
+  live service). Flag (b) moot (inventory interpolation, not a literal);
+  aura Mediux.APIKey empty; mealie OPENAI_API_KEY literal found (audit
+  missed it); headscale.nix unimported AND broken. User chose option A
+  (neuter in place). Executed: 11 literals replaced with
+  "<removed-2026-12-25-security-patch>" + sonarr's dead CF-Access label
+  line removed; value-agnostic script, no secret values handled. Verified:
+  literal re-scan = 0, gitleaks = only 2 accepted NC-04 OAUTH_CLIENT_ID
+  findings, dry-build .#andromeda rc=0. NC-01/02/03/11 stay open with
+  progress notes (RB-1 history purge + RB-2 provider-side revocation).
+  RB-2a/RB-2b runbook rescoped to dead-service rotation. Change pending
+  commit approval.

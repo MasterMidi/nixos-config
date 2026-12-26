@@ -60,7 +60,8 @@
       "source_report": "reports/nixos-config.md",
       "source_line": 14,
       "body_excerpt": "- **NC-01 \u00b7 critical \u00b7 repo+aether** \u2014 Plaintext OIDC `client_secret` committed in `hosts/aether/containers/headscale.nix:112` (literal string, not a sops reference). Evidence: `gitleaks dir /etc/nixos --redact` \u2192 rule `generic-api-key`, fingerprint `.../headscale.nix:generic-api-key:112`; raw `reports/raw/nixos-config/gitleaks-worktree.json`. Recommendation: move to `sops.secrets` (hosts/aether/secrets/secrets.sops.yaml) and reference via `config.sops.secrets.<name>.path`; rotate the secret (verify option name before applying). Status: open.",
-      "recommendation": "move to `sops.secrets` (hosts/aether/secrets/secrets.sops.yaml) and reference via `config.sops.secrets.<name>.path`; rotate the secret (verify option name before applying). Status: open."
+      "recommendation": "move to `sops.secrets` (hosts/aether/secrets/secrets.sops.yaml) and reference via `config.sops.secrets.<name>.path`; rotate the secret (verify option name before applying). Status: open.",
+      "status_note": "2026-12-25 - pass 4 (re-planned at gate after investigation): hosts/aether/containers/headscale.nix is dead code - not imported by hosts/aether/containers/default.nix, headscale runs on no host, and the module is broken (restartUnits references compose.mediaserver while the container is declared under compose.tunnel; no template mount in volumes). client_secret literal at :112 neutered in place to '<removed-2026-12-25-security-patch>' per user-approved option A (neuter in place). Working tree clean: gitleaks re-scan fingerprint gone. Stays open until RB-1 history purge + RB-2 rotation (delete the PocketID headscale client provider-side; value remains in git history and was publicly exposed)."
     },
     {
       "id": "NC-02",
@@ -72,7 +73,8 @@
       "source_report": "reports/nixos-config.md",
       "source_line": 15,
       "body_excerpt": "- **NC-02 \u00b7 critical \u00b7 repo+andromeda** \u2014 Plaintext `PENPOT_SECRET_KEY` (`hosts/andromeda/containers/penpot.nix:103`) and `PENPOT_OIDC_CLIENT_SECRET` (`penpot.nix:116`, line 113 in some commits) as literal strings; present throughout git history including committed jj conflict artifacts `.jjconflict-side-0/...` and `.jjconflict-side-1/...` (commits e.g. `92e2438e`, `da43f6eb`, `b3e1418b`). Evidence: gitleaks worktree + history scans, rule `generic-api-key`; raw `gitleaks-worktree.json`, `gitleaks-history.log`. Recommendation: sops-encrypt + rotate both values; purge history. Status: open.",
-      "recommendation": "sops-encrypt + rotate both values; purge history. Status: open."
+      "recommendation": "sops-encrypt + rotate both values; purge history. Status: open.",
+      "status_note": "2026-12-25 - pass 4 (re-planned at gate): hosts/andromeda/containers/penpot.nix is dead code (unimported since the k8s migration; penpot runs nowhere; no k8s successor). All 5 literals neutered in place per user-approved option A: POSTGRES_PASSWORD (:32), PENPOT_SECRET_KEY (:103), PENPOT_DATABASE_PASSWORD (:107), PENPOT_OIDC_CLIENT_SECRET (:116), PENPOT_SMTP_PASSWORD (:122). Working tree clean (pattern re-scan + gitleaks). Stays open until RB-1 history purge (incl. the .jjconflict-side-* copies) + RB-2 rotation: penpot is decommissioned - delete the PocketID client and SMTP credentials provider-side; DB password dies with the service."
     },
     {
       "id": "NC-05",
@@ -255,7 +257,8 @@
       "source_report": "reports/nixos-config.md",
       "source_line": 16,
       "body_excerpt": "- **NC-03 \u00b7 high \u00b7 repo+andromeda** \u2014 Plaintext TMDB API key (JWT-shaped, rule `jwt`) at `hosts/andromeda/containers/jellyfin/aura.nix:57` (`TMDB.APIKey = \"<literal>\"`). Evidence: gitleaks worktree scan; raw `gitleaks-worktree.json`. Recommendation: sops reference + rotate key. Status: open.",
-      "recommendation": "sops reference + rotate key. Status: open."
+      "recommendation": "sops reference + rotate key. Status: open.",
+      "status_note": "2026-12-25 - pass 4 (re-planned at gate): hosts/andromeda/containers/jellyfin/aura.nix is dead code (jellyfin/ dir unimported; jellyfin moved to k8s; aura has no k8s successor). TMDB.APIKey literal (:57) neutered in place per user-approved option A; verified by SHA-256 that it is NOT shared with the live k8s tmdb_api_key. Note: Mediux.APIKey (:59) was already an empty string - nothing to migrate. Stays open until RB-1 history purge + RB-2 rotation (revoke the TMDB key at the provider)."
     },
     {
       "id": "NC-11",
@@ -267,7 +270,8 @@
       "source_report": "reports/nixos-config.md",
       "source_line": 30,
       "body_excerpt": "- **NC-11 \u00b7 high \u00b7 repo+andromeda/aether** \u2014 Additional plaintext literals in host container configs (not flagged by gitleaks): `hosts/andromeda/containers/jellyfin/aura.nix:48` Mediux `Token` (32); `hosts/andromeda/containers/penpot.nix:122` PENPOT_SMTP_PASSWORD (12); `hosts/andromeda/containers/sonarr.nix:50` Cloudflare Access `CF-Access-Client-Id`/`CF-Access-Client-Secret` pair in a kuma.bazarr header (service-token credentials); weak/default DB passwords `hosts/andromeda/containers/mealie.nix:31,85` POSTGRES_PASSWORD=\"mealie\" and `penpot.nix:32` POSTGRES_PASSWORD=\"penpot\". Evidence: patter",
-      "recommendation": "sops references + rotation; use `config.sops.placeholder.*` pattern already used elsewhere (e.g. cross-seed.nix). Status: open."
+      "recommendation": "sops references + rotation; use `config.sops.placeholder.*` pattern already used elsewhere (e.g. cross-seed.nix). Status: open.",
+      "status_note": "2026-12-25 - pass 4 (re-planned at gate): all affected files are dead code (unimported podman-era modules; services run on k8s or nowhere). Neutered per user-approved option A: aura MediaServer.Token (:48, 32 chars - this was the 'Mediux Token' in the original finding; Mediux.APIKey itself is empty), penpot SMTP + DB passwords (see NC-02), mealie POSTGRES_PASSWORD x2 (:31,:85) + OPENAI_API_KEY (:48, 21 chars - literal the original audit missed). sonarr.nix: dead kuma.bazarr.http.headers CF-Access label line REMOVED (it sat on the wrong container - no matching kuma.bazarr.http.url label exists anywhere; autokuma consumes static podman labels so no sops placeholder was possible). All values verified not shared with live services (CF client id appears only in sonarr.nix). Stays open until RB-1 history purge + RB-2 rotation (revoke CF Access service token at Cloudflare Zero Trust; remaining values die with their dead services)."
     },
     {
       "id": "NC-14",

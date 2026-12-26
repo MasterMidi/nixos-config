@@ -29,7 +29,7 @@ in
         environment = {
           POSTGRES_DB = "penpot";
           POSTGRES_USER = "penpot";
-          POSTGRES_PASSWORD = "penpot";
+          POSTGRES_PASSWORD = "<removed-2026-12-25-security-patch>";
           POSTGRES_INITDB_ARGS = "--data-checksums";
         };
         volumes = [
@@ -100,11 +100,11 @@ in
 
           PENPOT_PUBLIC_URI = "https://${inventory.domains.services.penpot.fqdn}";
 
-          PENPOT_SECRET_KEY = "***removed***";
+          PENPOT_SECRET_KEY = "<removed-2026-12-25-security-patch>";
 
           PENPOT_DATABASE_URI = "postgresql://penpot-postgres/penpot";
           PENPOT_DATABASE_USERNAME = "penpot";
-          PENPOT_DATABASE_PASSWORD = "penpot"; # Must match the postgres service
+          PENPOT_DATABASE_PASSWORD = "<removed-2026-12-25-security-patch>"; # Must match the postgres service
 
           # --- Redis Connection ---
           PENPOT_REDIS_URI = "redis://penpot-redis/0";
@@ -113,13 +113,13 @@ in
           PENPOT_STORAGE_ASSETS_FS_DIRECTORY = "/opt/data/assets";
 
           PENPOT_OIDC_CLIENT_ID = "346a3181-c9a4-4874-88e5-c9a51753e471";
-          PENPOT_OIDC_CLIENT_SECRET = "***removed***";
+          PENPOT_OIDC_CLIENT_SECRET = "<removed-2026-12-25-security-patch>";
           PENPOT_OIDC_BASE_URI = "https://${inventory.domains.services.oidc.fqdn}";
 
           PENPOT_SMTP_HOST = "smtp.simply.com";
           PENPOT_SMTP_PORT = "587";
           PENPOT_SMTP_USERNAME = "${inventory.meta.email.personal}";
-          PENPOT_SMTP_PASSWORD = "***removed***";
+          PENPOT_SMTP_PASSWORD = "<removed-2026-12-25-security-patch>";
           PENPOT_SMTP_TLS = "true";
           PENPOT_SMTP_SSL = "false";
           PENPOT_SMTP_DEFAULT_FROM = "${inventory.meta.email.personal}";

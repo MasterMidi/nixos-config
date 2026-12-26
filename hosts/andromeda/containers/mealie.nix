@@ -28,7 +28,7 @@ in
 
           DB_ENGINE = "postgres";
           POSTGRES_DB = "mealie";
-          POSTGRES_PASSWORD = "mealie";
+          POSTGRES_PASSWORD = "<removed-2026-12-25-security-patch>";
           POSTGRES_PORT = "5432";
           POSTGRES_SERVER = "postgres"; # This works due to the network alias of the postgres container.
           POSTGRES_USER = "mealie";
@@ -45,7 +45,7 @@ in
           OIDC_AUTO_REDIRECT = "True";
 
           OPENAI_BASE_URL = "http://zenith:11434";
-          OPENAI_API_KEY = "***removed***";
+          OPENAI_API_KEY = "<removed-2026-12-25-security-patch>";
           OPENAI_MODEL = "gemma3:12b";
         };
         secrets.env = {
@@ -82,7 +82,7 @@ in
       mealie-postgres = {
         image = "postgres:15";
         environment = {
-          POSTGRES_PASSWORD = "mealie";
+          POSTGRES_PASSWORD = "<removed-2026-12-25-security-patch>";
           POSTGRES_USER = "mealie";
         };
         volumes = [

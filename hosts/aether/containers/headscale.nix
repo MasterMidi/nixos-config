@@ -109,7 +109,7 @@ in
         issuer = "https://${inventory.domains.services.oidc.fqdn}";
         client_id = "b27dae02-d4d6-4e08-b4e6-2da567806df9";
 
-        client_secret = "***removed***";
+        client_secret = "<removed-2026-12-25-security-patch>";
 
         scope = [
           "openid"

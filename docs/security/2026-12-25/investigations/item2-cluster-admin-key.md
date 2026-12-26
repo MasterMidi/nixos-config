@@ -137,3 +137,54 @@ start k3s (old CA and leaves return; the leaked key is valid again — accepted
 residual until a retry). Repo-side: `jj abandon` the sops change.
 
 **Status:** drafted 2026-12-26, pending human gate (timing + execution driver).
+
+## Execution record (2026-12-26, agent-driven, gate: "now, I drive")
+
+1. **Pre-flight backup:** k3s stopped; targeted copy (server/db, server/tls,
+   token/node-token/agent-token/cred/etc/manifests/static, agent certs/keys/
+   kubeconfigs/etc) to `/mnt/ssd/k3s-backup-pre-ca-rotate-2026-12-26` (48M,
+   102 files, chmod 700); k3s started, node Ready ~5s. The full 149G data dir
+   was NOT copied — `agent/containerd` images are untouched by CA rotation.
+2. **New client CA** generated on andromeda (openssl 3.6.0 from nix store):
+   self-signed RSA-2048, CN=`k3s-client-ca@1798311322`, valid 2026-12-26 →
+   2036-12-23, `basicConstraints critical CA:TRUE`, `keyUsage certSign+cRLSign`.
+   Deliberately NOT cross-signed (clean break). Staged at
+   `/root/k3s-ca-rotate/tls/` (700).
+3. **rotate-ca:** without `--force` REJECTED (error 30392: "new CA bundle
+   contains only a single certificate but should include root or intermediate
+   CA certificates") — cancelled without changes (client-ca.crt verified
+   unchanged). With `--force` (documented path for non-cross-signed
+   self-signed CA replacement): "certificates saved to datastore", rc=0.
+   Only client-ca was staged; server-ca / request-header-ca / etcd CAs /
+   service.key untouched.
+4. **Restart:** node Ready ~5s. New client CA on disk (PEM sha `e54f18f1…` ==
+   staged). k3s auto-regenerated ALL client-CA-signed leaf certs on startup
+   (admin `136b69bc…`, controller, scheduler, kubelet, kube-proxy, supervisor,
+   cloud-controller, k3s-controller — fingerprints changed vs baseline).
+   `client-auth-proxy` unchanged — issuer verified as
+   `k3s-request-header-ca@1774647417` (not rotated, correctly unaffected).
+5. **EVICTION VERIFIED:** meridian kubectl with the old (leaked) pair →
+   "error: You must be logged in to the server (Unauthorized)". The leaked
+   cluster-admin key is dead.
+6. **sops update:** new admin pair extracted from `/etc/rancher/k3s/k3s.yaml`
+   (CA verified unchanged = server CA fp `69891893…`; cert verified == server
+   `client-admin.crt` PEM sha `136b69bc…`); `K3S_ANDROMEDA_CERT/KEY` replaced
+   in `dendritic-modules/secrets/kubeconfig-andromeda.sops.yaml` via the sops
+   editor mechanism (recipients preserved; values never transited chat or
+   command lines; temp files 600 + shredded). End-to-end test: temp
+   kubeconfig built from the updated sops values → `kubectl get nodes` from
+   meridian → andromeda Ready.
+7. **Health:** 112 pods, 87 Running/Completed; longhorn volumes all
+   attached/healthy; events clean (normal startup manifests; one pre-existing
+   cosmetic coredns DNSConfigForming warning). 25 pods in Error/Unknown at
+   0/1 have ages 51d / 43–45h / 2d14h — PRE-EXISTING drift (matches open
+   finding K8-08 cluster health investigation), not caused by this rotation.
+8. **Post-rotation backup:** current tls + tokens + agent certs copied to
+   `/mnt/ssd/k3s-backup-post-ca-rotate-2026-12-26` (292K, chmod 700); new
+   client-ca.key on disk verified == staged (sha `ed0d8b46…`). Staging dir
+   `/root/k3s-ca-rotate` retained (root-only) as new-CA key backup.
+9. **Residuals:** home-manager switch on client machines to render the new
+   kubeconfig (meridian pending at record time); pre-rotation backup contains
+   old CA material + the live service.key — keep root-only, shred after the
+   purge dust settles; dawarich/trek secret deploy + login tests (bundled);
+   bookkeeping in fix-plan.md / findings.json.

@@ -8,3 +8,5 @@ scope for the current task, park it as a plain-text line in that project's
 without losing the ideas. Michael handles parked ideas himself later; do not
 implement them unprompted. Format in most projects: plain paragraphs separated
 by blank lines, lowercase imperative style, no header.
+
+- Update 2026-12-26 (turgor): requested by Michael — ideas.txt made local-only (added to .git/info/exclude, which jj honors; purged from all jj history via untrack + rewrite). File stays on disk; parking-lot convention unchanged. Future sessions in turgor: ideas.txt is intentionally untracked and ignored — never add it to a commit.

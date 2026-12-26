@@ -83,7 +83,7 @@ evidence is re-derived at pass time (decrypt via the security-audit skill's
 | 3 | Sops file renames (incl. approved flag (a): `k8s/secrets.yaml`) | NC-09 + flag (a) | agent | — | dry-build `.#andromeda`; sops decrypt-to-null check | rename back / `jj abandon` | verified-closed (commit pending approval) |
 | 4 | Neuter plaintext literals in dead files (RE-PLANNED at gate; flag (b) moot) | NC-01, NC-02, NC-03, NC-11 | agent | — | literal re-scan = 0; gitleaks re-scan (only accepted NC-04 client IDs remain); dry-build smoke | `jj abandon` | verified-closed (commit pending approval) |
 | 5 | k3s client-CA rotation (evict live leaked admin key) | NC-12 (cluster-admin part) | agent + human gate | backup + maintenance window | old pair rejected, new pair works | restore data-dir backup | EXECUTED + verified 2026-12-26 (eviction proven, new pair live); sops update + records pending commit; residuals: HM switch on clients, dawarich/trek deploy |
-| RB-1 | History purge + force-push | NC-12, NC-07/02/05 (history parts) | human | passes 2–4 landed | gitleaks history re-scan clean | pre-purge bundle backup | package prepared (investigations/rb1-history-purge-package.md); awaiting human execution |
+| RB-1 | History purge + force-push | NC-12, NC-07/02/05 (history parts) | human | passes 2–4 landed; §3 rotations done 2026-12-26 | gitleaks history re-scan clean | pre-purge bundle backup | package ready + ALL §7 decisions settled 2026-12-26 (investigations/rb1-history-purge-package.md §7); awaiting human execution (timing: no rush) |
 | RB-2 | Secret rotation (tiered) | NC-01/02/03/11, NC-12 history-only, NC-05 | human | pass 4 landed (sops refs in place) | provider-side confirm + login tests | n/a | in progress — 2026-12-26 round recorded in runbook below; cluster-admin key escalated to pass 5 |
 | RB-3 | tfstate relocation + Storage Box rotation | NC-05 | human | pass 2 landed | `tofu plan` from new location | move back | pending |
 
@@ -414,3 +414,14 @@ later phases.)
   to /users/auth/openid_connect (omniauth 2.x POST-only, GET 404 expected).
   Browser login tests (token exchange with the new client secrets) pending
   user confirmation.
+- 2026-12-26 — RB-1 §7 decisions SETTLED with the human (security-patch
+  session): (1) dead-kept files → SCRUB values (human overrode agent's
+  purge+re-add recommendation; scrub list must be built by key-name
+  extraction across all historical versions, not gitleaks alone); (2)
+  cluster-adm.nix → exact-value patterns; (3) skill-guide markdown → SKIP;
+  (4) push NONE of the 4 local-only task bookmarks; machines with checkouts
+  = meridian, zenith; (5) timing = no rush. Re-verified state: local main ==
+  origin/main (don't-push warning moot); reports/raw/ only in local
+  refs/jj/keep/*, never on origin; public exposure map still accurate; all
+  §3 rotations done. Package updated (investigations/rb1-history-purge-package.md
+  §7 Decisions record). RB-1 ready for human execution at convenience.

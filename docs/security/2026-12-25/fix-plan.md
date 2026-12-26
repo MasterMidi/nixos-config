@@ -82,8 +82,9 @@ evidence is re-derived at pass time (decrypt via the security-audit skill's
 | 2 | Untrack junk + ignore rules | NC-21, NC-07 (ignore part), NC-05 (untrack part) | agent | files stay on disk | `jj file list` clean; dry-build evals | `jj file track` / `jj abandon` | verified-closed |
 | 3 | Sops file renames (incl. approved flag (a): `k8s/secrets.yaml`) | NC-09 + flag (a) | agent | — | dry-build `.#andromeda`; sops decrypt-to-null check | rename back / `jj abandon` | verified-closed (commit pending approval) |
 | 4 | Neuter plaintext literals in dead files (RE-PLANNED at gate; flag (b) moot) | NC-01, NC-02, NC-03, NC-11 | agent | — | literal re-scan = 0; gitleaks re-scan (only accepted NC-04 client IDs remain); dry-build smoke | `jj abandon` | verified-closed (commit pending approval) |
+| 5 | k3s client-CA rotation (evict live leaked admin key) | NC-12 (cluster-admin part) | agent + human gate | backup + maintenance window | old pair rejected, new pair works | restore data-dir backup | drafted 2026-12-26, pending gate |
 | RB-1 | History purge + force-push | NC-12, NC-07/02/05 (history parts) | human | passes 2–4 landed | gitleaks history re-scan clean | pre-purge bundle backup | package prepared (investigations/rb1-history-purge-package.md); awaiting human execution |
-| RB-2 | Secret rotation (tiered) | NC-01/02/03/11, NC-12 history-only, NC-05 | human | pass 4 landed (sops refs in place) | provider-side confirm + login tests | n/a | pending |
+| RB-2 | Secret rotation (tiered) | NC-01/02/03/11, NC-12 history-only, NC-05 | human | pass 4 landed (sops refs in place) | provider-side confirm + login tests | n/a | in progress — 2026-12-26 round recorded in runbook below; cluster-admin key escalated to pass 5 |
 | RB-3 | tfstate relocation + Storage Box rotation | NC-05 | human | pass 2 landed | `tofu plan` from new location | move back | pending |
 
 One pass = one jj change; bookkeeping (`findings.json` status notes, this
@@ -246,6 +247,36 @@ deferred by the human.
   service token, SMTP creds); DB passwords die with the services.
 - **Status:** verified-closed 2026-12-25, commit pending approval.
 
+### Pass 5 — k3s client-CA rotation (RB-2c item 2; cluster change)
+- **Findings:** NC-12 (cluster-admin key part).
+- **Owner:** agent executes with human gate (user asked the agent to handle
+  item 2); cluster change — hard rule 1 applies.
+- **Trigger:** investigation 2026-12-26 (`investigations/item2-cluster-admin-key.md`)
+  proved the leaked cluster-admin key is the LIVE admin credential (still
+  authenticates as system:masters; valid until 2027-03-27; `origin/main` tip
+  still serves it). k3s has no CRL — eviction requires client-CA replacement.
+- **Scope:** rotate ONLY the client CA on andromeda (single node, k3s
+  v1.36.7+k3s1, sqlite datastore). Server CA / request-header CA / etcd CAs /
+  service.key untouched (never leaked) → node token, SA tokens and pod trust
+  unaffected.
+- **Pre-flight:** maintenance window (inventory nightly 22:00–06:00) or
+  immediate with human supervising; consistent backup (stop k3s, `cp -a` data
+  dir, start, verify Ready).
+- **Steps:** generate fresh self-signed client CA (NOT cross-signed — would
+  keep the leaked cert valid) → stage only `client-ca.crt`/`client-ca.key` →
+  `k3s certificate rotate-ca --path=…` (`--force` if integrity checks reject) →
+  `systemctl restart k3s` → regenerate component leaves via
+  `k3s certificate rotate --service …` if fingerprints unchanged → verify
+  eviction (meridian kubectl with the current/leaked pair must FAIL) → update
+  `dendritic-modules/secrets/kubeconfig-andromeda.sops.yaml` (own gated
+  change) → home-manager switch on clients → health checks (nodes Ready,
+  longhorn volumes, pods).
+- **Verification:** old pair rejected; new pair works from meridian; cluster
+  healthy; evidence appended to the investigation file.
+- **Rollback:** restore data-dir backup (old CA returns; leaked key valid
+  again — residual until retry); `jj abandon` the sops change.
+- **Status:** drafted 2026-12-26, pending human gate (timing + driver).
+
 ## Human runbook checklist
 
 Provider-side and coordinated actions the agent cannot perform. The agent
@@ -254,13 +285,13 @@ here and in `findings.json` `status_note`.
 
 | # | Step | Findings | Detail (what, where, order) | Verify after | Done (date) |
 |---|------|----------|------------------------------|--------------|-------------|
-| RB-1 | History purge + force-push | NC-12, NC-07, NC-02/05 history | `git filter-repo` removing: `.jjconflict-*` paths, `infra/.terranix/`, `k8s/media-stack/{cross-seed,linkwarden}.yaml`, `k8s/linkwarden.nix`, old-layout paths (`machines/`, `hosts/servers/nova/`, `hosts/david/`), and historical versions of the literal-bearing host files; then force-push + collaborator notice. Agent re-derives the exact path list at execution time (fresh `gitleaks git` run or decrypt of `raw.tar.gz.sops`) after passes 2–4 land; planning-time mapping in discovery 3. Take a pre-purge bundle backup first. | `gitleaks git` history re-scan = 0 findings | — |
-| RB-2a | Rotate OIDC client secrets (PocketID) | NC-01, NC-02 + history: dawarich, trek | PocketID provider side (pass-4 rescope): headscale + penpot clients belong to dead services — DELETE those clients at the provider; dawarich + trek are live k8s apps — rotate their client secrets and update the `k8s/secrets.sops.yaml` values. Priority 1 per triage. | login tests for dawarich/trek; headscale/penpot clients confirmed gone | — |
-| RB-2b | Rotate app secrets (working-tree literals) | NC-02, NC-03, NC-11 | Pass-4 rescope: all values belong to dead services — revoke/delete provider-side, no sops updates needed: penpot SECRET_KEY + SMTP creds (simply.com) + DB password (dies with service), aura TMDB key (revoke at TMDB; verified not shared with live k8s tmdb_api_key) + Jellyfin token (dead aura instance), sonarr CF-Access service token (revoke at Cloudflare Zero Trust), mealie DB password + OPENAI_API_KEY (die with service). | provider-side confirm | — |
-| RB-2c | Rotate history-only exposures | NC-12 | k8s cluster-admin key (`cluster-adm.nix`), GitHub PAT, Cloudflare API key, linkwarden/cross-seed values (or retire if services are gone), `hosts/david` recyclarr. | re-scan + provider confirm | — |
-| RB-2d | Rotate Storage Box credentials | NC-05 | Hetzner Storage Box main + subaccount passwords (tfstate exposure); update tfvars/sops + `k8s/secrets.yaml` longhorn CIFS key. | restic/longhorn backup test | — |
-| RB-2e | Not required (evidence-based) | NC-10 | bitmagnet AirVPN WG keys, pocketid encryption key, qui/immich/lldap/paperless/spoolman/obsidian/newt values: templates then and now, absent from repo history — no repo-exposure rotation needed. Re-confirm against a fresh history scan at execution time. | — | — |
-| RB-3 | Relocate tfstate outside repo | NC-05 | Move `infra/.terranix/*/terraform.tfstate*` to a local path outside the repo; remote backend optional — tfstate contains plaintext credentials wherever it lives. Update `infra/` docs/scripts accordingly. | `tofu plan` runs from new location | — |
+| RB-1 | History purge + force-push | NC-12, NC-07, NC-02/05 history | `git filter-repo` removing: `.jjconflict-*` paths, `infra/.terranix/`, `k8s/media-stack/{cross-seed,linkwarden}.yaml`, `k8s/linkwarden.nix`, old-layout paths (`machines/`, `hosts/servers/nova/`, `hosts/david/`), and historical versions of the literal-bearing host files; then force-push + collaborator notice. Agent re-derives the exact path list at execution time (fresh `gitleaks git` run or decrypt of `raw.tar.gz.sops`) after passes 2–4 land; planning-time mapping in discovery 3. Take a pre-purge bundle backup first. | `gitleaks git` history re-scan = 0 findings | — (package ready; §7 decisions + hosts/david code-retention adjustment pending) |
+| RB-2a | Rotate OIDC client secrets (PocketID) | NC-01, NC-02 + history: dawarich, trek | PocketID provider side (pass-4 rescope): headscale + penpot clients belong to dead services — DELETE those clients at the provider; dawarich + trek are live k8s apps — rotate their client secrets and update the `k8s/secrets.sops.yaml` values. Priority 1 per triage. | login tests for dawarich/trek; headscale/penpot clients confirmed gone | 2026-12-26 — clients deleted; dawarich+trek rotated at PocketID + k8s/secrets.sops.yaml updated by user (verified CHANGED, decrypt OK); cluster deploy + login tests pending (gated) |
+| RB-2b | Rotate app secrets (working-tree literals) | NC-02, NC-03, NC-11 | Pass-4 rescope: all values belong to dead services — revoke/delete provider-side, no sops updates needed: penpot SECRET_KEY + SMTP creds (simply.com) + DB password (dies with service), aura TMDB key (revoke at TMDB; verified not shared with live k8s tmdb_api_key) + Jellyfin token (dead aura instance), sonarr CF-Access service token (revoke at Cloudflare Zero Trust), mealie DB password + OPENAI_API_KEY (die with service). | provider-side confirm | 2026-12-26 — done: simply.com SMTP creds already deleted; TMDB key already absent; mealie OPENAI key dead; CF Access token reported unusable (not independently verified) |
+| RB-2c | Rotate history-only exposures | NC-12 | k8s cluster-admin key (`cluster-adm.nix`), GitHub PAT, Cloudflare API key, linkwarden/cross-seed values (or retire if services are gone), `hosts/david` recyclarr. | re-scan + provider confirm | 2026-12-26 — PATs deleted at GitHub; terranix CF token verified NOT leaked (5275-commit scan, kept); david retired (values dead; code retention at RB-1 gate); cluster-admin key = LIVE, rotation plan drafted (pass 5, pending gate); linkwarden/cross-seed not running, no rotation |
+| RB-2d | Rotate Storage Box credentials | NC-05 | Hetzner Storage Box main + subaccount passwords (tfstate exposure); update tfvars/sops + `k8s/secrets.yaml` longhorn CIFS key. | restic/longhorn backup test | 2026-12-26 — DECLINED by user (accepted risk; disk-only exposure, see NC-05 note) |
+| RB-2e | Not required (evidence-based) | NC-10 | bitmagnet AirVPN WG keys, pocketid encryption key, qui/immich/lldap/paperless/spoolman/obsidian/newt values: templates then and now, absent from repo history — no repo-exposure rotation needed. Re-confirm against a fresh history scan at execution time. | — | 2026-12-26 — confirmed not required |
+| RB-3 | Relocate tfstate outside repo | NC-05 | Move `infra/.terranix/*/terraform.tfstate*` to a local path outside the repo; remote backend optional — tfstate contains plaintext credentials wherever it lives. Update `infra/` docs/scripts accordingly. | `tofu plan` runs from new location | — (pending; remains the mitigation for the disk-only tfstate exposure) |
 
 ## Project handoffs
 
@@ -328,3 +359,27 @@ later phases.)
   part likely non-issue), filter-repo + jj-colocated risk notes and a
   mandatory mirror-rehearsal runbook. Awaiting human execution; open
   decisions listed in the package §7.
+- 2026-12-26 — RB-2 rotation round (user-executed provider side, agent-verified):
+  item 1 GitHub PATs deleted at GitHub (current gh tokens are local OAuth
+  tokens in env/keyring, not repo-exposed); item 2 cluster-admin key
+  INVESTIGATED by agent (read-only, ssh andromeda): the leaked key is the LIVE
+  admin credential (sops cert DER-identical to the leaked April cert; kubectl
+  from meridian with that pair succeeded; valid until 2027-03-27; origin/main
+  tip still serves client-key-data) — evidence + client-CA rotation plan in
+  investigations/item2-cluster-admin-key.md, drafted as pass 5, pending gate;
+  item 3 terranix cloudflare_api_token verified NOT in any of 5275 commits
+  (fixed-string scan over all refs, value never printed) — user keeps it;
+  item 4 david retired (recyclarr values dead; code retention to be settled at
+  the RB-1 §7 gate — hosts/david/** is currently a purge candidate); item 5
+  PocketID headscale+penpot clients deleted; item 6 dawarich+trek secrets
+  rotated at PocketID and k8s/secrets.sops.yaml updated by user (verified
+  CHANGED vs committed, sops decrypt OK; cluster deploy + login tests pending,
+  gated); item 7 simply.com SMTP creds already deleted; item 8 TMDB key already
+  absent; item 9 CF Access service token reported unusable (not independently
+  verified); item 10 mealie OPENAI key dead; item 11 Storage Box rotation
+  DECLINED by user (accepted risk; corrected on record: tfstates are in no git
+  history, exposure is local-disk plaintext — RB-3 remains the mitigation);
+  item 12 linkwarden/cross-seed no longer run — no rotation; user extracts
+  linkwarden links BEFORE the RB-1 purge. Bookkeeping (this log, findings.json
+  notes, investigation file) prepared as one change together with the user's
+  k8s/secrets.sops.yaml edit — commit pending gate.

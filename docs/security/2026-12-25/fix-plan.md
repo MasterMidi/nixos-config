@@ -290,7 +290,7 @@ here and in `findings.json` `status_note`.
 | # | Step | Findings | Detail (what, where, order) | Verify after | Done (date) |
 |---|------|----------|------------------------------|--------------|-------------|
 | RB-1 | History purge + force-push | NC-12, NC-07, NC-02/05 history | `git filter-repo` removing: `.jjconflict-*` paths, `infra/.terranix/`, `k8s/media-stack/{cross-seed,linkwarden}.yaml`, `k8s/linkwarden.nix`, old-layout paths (`machines/`, `hosts/servers/nova/`, `hosts/david/`), and historical versions of the literal-bearing host files; then force-push + collaborator notice. Agent re-derives the exact path list at execution time (fresh `gitleaks git` run or decrypt of `raw.tar.gz.sops`) after passes 2–4 land; planning-time mapping in discovery 3. Take a pre-purge bundle backup first. | `gitleaks git` history re-scan = 0 findings | — (package ready; §7 decisions + hosts/david code-retention adjustment pending) |
-| RB-2a | Rotate OIDC client secrets (PocketID) | NC-01, NC-02 + history: dawarich, trek | PocketID provider side (pass-4 rescope): headscale + penpot clients belong to dead services — DELETE those clients at the provider; dawarich + trek are live k8s apps — rotate their client secrets and update the `k8s/secrets.sops.yaml` values. Priority 1 per triage. | login tests for dawarich/trek; headscale/penpot clients confirmed gone | 2026-12-26 — clients deleted; dawarich+trek rotated at PocketID + k8s/secrets.sops.yaml updated by user (verified CHANGED, decrypt OK); cluster deploy + login tests pending (gated) |
+| RB-2a | Rotate OIDC client secrets (PocketID) | NC-01, NC-02 + history: dawarich, trek | PocketID provider side (pass-4 rescope): headscale + penpot clients belong to dead services — DELETE those clients at the provider; dawarich + trek are live k8s apps — rotate their client secrets and update the `k8s/secrets.sops.yaml` values. Priority 1 per triage. | login tests for dawarich/trek; headscale/penpot clients confirmed gone | 2026-12-26 — clients deleted; dawarich+trek rotated at PocketID + k8s/secrets.sops.yaml updated by user (verified CHANGED, decrypt OK); cluster deploy + rollout restart done 2026-12-26 (deployed secrets hash-verified == new sops values; pods restarted, Running; PocketID form wired); browser login tests pending user |
 | RB-2b | Rotate app secrets (working-tree literals) | NC-02, NC-03, NC-11 | Pass-4 rescope: all values belong to dead services — revoke/delete provider-side, no sops updates needed: penpot SECRET_KEY + SMTP creds (simply.com) + DB password (dies with service), aura TMDB key (revoke at TMDB; verified not shared with live k8s tmdb_api_key) + Jellyfin token (dead aura instance), sonarr CF-Access service token (revoke at Cloudflare Zero Trust), mealie DB password + OPENAI_API_KEY (die with service). | provider-side confirm | 2026-12-26 — done: simply.com SMTP creds already deleted; TMDB key already absent; mealie OPENAI key dead; CF Access token reported unusable (not independently verified) |
 | RB-2c | Rotate history-only exposures | NC-12 | k8s cluster-admin key (`cluster-adm.nix`), GitHub PAT, Cloudflare API key, linkwarden/cross-seed values (or retire if services are gone), `hosts/david` recyclarr. | re-scan + provider confirm | 2026-12-26 — PATs deleted at GitHub; terranix CF token verified NOT leaked (5275-commit scan, kept); david retired (values dead; code retention at RB-1 gate); cluster-admin key = LIVE → ROTATED via pass 5 on 2026-12-26 (eviction verified); linkwarden/cross-seed not running, no rotation |
 | RB-2d | Rotate Storage Box credentials | NC-05 | Hetzner Storage Box main + subaccount passwords (tfstate exposure); update tfvars/sops + `k8s/secrets.yaml` longhorn CIFS key. | restic/longhorn backup test | 2026-12-26 — DECLINED by user (accepted risk; disk-only exposure, see NC-05 note) |
@@ -398,5 +398,19 @@ later phases.)
   and verified end-to-end (new pair → andromeda Ready); post-rotation backup
   (292K, ...-post-ca-rotate-2026-12-26, 700). 25 stuck pods pre-date the
   rotation (ages 51d/43-45h/2d14h — pre-existing drift, K8-08). Full record:
-  investigations/item2-cluster-admin-key.md. Sops update + this bookkeeping
-  pending commit gate; residuals: HM switch on clients, dawarich/trek deploy.
+  investigations/item2-cluster-admin-key.md. Sops update + records committed as 30e2a1d2746f.
+- 2026-12-26 — meridian cutover: nixos-rebuild switch (dry-build clean,
+  only activation derivations) re-rendered the kubeconfig template; the
+  stale ~/.kube/config (old leaked pair, single "default" entry) shadowed
+  the template — removed and shredded with user approval; default kubectl
+  now works via the template. OTHER MACHINES may have the same stale
+  ~/.kube/config — same cleanup needed at their next switch.
+- 2026-12-26 — dawarich/trek deploy (bundled with pass 5): nix run .#validate
+  clean (195/195); dry-run diff showed ONLY the two OIDC_CLIENT_SECRET
+  changes; deploy applied (--yes after an EOF-aborted prompt attempt, nothing
+  applied on the abort); deployed secret values hash-verified == new sops
+  values; rollout restart of both app deployments (env-based secretKeyRef —
+  old pods held the old secret); new pods Running; sign-in page form posts
+  to /users/auth/openid_connect (omniauth 2.x POST-only, GET 404 expected).
+  Browser login tests (token exchange with the new client secrets) pending
+  user confirmation.

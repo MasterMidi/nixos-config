@@ -183,8 +183,11 @@ residual until a retry). Repo-side: `jj abandon` the sops change.
    `/mnt/ssd/k3s-backup-post-ca-rotate-2026-12-26` (292K, chmod 700); new
    client-ca.key on disk verified == staged (sha `ed0d8b46…`). Staging dir
    `/root/k3s-ca-rotate` retained (root-only) as new-CA key backup.
-9. **Residuals:** home-manager switch on client machines to render the new
-   kubeconfig (meridian pending at record time); pre-rotation backup contains
-   old CA material + the live service.key — keep root-only, shred after the
-   purge dust settles; dawarich/trek secret deploy + login tests (bundled);
-   bookkeeping in fix-plan.md / findings.json.
+9. **Residuals:** meridian cutover DONE 2026-12-26 (nixos-rebuild switch;
+   stale ~/.kube/config holding the old pair removed + shredded with user
+   approval — OTHER MACHINES may need the same cleanup at their next
+   switch); pre-rotation backup contains old CA material + the live
+   service.key — keep root-only, shred after the purge dust settles;
+   dawarich/trek deploy + rollout restart DONE (secrets hash-verified,
+   pods Running) — browser login tests pending user; bookkeeping in
+   fix-plan.md / findings.json.

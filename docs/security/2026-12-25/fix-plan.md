@@ -82,7 +82,7 @@ evidence is re-derived at pass time (decrypt via the security-audit skill's
 | 2 | Untrack junk + ignore rules | NC-21, NC-07 (ignore part), NC-05 (untrack part) | agent | files stay on disk | `jj file list` clean; dry-build evals | `jj file track` / `jj abandon` | verified-closed |
 | 3 | Sops file renames (incl. approved flag (a): `k8s/secrets.yaml`) | NC-09 + flag (a) | agent | — | dry-build `.#andromeda`; sops decrypt-to-null check | rename back / `jj abandon` | verified-closed (commit pending approval) |
 | 4 | Neuter plaintext literals in dead files (RE-PLANNED at gate; flag (b) moot) | NC-01, NC-02, NC-03, NC-11 | agent | — | literal re-scan = 0; gitleaks re-scan (only accepted NC-04 client IDs remain); dry-build smoke | `jj abandon` | verified-closed (commit pending approval) |
-| RB-1 | History purge + force-push | NC-12, NC-07/02/05 (history parts) | human | passes 2–4 landed | gitleaks history re-scan clean | pre-purge bundle backup | pending |
+| RB-1 | History purge + force-push | NC-12, NC-07/02/05 (history parts) | human | passes 2–4 landed | gitleaks history re-scan clean | pre-purge bundle backup | package prepared (investigations/rb1-history-purge-package.md); awaiting human execution |
 | RB-2 | Secret rotation (tiered) | NC-01/02/03/11, NC-12 history-only, NC-05 | human | pass 4 landed (sops refs in place) | provider-side confirm + login tests | n/a | pending |
 | RB-3 | tfstate relocation + Storage Box rotation | NC-05 | human | pass 2 landed | `tofu plan` from new location | move back | pending |
 
@@ -315,5 +315,16 @@ later phases.)
   literal re-scan = 0, gitleaks = only 2 accepted NC-04 OAUTH_CLIENT_ID
   findings, dry-build .#andromeda rc=0. NC-01/02/03/11 stay open with
   progress notes (RB-1 history purge + RB-2 provider-side revocation).
-  RB-2a/RB-2b runbook rescoped to dead-service rotation. Change pending
-  commit approval.
+  RB-2a/RB-2b runbook rescoped to dead-service rotation. Committed as
+  fa40149b20f0 (docs(security): remove plaintext literals from dead
+  modules).
+- 2026-12-25 — RB-1 package prepared (investigations/rb1-history-purge-package.md):
+  fresh full-ref gitleaks scan (4121 findings / 92 paths / 4479 commits),
+  per-remote-branch public-exposure map (GitHub PAT, cluster-admin key,
+  Cloudflare key, david recyclarr values PUBLIC - urgent RB-2c rotation
+  first; media-stack/.jjconflict/audit-raw local-only), topology check
+  (local line 23 commits ahead of main; DO NOT push before purge),
+  infra/.terranix verified absent from all ref history (NC-05 history
+  part likely non-issue), filter-repo + jj-colocated risk notes and a
+  mandatory mirror-rehearsal runbook. Awaiting human execution; open
+  decisions listed in the package §7.

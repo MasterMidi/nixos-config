@@ -4,6 +4,7 @@
     modern-web-guidance = prev.callPackage ./_packages/modern-web-guidance { };
     playwright-cli = prev.callPackage ./_packages/playwright-cli { };
     longhorn-cli = prev.callPackage ./_packages/longhorn-cli { };
+    icm-architect = prev.callPackage ./_packages/icm-architect { };
     egm = prev.callPackage ./_packages/egm { };
   };
 
@@ -13,6 +14,7 @@
       packages.modern-web-guidance = pkgs.callPackage ./_packages/modern-web-guidance { };
       packages.playwright-cli = pkgs.callPackage ./_packages/playwright-cli { };
       packages.longhorn-cli = pkgs.callPackage ./_packages/longhorn-cli { };
+      packages.icm-architect = pkgs.callPackage ./_packages/icm-architect { };
       packages.egm = pkgs.callPackage ./_packages/egm { };
     };
 
@@ -32,6 +34,7 @@
           self.packages.${pkgs.system}.modern-web-guidance
           self.packages.${pkgs.system}.playwright-cli
           self.packages.${pkgs.system}.longhorn-cli
+          self.packages.${pkgs.system}.icm-architect
         ];
 
         # egm ships its skills beside the agents/, resources/, and docs/

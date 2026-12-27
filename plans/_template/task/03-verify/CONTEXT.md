@@ -1,22 +1,30 @@
 # Stage 03 — Verify
 
-## Read first
+One job: check the change against the plan and propose write-back.
 
-- ../02-implement/output.md
-- the diff under review
+## Inputs
+- Working (this run): `../02-implement/output.md`
+- Working (this run): the diff under review (`jj diff`)
+- Reference (every run): `../01-plan/output.md` (what was planned)
 
-## Do
+Do NOT load: the brainstorm brief, unrelated stages' outputs.
 
-Check the change against the plan: correctness, naming conventions,
-inventory consistency, no secrets in plaintext. List anything the human
-should test manually (e.g. `sudo nixos-rebuild switch`, service health).
-Propose the write-back: repo facts for AGENTS.md or decisions/, and any
-cross-project lessons for global memory.
+## Process
+1. If `../02-implement/output.md` is missing, stop and say which.
+2. Check the diff against the plan: correctness, naming conventions,
+   inventory consistency, no secrets in plaintext.
+3. List anything the human should test manually (e.g.
+   `sudo nixos-rebuild switch`, service health).
+4. Propose the write-back: repo facts for AGENTS.md or decisions/, and
+   any cross-project lessons for global memory.
 
-## Write to
+## Outputs
+- `output.md` — verdict, checks completed, activation findings,
+  write-back proposals.
+  First line after the title: `Status: draft — awaiting human decision`.
 
-output.md
-
-## Stop
-
-Present the summary and wait. Deployment and cleanup are human decisions.
+## Check
+A person reads the verdict and decides on deployment and cleanup.
+Deployment and cleanup are human decisions, never agent-initiated.
+Set `Status: approved` / `Status: blocked — <reason>` /
+`Status: abandoned — <reason>`.

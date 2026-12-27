@@ -1,20 +1,35 @@
 # Stage 01 — Plan
 
-## Read first
+One job: produce a short, approved implementation plan.
 
-- (list the files this task needs, per the routing table in the main
-  AGENTS.md; include the relevant area README and inventory data)
+## Inputs
+- Working (this run): `../00-brainstorm/concepts_brief.md` (must be approved)
+- Reference (every run): `../../AGENTS.md` (repo routing table, critical rules)
+- Reference (every run): the area README and inventory data named by the
+  repo routing table for this task type
+- Reference (every run): the specific files this task will touch
 
-## Do
+Do NOT load: other stages' outputs, unrelated host configs, the whole
+`inventory/` tree — only what the routing table names for this task type.
 
-Produce a short implementation plan: files to change, modules/options to
-use (verify every name with the NixOS MCP server, channel "unstable"),
-risks, and how stage 03 will verify the result.
+## Process
+1. If `../00-brainstorm/concepts_brief.md` is missing or not approved, stop
+   and say which.
+2. For large changes (new service, multi-host, architectural), run
+   `/egm-draft` → `/egm-review` → `/egm-resolve` on the design first; the
+   plan distills the resolved design. For small changes, write the plan
+   directly from the brief.
+3. Produce a short implementation plan: files to change, modules/options
+   to use (verify every name with the NixOS MCP server, channel
+   "unstable"), risks, and how stage 03 will verify the result.
+4. Record open decisions as explicit options for the human, not as
+   decisions already made.
 
-## Write to
+## Outputs
+- `output.md` — the plan.
+  First line after the title: `Status: draft — awaiting human approval`.
 
-output.md
-
-## Stop
-
-Wait for human approval of the plan before stage 02 runs.
+## Check
+A person reads `output.md` and approves or rejects it.
+On approval, set `Status: approved`.
+On rejection, set `Status: blocked — <reason>` and stop.

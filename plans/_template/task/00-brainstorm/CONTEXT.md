@@ -1,23 +1,26 @@
 # Stage 00 — Brainstorm
 
-## Read first
+One job: turn the raw concept into a reviewed concepts brief.
 
-- The raw concept or problem statement from the human
-- Main `AGENTS.md` (routing table) for context pointers
+## Inputs
+- Working (this run): the raw concept or problem statement from the human
+- Reference (every run): `../../AGENTS.md` (repo routing table)
 
-## Do
+Do NOT load: other stages' outputs, the whole repo.
 
-Run the EGM brainstorm skill (`/egm-brainstorm`) on the concept: drill the
-problem statement with open-ended questions in chat, pass the readiness
-gate, run the parallel Goldfish review, and iterate on the raised
-objections until the concept has survived scrutiny. Do not start
-implementation work in this stage.
+## Process
+1. If the concept is missing, stop and ask for it.
+2. Run the EGM brainstorm skill (`/egm-brainstorm`): drill the problem
+   statement with open-ended questions, pass the readiness gate, run the
+   parallel Goldfish review, and iterate on objections until the concept
+   survives scrutiny. Do not start implementation work in this stage.
+3. Trivial fixes may skip this stage — note the skip in `concepts_brief.md`.
 
-## Write to
+## Outputs
+- `concepts_brief.md` — produced by the skill; keep it in this folder.
+  First line after the title: `Status: draft — awaiting human approval`.
 
-`concepts_brief.md` (produced by the skill; keep it in this stage folder)
-
-## Stop
-
-Wait for human approval of `concepts_brief.md` before stage 01 runs.
-Trivial fixes may skip this stage.
+## Check
+A person reads `concepts_brief.md` and approves or rejects it.
+On approval, set the status line to `Status: approved`.
+On rejection, set `Status: blocked — <reason>` and stop the run here.

@@ -15,8 +15,8 @@ Do NOT load: the brainstorm brief, unrelated stages' outputs.
    inventory consistency, no secrets in plaintext.
 3. List anything the human should test manually (e.g.
    `sudo nixos-rebuild switch`, service health).
-4. Propose the write-back: repo facts for AGENTS.md or decisions/, and
-   any cross-project lessons for global memory.
+4. Propose the write-back: repo facts for AGENTS.md or `docs/decisions/`,
+   and any cross-project lessons for global memory.
 
 ## Outputs
 - `output.md` — verdict, checks completed, activation findings,

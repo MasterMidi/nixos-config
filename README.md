@@ -235,7 +235,7 @@ with fixed uid/gid 209. `XDG_CACHE_HOME` points to its `cache` subdirectory
 so the CLI can run under the system account without a writable home
 directory. The v0.16-to-v1 migration (copy-based, via nixpkgs'
 `stalwart-migrate-enterprise`) is documented in
-`plans/stalwart-v1-migration.md`; the v0.16 store has been removed after a
+`docs/plans/stalwart-v1-migration.md`; the v0.16 store has been removed after a
 verified migration, so a rollback to v0.16 goes through restic history plus
 the `stalwart-migrate` state directory, which stays on the host.
 

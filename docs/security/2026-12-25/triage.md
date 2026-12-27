@@ -7,7 +7,7 @@ directory carries the machine-readable statuses (`open` / `accepted` /
 
 - **Public-repo constraint (user decision):** the repo remote stays public.
   This overrides audit.md's "make the repo private" top action and the
-  "make repo private" follow-up in `decisions/2026-12-25-security-audit.md`.
+  "make repo private" follow-up in `docs/decisions/2026-12-25-security-audit.md`.
   Exposure is handled by rotation + history purge + explicit acceptance instead.
   Where this record conflicts with audit.md's original phasing, this record wins.
 - **No fixes applied.** Fix passes are separate, human-approved diffs (see the

@@ -4,7 +4,8 @@ One job: turn the raw concept into a reviewed concepts brief.
 
 ## Inputs
 - Working (this run): the raw concept or problem statement from the human
-- Reference (every run): `../../AGENTS.md` (repo routing table)
+- Reference (every run): the repo root `AGENTS.md` (routing table) — see
+  the workspace `AGENTS.md` for the repo root path
 
 Do NOT load: other stages' outputs, the whole repo.
 

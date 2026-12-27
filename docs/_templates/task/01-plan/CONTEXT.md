@@ -4,7 +4,8 @@ One job: produce a short, approved implementation plan.
 
 ## Inputs
 - Working (this run): `../00-brainstorm/concepts_brief.md` (must be approved)
-- Reference (every run): `../../AGENTS.md` (repo routing table, critical rules)
+- Reference (every run): the repo root `AGENTS.md` (routing table, critical
+  rules) — see the workspace `AGENTS.md` for the repo root path
 - Reference (every run): the area README and inventory data named by the
   repo routing table for this task type
 - Reference (every run): the specific files this task will touch

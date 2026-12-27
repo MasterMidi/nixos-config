@@ -13,7 +13,7 @@ do not read the references file into your own context.**
 - Cross-project lesson (would still matter in a different project) → delegate
   per below.
 - Project-only lesson → do NOT use memory; write it in that project's
-  AGENTS.md or a dated note in its `decisions/` instead.
+  AGENTS.md or a dated note in its `docs/decisions/` instead.
 - Reading memory (e.g. checking MEMORY.md before non-trivial work) is always
   safe via `~/.config/agents/memory` — only WRITES go through the subagent.
 

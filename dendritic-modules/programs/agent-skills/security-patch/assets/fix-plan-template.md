@@ -46,9 +46,9 @@ presents each step; the human executes and confirms.
 
 ## Project handoffs
 
-| Finding(s) | Project | Handoff (plans/ entry or owner) | Status |
+| Finding(s) | Project | Handoff (docs/plans/ entry or owner) | Status |
 |---|---|---|---|
-| <IDs> | <e.g. guest-VLAN segmentation> | <plans/ path or "to be planned"> | pending |
+| <IDs> | <e.g. guest-VLAN segmentation> | <docs/plans/ path or "to be planned"> | pending |
 
 ## Progress log
 

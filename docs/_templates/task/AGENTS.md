@@ -2,6 +2,10 @@
 
 <One sentence: what this task is and what leaves it.>
 
+Repo root: <path to the main checkout, e.g. `../../nixos` when this
+workspace is a sibling of `/etc/nixos`>. Adjust all `Repo root` references
+in the stage contracts below to match.
+
 ## Where things live
 
 | Folder | What it holds |

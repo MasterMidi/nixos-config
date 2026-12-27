@@ -9,7 +9,7 @@
   boot.loader.efi.canTouchEfiVariables = true;
 
   # Capture a kernel dump on crash to diagnose the ~6h hard-freeze that
-  # corrupts Longhorn volumes (see plans/andromeda-crash-investigation.md).
+  # corrupts Longhorn volumes (see docs/plans/andromeda-crash-investigation.md).
 
   boot.crashDump = {
     enable = true;

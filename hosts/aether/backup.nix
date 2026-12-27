@@ -105,7 +105,7 @@ in
     stalwart = common // {
       # RocksDB under db/ is crash-safe (WAL), so a file-level snapshot of the
 
-      # in restic history (plans/stalwart-v1-migration.md, Phase 4).
+      # in restic history (docs/plans/stalwart-v1-migration.md, Phase 4).
       paths = [
         "/var/lib/stalwart"
         "/var/lib/stalwart-migrate"

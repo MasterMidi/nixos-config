@@ -25,23 +25,35 @@ overrides this file when they conflict.
 - After the work ships, write durable, cross-project lessons back: one
   file per topic in ~/.config/agents/memory/ plus one line in the index.
   Lessons that only apply to one project go in that project's AGENTS.md
-  or its decisions/ notes instead.
+  or its `docs/decisions/` notes instead.
 - Never write secrets, tokens, keys or private IPs into memory.
 
-## Generated artifacts (EGM and similar skills)
+## Generated artifacts (EGM, ICM and similar skills)
 
 Never write generated artifacts — EGM briefs, drafts, review and resolve
-reports, and similar skill outputs — into a project root, in any project.
-Unless a project's AGENTS.md defines its own layout, use this default:
+reports, ICM stage outputs, and similar skill outputs — into a project
+root, in any project. All workflow artifacts live under one top-level
+`docs/` folder. Unless a project's AGENTS.md defines its own layout, use
+this default:
 
-- Brainstorm session → `docs/ideas/<YYYY-MM-DD>-<slug>/` holding
-  `brief.md` (egm-brainstorm) and `draft.md` (egm-draft)
-- Living design doc → `docs/designs/<slug>.md`
-- Review pass → `docs/designs/<slug>/round-NN/` (stage reports +
-  `consolidated.md`); the resolve pass working through that round files
-  its `goldfish_review_report.md` in the same `round-NN/` directory
-- Cross-references use repo-relative paths; re-base a skill-generated
-  report's relative links when filing it
+```
+docs/
+├── ideas/<YYYY-MM-DD>-<slug>/     # EGM: brief.md + draft.md
+├── designs/<slug>/                # living design doc + review rounds
+│   ├── design.md
+│   └── round-NN/                  # stage reports + consolidated.md
+│       └── goldfish_review_report.md
+├── plans/                         # numbered infrastructure/operational plans
+├── runs/<YYYY-MM-DD>-<slug>/      # ICM stage run archives (00-brainstorm/ … 03-verify/)
+├── security/<YYYY-MM-DD>/         # security audit outputs
+├── decisions/                     # ADRs / decision records
+└── _templates/                    # factory: blank starters (ICM task template, …)
+```
+
+Each project opts into the sub-folders it needs; project AGENTS.md files
+note only which workflow parts exist and any divergence from this layout,
+never where things go. Cross-references use repo-relative paths; re-base
+a skill-generated report's relative links when filing it.
 
 If a project has no layout for these artifacts, ask where they go —
 never fall back to the project root.

@@ -4,8 +4,9 @@ One job: apply the approved plan in the main checkout.
 
 ## Inputs
 - Working (this run): `../01-plan/output.md` (must be approved)
-- Reference (every run): `../../AGENTS.md` (critical rules: nixfmt, tabs,
-  jj not git, secrets via SOPS)
+- Reference (every run): the repo root `AGENTS.md` (critical rules: nixfmt,
+  tabs, jj not git, secrets via SOPS) — see the workspace `AGENTS.md` for
+  the repo root path
 - Reference (every run): the files the plan says it will change
 
 Do NOT load: other stages' outputs beyond the plan, unrelated hosts.

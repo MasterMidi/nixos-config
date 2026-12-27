@@ -131,7 +131,7 @@ each batch:
      coordination, maintenance-window work. Agent prepares the checklist;
      the human executes and confirms.
    - **Projects** — multi-step efforts that are not fixes (segmentation,
-     migrations). Hand off to the repo's `plans/` workflow; record the
+     migrations). Hand off to the repo's `docs/plans/` workflow; record the
      handoff in `findings.json` `status_note`.
 2. Order by **dependency, not severity**: respect triage conditions
    (sops migration before rotation; inventory before lockdown; re-check after
@@ -166,7 +166,7 @@ For each pass:
 - **Human runbook item:** present the checklist step (what to rotate where,
   in what order, what to verify after); wait for the human's confirmation;
   record done + date in `fix-plan.md` and the finding's `status_note`.
-- **Project:** create/update the `plans/` entry per the repo's plans
+- **Project:** create/update the `docs/plans/` entry per the repo's plans
   workflow (or record the handoff if plans are managed elsewhere); note it in
   `findings.json`.
 

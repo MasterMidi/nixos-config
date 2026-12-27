@@ -183,7 +183,7 @@ deferred by the human.
   `dendritic-modules/secrets/secrets.nix` (incl. commented defaultSopsFile),
   `dendritic-modules/secrets/kubeconfig-andromeda.nix`,
   `dendritic-modules/users/_src/michael/common/default.nix` (3×),
-  `plans/04a-netbird-vpn-mesh.md:289`. The
+  `docs/plans/04a-netbird-vpn-mesh.md:289`. The
   `dendritic-modules/k8s/cluster-adm.nix:9` `generate "kubeconfig-andromeda.yaml"`
   is a rendered store-file name, not a source reference — deliberately left.
   Creation-rule note: the three dendritic-modules files match the shared

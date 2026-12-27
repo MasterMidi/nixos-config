@@ -53,6 +53,8 @@ Vibe. Cross-project memory lives in `~/.config/agents/memory/` (index:
 ├── secrets/           # shared SOPS secrets; hosts/<h>/secrets/ per host
 ├── infra/             # terranix/OpenTofu
 ├── k8s/               # easykubenix flake outputs (default.nix) and cluster config (cluster.nix)
+├── docs/              # all workflow artifacts: plans/, designs/, ideas/, runs/,
+│                      #   security/, decisions/, _templates/ (see below)
 └── .tack/pins.toml    # flake input pins (see below)
 ```
 
@@ -70,8 +72,8 @@ Area READMEs are the second context layer; keep them short and current.
 | k8s service change | `k8s/README.md`, `k8s/cluster.nix`, `k8s/<service>.nix`, `inventory/data/domains.nix` (its FQDN) | `hosts/*`, `infra/*` | NixOS MCP (unstable) |
 | host config change | `hosts/README.md`, `hosts/<host>/` (and its README if present), `inventory/data/hosts.nix` | `k8s/*`, `infra/*` | NixOS MCP |
 | user / home-manager change | `dendritic-modules/users/README.md`, the relevant `users-*` aspect under `dendritic-modules/users/` | `k8s/*`, `infra/*` | NixOS MCP |
-| new service end-to-end | this file, `plans/README.md`, `k8s/README.md` | — | NixOS MCP |
-| infra / terranix | `infra/README.md`, `plans/README.md` | `k8s/*`, `hosts/*` | tofu (dev shell) |
+| new service end-to-end | this file, `docs/plans/README.md`, `k8s/README.md` | — | NixOS MCP |
+| infra / terranix | `infra/README.md`, `docs/plans/README.md` | `k8s/*`, `hosts/*` | tofu (dev shell) |
 | secrets | the "New secrets" workflow above, the scope's `secrets.sops.yaml` | — | sops, usops |
 | security audit | the `security-audit` skill (`dendritic-modules/programs/agent-skills/security-audit/`, manually invoked only) — multi-target: detects what is audited (code repo, NixOS config, k8s cluster, IaC, reachable hosts) and dispatches only the relevant area agents (`agents/`); shared method knowledge in `assets/reference/`; output `docs/security/<YYYY-MM-DD>/` — plaintext `reports/raw/` gitignored, sops-encrypted archive committed when the repo uses sops (otherwise local-only), pack/restore with the skill's `scripts/archive-raw.sh` / `scripts/decrypt-raw.sh` | — | NixOS MCP (unstable) for NixOS fix verification |
 | security patch / fix pass | the `security-patch` skill (`dendritic-modules/programs/agent-skills/security-patch/`, manually invoked only); takes a previous audit dir (`docs/security/<YYYY-MM-DD>/`) as starting context, runs the triage walkthrough if `triage.md` is missing, then plan → execute (one pass per jj change, human approval before every apply) → verify → close; templates in its `assets/` | — | NixOS MCP (unstable) for option verification |
@@ -164,7 +166,7 @@ For any task bigger than a trivial fix:
 
 1. Create a jj workspace next to the main checkout:
    `jj workspace add ../nixos-<task>` (never inside it).
-2. Copy the stage folders from `plans/_template/task/` into the workspace.
+2. Copy the stage folders from `docs/_templates/task/` into the workspace.
 3. Run stages in order (00-brainstorm, 01-plan, 02-implement, 03-verify).
    Each stage's CONTEXT.md names what to read, what to do, where to write
    `output.md`, and where to STOP for review. 00-brainstorm runs the EGM
@@ -172,7 +174,7 @@ For any task bigger than a trivial fix:
    `concepts_brief.md`; trivial fixes may skip it.
 4. A stage is not done until the human approves its output.
 5. When the task ships: write learnings back (repo facts here or in
-   `decisions/`; cross-project lessons to global memory), then
+   `docs/decisions/`; cross-project lessons to global memory), then
    `jj workspace forget <name>` and clean up.
 
 Note for Mistral Vibe: a workspace outside the repo is outside the trusted
@@ -204,6 +206,6 @@ Back up or move an existing config before the first activation.
 After a task ships, write durable lessons back. Rule of thumb: if the lesson
 would still matter in a different project, it goes to global memory
 (`~/.config/agents/memory/`); if it only matters here, it goes into this file
-or a dated note in `decisions/` — e.g. `decisions/2026-12-stalwart-v1.md`,
+or a dated note in `docs/decisions/` — e.g. `docs/decisions/2026-12-stalwart-v1.md`,
 recording *why* a change was made (create the folder with the first note).
 Never write secrets, tokens, keys or private IPs to either location.

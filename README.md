@@ -259,7 +259,7 @@ reply placement, calendar color and timezone match the existing Meridian account
 
 The companion `nixosModules.thunderbird` decrypts `THUNDERBIRD_MICHAEL_PASSWORD`
 from `secrets/thunderbird.sops.yaml`, readable only by Michael. Replace the
-encrypted `***removed***` placeholder using:
+encrypted `THUNDERBIRD_MICHAEL_PASSWORD` placeholder using:
 
 ```sh
 sops secrets/thunderbird.sops.yaml

@@ -27,3 +27,4 @@ Notes:
 - [App map for visual UI projects](app-map-visual-ui-projects.md) — always create/maintain an app-map.md (every screen, button, section → exact repo-relative file + symbol) for projects with a visual UI; reference it from the project AGENTS.md context map.
 - [Global agent skills via home-manager](global-agent-skills-home-manager.md) — how "install a skill globally for all agents" works on this fleet: HM agents.skills into read-only ~/.agents/skills, nixos-repo _packages convention, jj st + dry-build + switch workflow
 - [jj + Codeberg push auth](jj-codeberg-push-auth.md) — fj OAuth token invisible to git HTTPS pushes (use SSH remote URL with jj); fj repo create flags; fjo/berg archived vs forgejo-cli; ancestors() counts the virtual root (2026-12-28).
+- [devenv-direnv-zed](devenv-direnv-zed.md) — devenv .envrc direnv wiring (eval "$(devenv direnvrc)" + use devenv) and Zed's built-in load_direnv integration

@@ -33,3 +33,4 @@ Notes:
 - [kubectl exec stdout can truncate silently](kubectl-exec-stdout-truncation.md) — large streams via kubectl exec may cut off with exit 0; run inside pod, verify completion marker, then kubectl cp out
 - [History purges on jj-colocated repos](filter-repo-jj-colocated-purge.md) — mirror rehearsal, keep-refs not rewritten by filter-repo, base64 secrets need own patterns, exclude current-tree values, jj re-init recovery
 - [JSON note editing](json-note-editing-validate-after-edit.md) — appending notes to JSON registers via string edit breaks on unescaped quotes; always re-validate with a parser after every edit (hit twice in one session, 2027-01-01)
+- [Pangolin server-secret rotation](pangolin-server-secret-rotation.md) — server.secret encrypts DB values (OIDC IdP configs, certs, 2FA); dashboard rotation clears OIDC client credentials, config-edit-only rotation leaves DB undecryptable; use pangctl rotate-server-secret (2027-01-01)

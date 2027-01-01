@@ -12,7 +12,7 @@
       terranix.terranixConfigurations.cloudflare-dns = {
         modules = [ ./cloudflare-dns.nix ];
         extraArgs.inventory = self.inventory;
-        workdir = "infra/.terranix/cloudflare-dns";
+        workdir = "~/.local/state/terranix/cloudflare-dns";
         terraformWrapper = {
           package = pkgs.opentofu.withPlugins (plugins: [
             plugins.cloudflare_cloudflare
@@ -36,7 +36,7 @@
       terranix.terranixConfigurations.hcloud-aether = {
         modules = [ ./hcloud-aether.nix ];
         extraArgs.inventory = self.inventory;
-        workdir = "infra/.terranix/hcloud-aether";
+        workdir = "~/.local/state/terranix/hcloud-aether";
         terraformWrapper = {
           package = pkgs.opentofu.withPlugins (plugins: [
             plugins.hetznercloud_hcloud
@@ -60,7 +60,7 @@
       terranix.terranixConfigurations.hcloud-storage-box = {
         modules = [ ./hcloud-storage-box.nix ];
         extraArgs.inventory = self.inventory;
-        workdir = "infra/.terranix/hcloud-storage-box";
+        workdir = "~/.local/state/terranix/hcloud-storage-box";
         terraformWrapper = {
           package = pkgs.opentofu.withPlugins (plugins: [
             plugins.hetznercloud_hcloud

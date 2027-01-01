@@ -30,7 +30,8 @@ nix run .#hcloud-aether
 
 The API token is read from `hcloud_api_token` in
 `infra/secrets/secrets.sops.yaml` unless `HCLOUD_TOKEN` is already set. Local
-state is stored under `infra/.terranix/hcloud-aether/` and must be backed up
+state is stored under `~/.local/state/terranix/hcloud-aether/` (outside the
+repo — tfstate contains plaintext credentials) and must be backed up
 until a remote backend is configured.
 
 ## Storage Box sub-accounts
@@ -100,8 +101,8 @@ cat meridian.pub | ssh -p 23 u560578-sub3@u560578-sub3.your-storagebox.de instal
 cat zenith.pub   | ssh -p 23 u560578-sub3@u560578-sub3.your-storagebox.de install-ssh-key
 ```
 
-State is stored under `infra/.terranix/hcloud-storage-box/`; keep the tracked
-state file backed up until a remote backend is configured.
+State is stored under `~/.local/state/terranix/hcloud-storage-box/` (outside
+the repo); keep the state file backed up until a remote backend is configured.
 
 ## Cloudflare DNS
 
@@ -137,9 +138,10 @@ nix run .#cloudflare-dns
 ```
 
 After the initial apply, the import blocks are inert. State and provider files
-are stored under `infra/.terranix/cloudflare-dns/`. Although this directory is
-in `.gitignore`, some of its files were already tracked, including the local
-state file; keep the updated state after applying changes. Back up the state
+are stored under `~/.local/state/terranix/cloudflare-dns/`, outside the repo
+(tfstate contains plaintext credentials; the old in-repo `infra/.terranix/`
+location was retired in the 2026-12-25 security patch, RB-3). Keep the updated
+state after applying changes. Back up the state
 file until a remote backend is configured; losing it means the records must be
 imported again.
 
@@ -154,8 +156,9 @@ The Cloudflare provider version is pinned by nixpkgs
 bumps it, `plan` fails with a "locked provider ... does not match the
 configured version constraint" error; run `init -upgrade` (from the
 repository root, via the dev shell) to relock
-`infra/.terranix/cloudflare-dns/.terraform.lock.hcl` to the new version, and
-commit the updated lock file. The provider upgrade itself may show benign
+`~/.local/state/terranix/cloudflare-dns/.terraform.lock.hcl` to the new version
+(the lock file lives in the state dir, outside the repo, so there is nothing
+to commit). The provider upgrade itself may show benign
 in-place diffs (for example the `include_shadow_metadata` attribute added in
 5.27.0) on every record.
 
@@ -260,7 +263,7 @@ The `mgrlab.dk` MX and SPF records switch from Proton to Aether; the old
 Proton DKIM, verification, and backup MX records are removed. DMARC uses the
 v0.16 export's `p=reject` policy with reports sent to `postmaster@mgrlab.dk`.
 The renamed records are **already imported** into the
-local `infra/.terranix/cloudflare-dns/terraform.tfstate`; restore that state
+local `~/.local/state/terranix/cloudflare-dns/terraform.tfstate`; restore that state
 from backup if necessary before applying, or explicitly re-import the existing
 Cloudflare records. Otherwise the old Proton records will remain unmanaged.
 Deploy Aether first and check that Stalwart is running. DNS-01 certificate

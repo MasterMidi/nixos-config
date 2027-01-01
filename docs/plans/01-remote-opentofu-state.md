@@ -6,8 +6,10 @@ Proposed.
 
 ## Goal
 
-Move the existing Cloudflare state out of the local, git-ignored
-`infra/.terranix/` directory and establish a remote backend for every future
+Move the existing Cloudflare state out of the local
+`~/.local/state/terranix/` directory (relocated outside the repo from the old
+`infra/.terranix/` in the 2026-12-25 security patch, RB-3) and establish a
+remote backend for every future
 Terranix configuration.
 
 The backend must provide:

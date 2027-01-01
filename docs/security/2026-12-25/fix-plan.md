@@ -653,3 +653,99 @@ later phases.)
   update to nixos-config, pangolin pre-repair DB backup deletion on aether,
   stale ~/.kube/config on machines other than meridian), and the Phase 1+
   findings. Bookkeeping rides in this change, human-approved at the diff gate.
+
+---
+
+## Run 2 (2027-01-01) — scope: RB-3 + cleanup residuals
+
+Scope gate 2027-01-01 (user-selected): RB-3 tfstate relocation + cleanup
+residuals. Investigation performed read-only 2027-01-01 ~22:45-22:50 UTC.
+
+### Investigation findings (verified)
+
+1. **RB-3 mechanics**: terranix workdirs are declared in `infra/default.nix`
+   (`workdir = "infra/.terranix/<name>"` at lines 15, 39, 63 for cloudflare-dns,
+   hcloud-aether, hcloud-storage-box). Relocation = repo diff (workdir paths +
+   `infra/README.md` references at lines 33, 103, 140, 157, 263) + moving the
+   directories on disk. Current state on disk: cloudflare-dns tfstate 92K +
+   backup 88K, hcloud-aether 8K, hcloud-storage-box 8K + backup 4K. All
+   git-ignored (`.gitignore:4`), untracked since pass 2.
+2. **Remote URL (meridian)**: origin still `git@github.com:MasterMidi/nixos.git`
+   (repo renamed to `nixos-config`; GitHub redirects so it works). Fix:
+   `jj git remote set-url origin git@github.com:MasterMidi/nixos-config.git`
+   (jj supports `set-url`; verified via `jj git remote --help`).
+3. **Zenith checkout** (`/etc/nixos`, jj-colocated): pre-purge line.
+   - Before this run: git `main` = `3bc885e` (pre-purge tip, "ahead 483,
+     behind 546" vs rewritten origin/main), HEAD detached at `3bc885e`.
+   - **Disclosure**: read-only `jj` commands run over SSH during this
+     investigation triggered colocated git exports (jj snapshots/exports on
+     every command). Side effect: zenith's git `main` moved `3bc885e` →
+     `5832673` (post-purge) and HEAD → `4562c99`. Working copy untouched
+     (`jj st` clean before and after). Recorded here for transparency.
+   - Zenith `@-` = `4562c99` "unpin detsys nix" = **pre-purge duplicate** of
+     post-purge `2487592` (identical author/committer timestamps
+     2026-12-01 17:38:17 +0100). Tree diff between the two = exactly the RB-1
+     scrub of plaintext literals from historical file versions
+     (headscale.nix, aura.nix, mealie.nix, penpot.nix, sonarr.nix,
+     cluster-adm.nix, README.md) — i.e. **zenith's working copy and object
+     store still contain the pre-scrub plaintext literals on disk**.
+   - No evidence of unique unpushed work on zenith: its line is the pre-purge
+     history whose content was pushed pre-purge and rewritten on the remote
+     (stalwart migration commits verified present in rewritten form:
+     `126fae7`, `a2f4140`, `a8f92c8`). JJ oplog: last real activity ~3 weeks
+     ago per oplog timestamps (fetch, new, abandon); zenith `main` bookmark
+     now at post-purge `5832673`.
+   - Meridian's only copy of `4562c99` arrives via the accepted-residual
+     stale remote branch `origin/task/configure-local-nix-build-cache`.
+   - **Conclusion: zenith needs a re-clone (or local history purge), not just
+     a reset** — a hard-reset alone leaves pre-purge plaintext-bearing
+     objects in the object store.
+4. **Zenith stale kubeconfig**: `/home/michael/.kube/config` dated
+   2026-03-04, contains `client-key-data` — the old admin pair rejected
+   since pass 5 (client-CA rotation 2026-12-26). Andromeda has no kubeconfig
+   (`~` and `/root`). Hyperion and voyager: SSH timed out (offline) —
+   check pending.
+5. **Aether pangolin pre-repair DB backup**: `find /containers/pangolin
+   -name "*pre-secret*"` → **nothing**. The
+   `db.sqlite.pre-secret-repair-2027-01-01` backup recorded in run 1 is
+   already absent (only `db.sqlite` + `db.sqlite.backup` + `backups/` remain).
+   Item verified-done; user to confirm they removed it.
+6. **Meridian unpushed work (record only)**: 11 commits on the jj line beyond
+   origin/main (`199fd9e`..`007d02e`, incl. all RB-2 bookkeeping); jj
+   bookmark `main` at `fcbea97`. Pushing is a separate human gate, out of
+   this run's scope unless requested.
+
+### Passes (this run)
+
+| # | Pass | Findings | Owner | Pre-flight | Verification | Rollback | Status |
+|---|------|----------|-------|------------|--------------|----------|--------|
+| A | RB-3a: relocate terranix workdirs outside repo | NC-05 (relocation part) | agent diff + human file move | user picked `~/.local/state/terranix/` (tilde form, user-edited at gate) | tofu plan from new location, all 3 configs rc=0; dry-build rc=0 | move dirs back + `jj abandon` | EXECUTED + VERIFIED 2027-01-01 (evidence: investigations/rb3a-verification.md); NC-05 closed; commit pending approval |
+| B | Remote URL update to nixos-config | cleanup | agent (local git config, gated) | none | `jj git remote list` + fetch OK | set-url back | planned |
+| C | Zenith checkout re-clone | cleanup (post-RB-1 residual) | human runbook, agent-prepared | safety bundle first (contains plaintext — delete or sops-encrypt after verify) | fresh clone: post-purge SHAs, `jj st` OK, gitleaks dir scan clean | restore from bundle | planned |
+| D | Zenith stale kubeconfig | cleanup (pass-5 residual) | human | user decides: delete vs replace with current sops kubeconfig | old pair rejected / new pair works | restore old file | planned |
+| E | Aether pangolin backup | cleanup | record-only | — | verified absent 2027-01-01 | — | verified-done (user confirm) |
+| F | Hyperion/voyager kubeconfig check | cleanup | agent (read-only) | hosts online | ls kubeconfig paths | — | blocked (SSH timeout) |
+
+On pass A success: close NC-05 with status_note (relocation done; Storage Box
+rotation RB-2d declined by user 2026-12-26 = accepted risk, record in
+triage.md). Bookkeeping rides in pass A's change, human-approved at the diff
+gate.
+
+- 2027-01-01 - run 2 pass A (RB-3a) EXECUTED + VERIFIED. Workdirs relocated
+  to ~/.local/state/terranix/ (tilde form per user edit at the gate); repo
+  diff = infra/default.nix workdir x3 + infra/README.md x5 + plans/01 goal.
+  On-disk move user-approved and executed; infra/.terranix removed. Verified:
+  dry-build .#meridian rc=0; wrappers target the new path (tilde expansion
+  tested); tofu plan rc=0 from the new location for all three configs -
+  hcloud-storage-box "No changes"; cloudflare-dns 4 adds/2 changes and
+  hcloud-aether 1 add, all = user's pre-existing unapplied IPv6 config
+  (NET-07 work), not move damage. Pre-existing provider-lock drift in all
+  three workdirs (cloudflare 5.27.0 vs 5.30.0, hcloud 1.70.2 vs newer) fixed
+  via the README-documented `init -upgrade` relock (user-approved; working
+  command is the `.init` wrapper passthru, README's dev-shell instruction is
+  stale). NC-05 CLOSED in findings.json (residual: plaintext tfstate on local
+  disk, rotation declined = accepted risk). Side observations recorded in
+  investigations/rb3a-verification.md: unapplied IPv6 drift pending user
+  apply; nested junk dir cloudflare-dns/infra/ (delete recommended, user
+  gate); README init instruction stale. Bookkeeping (this log, findings.json,
+  evidence file) rides in the pass A change, commit pending human approval.

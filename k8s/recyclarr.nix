@@ -17,7 +17,7 @@ in
       data."recyclarr.yml" = ''
         # yaml-language-server: $schema=https://schemas.recyclarr.dev/latest/config-schema.json
         radarr:
-          main:
+          movies:
             base_url: http://radarr:7878
             api_key: !file /run/recyclarr-secrets/radarr_api_key
             delete_old_custom_formats: true
@@ -34,10 +34,10 @@ in
                   enabled: true
 
             media_naming:
-              folder: jellyfin
+              folder: jellyfin-imdb
               movie:
                 rename: true
-                standard: anime-jellyfin
+                standard: jellyfin-imdb
 
             custom_format_groups:
               add:
@@ -78,7 +78,7 @@ in
                     - db9b4c4b53d312a3ca5f1378f6440fc9 # Vinegar Syndrome
 
         sonarr:
-          main:
+          shows:
             base_url: http://sonarr:8989
             api_key: !file /run/recyclarr-secrets/sonarr_api_key
             delete_old_custom_formats: true
@@ -101,7 +101,7 @@ in
                 rename: true
                 standard: default
               season: default
-              series: jellyfin
+              series: jellyfin-tvdb
 
             custom_format_groups:
               add:
@@ -147,10 +147,10 @@ in
                     - e5e6405d439dcd1af90962538acd4fe0 # WKN
       '';
       # v9 moved the sync schedule from the CRON_SCHEDULE env var to settings.yml.
-      # media_naming intentionally keeps its old (invalid) keys for now: v9
-      # refuses to start on any config error, so no syncs run until pass 8
-      # fixes the naming keys - deliberate, to avoid applying months of guide
-      # drift to sonarr/radarr by accident.
+      # Instance names are globally unique in v9 (radarr/movies + sonarr/shows);
+      # the old duplicate "main" left both instances out of syncs. Naming keys
+      # follow the library convention: imdb for movies, tvdb for shows/anime
+      # (keys verified against `recyclarr list naming` on v9.4.0).
       data."settings.yml" = ''
         server:
           schedule:

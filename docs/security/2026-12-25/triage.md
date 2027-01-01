@@ -277,6 +277,7 @@ audit itself and is untouched. No findings were deleted or renamed.
 | NC-17 | info | declared binds verified reasonable |
 | NC-23 | info | nothing to scan in-repo; CI follow-up noted |
 | CC-12 | info | expected history — work laptop WSL should retain access |
+| NC-12 | critical | closed 2027-01-01 by security-patch gate — RB-1 residuals formally accepted (see post-triage gate decisions below) |
 
 ## Flags & side observations (for review)
 - **K8-17** and **CC-08** were recorded as *accepted* because they were not in
@@ -286,3 +287,32 @@ audit itself and is untouched. No findings were deleted or renamed.
 - Zenith nix-builder SSH "Too many authentication failures" (observed during
   the audit) — fix under NC-19/CC-16.
 - **NC-13** karakeep: user will remove the service later; accepted meanwhile.
+
+## Post-triage gate decisions (security-patch runs)
+
+Recorded after the original walkthrough; each was a human gate in the
+security-patch skill. `findings.json` carries the machine-readable result.
+
+- **2027-01-01 — RB-1 residuals formally accepted → NC-12 closed.**
+  Residuals: (1) 18 GitHub PR refs still serve pre-purge commits; (2) remote
+  branch `task/configure-local-nix-build-cache` left pointing at full
+  pre-purge history. Reason for acceptance: every exposed value is dead or
+  rotated — GitHub PATs deleted at GitHub, cluster-admin key rotated via
+  pass 5 (old pair verified rejected), Cloudflare Global API Key rotated via
+  RB-2n (old key verified HTTP 403), hosts/david values dead with the
+  retired host. Residual exposure is historical material only. Revisit
+  recommended if any listed value is ever found still live. Addressing
+  instead would mean deleting the stale branch and a GitHub support request
+  for the PR refs.
+- **2027-01-01 — RB-2h redaction incident accepted as risk.** During the
+  prowlarr API-key rotation an API error body echoed a 6-char prefix of the
+  new key into the session transcript; 26 hex chars remain unknown
+  (brute-force infeasible). User declined a final rotation.
+- **2027-01-01 — RB-2m marked COMPLETE** (user-confirmed paperless login
+  test + old-password rejection).
+- **Date correction 2027-01-01:** two RB-2o records previously dated
+  2027-01-02 were misdated; committer timestamps confirm 2027-01-01.
+
+`findings.json` `summary.by_status` after these gates: 78 open / 10
+accepted / 14 closed (total 102; original audit counts in `audit.md` are
+untouched).

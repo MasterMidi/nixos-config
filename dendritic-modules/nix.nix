@@ -130,6 +130,13 @@
           # ncro must be the *only* substituter to be fully effective; it
           # proxies the upstreams configured in services.ncro below.
           substituters = lib.mkForce [ "http://${config.services.ncro.settings.server.listen}" ];
+          # Fall back to building from source when a substituter errors
+          # (5xx/network) instead of aborting the build. Determinate Nix
+          # defaults fallback=false, which turned 347 root-owned, unreadable
+          # NARs in the fleet cache (ncps on andromeda, created by the
+          # 2026-12-29 chunk-to-nar migration run as root) into hard deploy
+          # failures even when the .drv was local and trivial.
+          fallback = true;
           # derived from cacheUpstreams above; adding a public cache is a
 
           trusted-public-keys = map (u: u.public_key) (cacheUpstreams ++ [ ncpsUpstream ]);

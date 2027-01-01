@@ -30,3 +30,4 @@ Notes:
 - [devenv-direnv-zed](devenv-direnv-zed.md) — devenv .envrc direnv wiring (eval "$(devenv direnvrc)" + use devenv) and Zed's built-in load_direnv integration
 - [Kubernetes: ConfigMap/Secret changes need a pod restart](k8s-configmap-secret-pod-restart.md) — subPath mounts and secretKeyRef/configMapKeyRef env do not update on deploy; rollout restart (or checksum pod annotation) required
 - [Redacting secrets in shell one-liners](secret-redaction-shell-pitfall.md) — shell expands $VAR before sed/grep redaction runs; never print expanded secrets, compare in-shell and print only derived facts; rotate on leak
+- [kubectl exec stdout can truncate silently](kubectl-exec-stdout-truncation.md) — large streams via kubectl exec may cut off with exit 0; run inside pod, verify completion marker, then kubectl cp out

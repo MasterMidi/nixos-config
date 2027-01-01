@@ -155,6 +155,24 @@ in
         template = {
           metadata.labels = { inherit app; };
           spec = {
+            initContainers = lib.mkNamedList {
+              fix-config-perms = {
+                inherit image;
+                # One-shot root init: the hostPath config dir is root-owned while
+                # the app container runs as the image default uid 1000, which left
+                # the trash-guides git cache unwritable and the daily sync failing
+                # since 2026-06. Re-chowns on every pod start (idempotent).
+                command = [
+                  "sh"
+                  "-c"
+                  "chown -R 1000:0 /config"
+                ];
+                securityContext.runAsUser = 0;
+                volumeMounts = lib.mkNamedList {
+                  config.mountPath = "/config";
+                };
+              };
+            };
             containers = lib.mkNamedList {
               ${app} = {
                 inherit image;

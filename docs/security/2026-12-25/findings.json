@@ -16,25 +16,25 @@
     "recommendation": "concrete fix text when the subagent provided one; NixOS option names must be verified (NixOS MCP, channel unstable) before applying"
   },
   "summary": {
-    "total": 101,
+    "total": 102,
     "by_severity": {
       "critical": 7,
       "high": 15,
       "medium": 24,
-      "info": 28,
-      "low": 27
+      "low": 28,
+      "info": 28
     },
     "by_area": {
+      "k8s": 27,
       "nixos-config": 24,
       "compromise-check": 19,
       "hygiene": 18,
-      "k8s": 26,
       "network": 14
     },
     "by_status": {
-      "open": 79,
-      "accepted": 10,
-      "closed": 12
+      "open": 80,
+      "closed": 12,
+      "accepted": 10
     }
   },
   "findings": [
@@ -1277,6 +1277,19 @@
       "source_line": 161,
       "body_excerpt": "- Scope: LAN 192.168.1.0/24 + tailnet\n- Evidence: arp-scan found 15 LAN devices (ISP box, Netgear R7800/OpenWrt, 2 Apple devices, 2 Google Cast devices, Philips Android TV, SolarEdge inverter, HP printer, ASKEY/Waoo boxes, several unknown/locally-administered MACs); tailnet status shows homeassistant, hyperion-1, david, pixel-10a, samsung-s21 \u2014 none defined in inventory/data/hosts.nix. Raw: arp-scan-lan.txt, tailscale-status.txt, lan/nmap-lan-*.txt.\n- Recommendation: extend the inventory (or a separate device list) with LAN/tailnet devices incl. MAC vendor and open ports, so future audits can ",
       "recommendation": "extend the inventory (or a separate device list) with LAN/tailnet devices incl. MAC vendor and open ports, so future audits can detect new/unknown devices (e.g. unknown vendors at .1/.9/.21/.27 and the \"China Dragon Technology\" MAC at .7)."
+    },
+    {
+      "id": "K8-27",
+      "area": "k8s",
+      "severity": "low",
+      "scope": "cluster (media-stack/recyclarr, hostPath on andromeda)",
+      "title": "recyclarr daily sync silently failing since 2026-06: hostPath config root-owned vs container uid 1000",
+      "status": "open",
+      "status_note": "2026-12-31 - discovered during RB-2g verification (security-patch): recyclarr preview sync fails at trash-guides git provider init (permission denied on /config/resources/trash-guides/git/official/.git); container runs as uid=1000 gid=0 while /mnt/ssd/appdata/recyclarr/config on andromeda is root:root 755/644; cli logs stop at 2026-06-09, so the @daily sync has not completed in ~7 months (custom formats/quality profiles drift unapplied). Fix drafted as fix-plan.md pass 6: root initContainer chown -R 1000:0 /config in k8s/recyclarr.nix (idempotent, every pod start).",
+      "source_report": "docs/security/2026-12-25/fix-plan.md",
+      "source_line": null,
+      "body_excerpt": "kubectl exec deployment/recyclarr -n media-stack -- id -> uid=1000 gid=0(root); ssh andromeda stat /mnt/ssd/appdata/recyclarr/config -> root:root 755; recyclarr sync sonarr --preview -> '[ERR] Git provider official failed initialization: Access to the path /config/resources/trash-guides/git/official/.git/hooks/applypatch-msg.sample is denied'; host cli logs last entry 2026-06-09.",
+      "recommendation": "chown the hostPath to the container uid via a one-shot root initContainer (declared in k8s/recyclarr.nix, pass 6), then verify with recyclarr sync --preview; consider the same hostPath-ownership audit for other hostPath-backed workloads."
     }
   ]
 }

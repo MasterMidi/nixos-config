@@ -28,3 +28,4 @@ Notes:
 - [Global agent skills via home-manager](global-agent-skills-home-manager.md) — how "install a skill globally for all agents" works on this fleet: HM agents.skills into read-only ~/.agents/skills, nixos-repo _packages convention, jj st + dry-build + switch workflow
 - [jj + Codeberg push auth](jj-codeberg-push-auth.md) — fj OAuth token invisible to git HTTPS pushes (use SSH remote URL with jj); fj repo create flags; fjo/berg archived vs forgejo-cli; ancestors() counts the virtual root (2026-12-28).
 - [devenv-direnv-zed](devenv-direnv-zed.md) — devenv .envrc direnv wiring (eval "$(devenv direnvrc)" + use devenv) and Zed's built-in load_direnv integration
+- [Kubernetes: ConfigMap/Secret changes need a pod restart](k8s-configmap-secret-pod-restart.md) — subPath mounts and secretKeyRef/configMapKeyRef env do not update on deploy; rollout restart (or checksum pod annotation) required

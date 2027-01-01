@@ -86,7 +86,9 @@ evidence is re-derived at pass time (decrypt via the security-audit skill's
 | RB-1 | History purge + force-push | NC-12, NC-07/02/05 (history parts) | human | passes 2–4 landed; §3 rotations done 2026-12-26 | gitleaks history re-scan clean | pre-purge bundle backup | package ready + ALL §7 decisions settled 2026-12-26 (investigations/rb1-history-purge-package.md §7); awaiting human execution (timing: no rush) |
 | RB-2 | Secret rotation (tiered) | NC-01/02/03/11, NC-12 history-only, NC-05 | human | pass 4 landed (sops refs in place) | provider-side confirm + login tests | n/a | in progress — 2026-12-26 round recorded in runbook below; cluster-admin key escalated to pass 5; 2026-12-27 rescan added RB-2f..RB-2o (8 newly verified live exposures, see runbook); RB-2f done 2026-12-29 |
 | RB-3 | tfstate relocation + Storage Box rotation | NC-05 | human | pass 2 landed | `tofu plan` from new location | move back | pending |
-| 6 | recyclarr hostPath permission fix (root initContainer chown) | K8-27 (new, from RB-2g verification) | agent | — | `recyclarr sync sonarr --preview` completes; daily sync resumes | `jj abandon` + `kubectl rollout undo` | drafted, pending gate |
+| 6 | recyclarr hostPath permission fix (root initContainer chown) | K8-27 (new, from RB-2g verification) | agent | — | `recyclarr sync sonarr --preview` completes; daily sync resumes | `jj abandon` + `kubectl rollout undo` | EXECUTED + verified 2026-12-31 (initContainer exit 0, ownership now uid 1000, sync proceeds to config validation) |
+| 7 | recyclarr v9.4.0 upgrade (server mode), fail-closed on naming | K8-27 (naming part) | agent + human (sops key) | `recyclarr_api_key` (>=32 chars) added to `k8s/secrets.sops.yaml` by human; CPU sse4_2+popcnt verified; image tag verified on GHCR | pod fails closed on the invalid media_naming keys (NO syncs run - deliberate, avoids applying months of guide drift); server logs show the naming config error | image back to 8.8.1 + `jj abandon` | diff APPROVED 2026-12-31 (media_naming kept per human), awaiting sops key |
+| 8 | recyclarr media_naming key fix (imdb movies / tvdb shows) | K8-27 (naming part) | agent | pass 7 deployed; human picks keys from suggestions | server starts; `sync --preview` clean before scheduled sync runs | revert keys | pending - suggestions based on TRaSH-Guides keys (jellyfin-imdb / jellyfin-tvdb family) |
 
 One pass = one jj change; bookkeeping (`findings.json` status notes, this
 plan's progress log) rides along in each pass's change, human-approved at each
@@ -491,3 +493,18 @@ later phases.)
   root initContainer `chown -R 1000:0 /config` in k8s/recyclarr.nix
   (idempotent, runs every pod start; image's busybox chown verified
   present; `nix run .#validate` 195/195; rendered manifest confirmed).
+- 2026-12-31 — pass 6 VERIFIED: initContainer exit 0, hostPath ownership now
+  uid 1000 (michael:root on andromeda), recyclarr sync proceeds past the
+  git provider init to config validation. Validation then surfaced
+  pre-existing invalid media_naming keys (radarr folder=jellyfin,
+  movie.standard=anime-jellyfin; sonarr series=jellyfin) - masked since
+  2026-06 by the permission bug. Pass 7 drafted: recyclarr 8.8.1 -> 9.4.0
+  (v9 = server mode; CRON_SCHEDULE -> settings.yml; RECYCLARR_API_KEY
+  required; invalid config stops the server). Human decision: keep the
+  invalid media_naming keys so v9 fails closed and NO syncs run (avoids
+  applying ~7 months of guide drift by accident); naming key fix deferred
+  to pass 8. Human library convention: imdb for movies, tvdb for
+  shows/anime. Pre-flight verified: CPU sse4_2+popcnt on andromeda, no
+  legacy cache/repo folders in the config hostPath, ghcr tag 9.4.0 exists.
+  Diff APPROVED; awaiting recyclarr_api_key (>=32 chars) in
+  k8s/secrets.sops.yaml (human edit) before validate/commit/deploy.

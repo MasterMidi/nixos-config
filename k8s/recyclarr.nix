@@ -1,20 +1,21 @@
 { lib, ... }:
 let
   app = "recyclarr";
-  image = "ghcr.io/recyclarr/recyclarr:8.8.1";
+  image = "ghcr.io/recyclarr/recyclarr:9.4.0";
 in
 {
   kubernetes.resources.media-stack = {
     Secret."${app}-secret" = {
       stringData = {
         radarr_api_key = "{{ secrets.radarr_api_key }}";
+        recyclarr_api_key = "{{ secrets.recyclarr_api_key }}";
         sonarr_api_key = "{{ secrets.sonarr_api_key }}";
       };
     };
 
     ConfigMap."${app}-config" = {
       data."recyclarr.yml" = ''
-        # yaml-language-server: $schema=https://schemas.recyclarr.dev/v8/config-schema.json
+        # yaml-language-server: $schema=https://schemas.recyclarr.dev/latest/config-schema.json
         radarr:
           main:
             base_url: http://radarr:7878
@@ -145,6 +146,18 @@ in
                     - 44a8ee6403071dd7b8a3a8dd3fe8cb20 # VRV
                     - e5e6405d439dcd1af90962538acd4fe0 # WKN
       '';
+      # v9 moved the sync schedule from the CRON_SCHEDULE env var to settings.yml.
+      # media_naming intentionally keeps its old (invalid) keys for now: v9
+      # refuses to start on any config error, so no syncs run until pass 8
+      # fixes the naming keys - deliberate, to avoid applying months of guide
+      # drift to sonarr/radarr by accident.
+      data."settings.yml" = ''
+        server:
+          schedule:
+            cron: "0 0 * * *" # daily at midnight, same as the old @daily
+          logging:
+            format: text # keep text output in kubectl logs, like v8
+      '';
     };
 
     Deployment.${app} = {
@@ -179,13 +192,22 @@ in
 
                 env = lib.mkNamedList {
                   TZ.value = "Europe/Copenhagen";
-                  CRON_SCHEDULE.value = "@daily";
+                  # v9 server mode requires an API key (>= 32 chars) to start.
+                  RECYCLARR_API_KEY.valueFrom.secretKeyRef = {
+                    name = "${app}-secret";
+                    key = "recyclarr_api_key";
+                  };
                 };
                 volumeMounts = lib.mkNamedList {
                   config.mountPath = "/config";
                   configs = {
                     mountPath = "/config/recyclarr.yml";
                     subPath = "recyclarr.yml";
+                    readOnly = true;
+                  };
+                  configs-settings = {
+                    mountPath = "/config/settings.yml";
+                    subPath = "settings.yml";
                     readOnly = true;
                   };
                   "secret-files".mountPath = "/run/recyclarr-secrets";
@@ -198,6 +220,7 @@ in
                 type = "DirectoryOrCreate";
               };
               configs.configMap.name = "${app}-config";
+              configs-settings.configMap.name = "${app}-config";
               "secret-files".secret.secretName = "${app}-secret";
             };
           };

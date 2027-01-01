@@ -88,7 +88,7 @@ evidence is re-derived at pass time (decrypt via the security-audit skill's
 | RB-3 | tfstate relocation + Storage Box rotation | NC-05 | human | pass 2 landed | `tofu plan` from new location | move back | pending |
 | 6 | recyclarr hostPath permission fix (root initContainer chown) | K8-27 (new, from RB-2g verification) | agent | — | `recyclarr sync sonarr --preview` completes; daily sync resumes | `jj abandon` + `kubectl rollout undo` | EXECUTED + verified 2026-12-31 (initContainer exit 0, ownership now uid 1000, sync proceeds to config validation) |
 | 7 | recyclarr v9.4.0 upgrade (server mode), fail-closed on naming | K8-27 (naming part) | agent + human (sops key) | `recyclarr_api_key` (>=32 chars) added to `k8s/secrets.sops.yaml` by human; CPU sse4_2+popcnt verified; image tag verified on GHCR | pod fails closed on the invalid media_naming keys (NO syncs run - deliberate, avoids applying months of guide drift); server logs show the naming config error | image back to 8.8.1 + `jj abandon` | EXECUTED + verified 2026-12-31 (server started; fail-closed achieved via v9 duplicateInstanceName - both `main` instances leftOut, no syncs run; schedule loaded correctly). NOTE: agent leaked the first API key into the session transcript during an API query (redaction failure); human rotated the key (verified differs, 64 chars) - running pod still holds the old key until pass 8 deploys |
-| 8 | recyclarr media_naming key fix + unique instance names (imdb movies / tvdb shows) | K8-27 (naming part) | agent | pass 7 deployed; human picked keys from suggestions (jellyfin-imdb / jellyfin-tvdb); API key rotated | server starts with instances enabled; `sync --preview` reviewed by human BEFORE the midnight scheduled sync | revert keys + instance names | diff drafted 2026-12-31, pending gate |
+| 8 | recyclarr media_naming key fix + unique instance names (imdb movies / tvdb shows) | K8-27 (naming part) | agent | pass 7 deployed; human picked keys from suggestions (jellyfin-imdb / jellyfin-tvdb); API key rotated | server starts with instances enabled; `sync --preview` reviewed by human BEFORE the midnight scheduled sync | revert keys + instance names | EXECUTED + verified 2027-01-01 (instances valid; preview reviewed; human chose "apply now"; manual sync applied cleanly - K8-27 CLOSED) |
 
 One pass = one jj change; bookkeeping (`findings.json` status notes, this
 plan's progress log) rides along in each pass's change, human-approved at each
@@ -527,3 +527,18 @@ later phases.)
   movie.standard = jellyfin-imdb; sonarr series = jellyfin-tvdb; season/
   episodes stay default), keys verified against v9.4.0 `list naming`.
   Preview will be shown to the human before the midnight scheduled sync.
+- 2027-01-01 — pass 8 EXECUTED + verified, K8-27 CLOSED: instance renames
+  (radarr `movies`, sonarr `shows`) + naming keys (jellyfin-imdb radarr
+  folder/standard, jellyfin-tvdb sonarr series) deployed. Learned: subPath
+  ConfigMap mounts and secretKeyRef env do NOT update without a pod restart
+  (deploy alone left the old config + old leaked API key running; needed
+  kubectl rollout restart). After restart: both instances status=valid via
+  the v9 API (query authenticated with the ROTATED key, proving the new
+  sops value is live). Preview showed 66 creates + 55 updates (guide drift
+  since June) + naming format changes; human reviewed and chose "apply
+  now"; manual `recyclarr sync` applied cleanly (movies: 61 CF / 2
+  profiles / 14 sizes / 1 naming; shows: 40 CF / 2 profiles / 4 naming; all
+  ok). Evidence: reports/raw/recyclarr-sync-preview-2027-01-01.txt +
+  reports/raw/recyclarr-sync-apply-2027-01-01.txt (gitignored). Nightly
+  schedule (0 0 * * * Europe/Copenhagen) now runs incremental syncs.
+  by_status: 79 open / 10 accepted / 13 closed.

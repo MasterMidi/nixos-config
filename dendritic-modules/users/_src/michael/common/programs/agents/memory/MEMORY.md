@@ -29,3 +29,4 @@ Notes:
 - [jj + Codeberg push auth](jj-codeberg-push-auth.md) — fj OAuth token invisible to git HTTPS pushes (use SSH remote URL with jj); fj repo create flags; fjo/berg archived vs forgejo-cli; ancestors() counts the virtual root (2026-12-28).
 - [devenv-direnv-zed](devenv-direnv-zed.md) — devenv .envrc direnv wiring (eval "$(devenv direnvrc)" + use devenv) and Zed's built-in load_direnv integration
 - [Kubernetes: ConfigMap/Secret changes need a pod restart](k8s-configmap-secret-pod-restart.md) — subPath mounts and secretKeyRef/configMapKeyRef env do not update on deploy; rollout restart (or checksum pod annotation) required
+- [Redacting secrets in shell one-liners](secret-redaction-shell-pitfall.md) — shell expands $VAR before sed/grep redaction runs; never print expanded secrets, compare in-shell and print only derived facts; rotate on leak

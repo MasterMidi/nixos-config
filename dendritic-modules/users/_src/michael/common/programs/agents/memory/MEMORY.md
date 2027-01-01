@@ -31,3 +31,4 @@ Notes:
 - [Kubernetes: ConfigMap/Secret changes need a pod restart](k8s-configmap-secret-pod-restart.md) — subPath mounts and secretKeyRef/configMapKeyRef env do not update on deploy; rollout restart (or checksum pod annotation) required
 - [Redacting secrets in shell one-liners](secret-redaction-shell-pitfall.md) — shell expands $VAR before sed/grep redaction runs; never print expanded secrets, compare in-shell and print only derived facts; rotate on leak
 - [kubectl exec stdout can truncate silently](kubectl-exec-stdout-truncation.md) — large streams via kubectl exec may cut off with exit 0; run inside pod, verify completion marker, then kubectl cp out
+- [History purges on jj-colocated repos](filter-repo-jj-colocated-purge.md) — mirror rehearsal, keep-refs not rewritten by filter-repo, base64 secrets need own patterns, exclude current-tree values, jj re-init recovery
